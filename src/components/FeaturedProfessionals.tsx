@@ -1,15 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, Star, MapPin, ArrowRight, Briefcase, CheckCircle2, Sparkles, Lock } from 'lucide-react';
+import { ShieldCheck, ArrowRight, Sparkles } from 'lucide-react';
+import { ProfessionalCard } from './ProfessionalCard';
 import { api } from '../services/api';
 import { PublicProfessionalProfile } from '../types';
-import { dedupeProfessionals, initials, quoteLink } from '../utils/professionals';
+import { dedupeProfessionals } from '../utils/professionals';
 
 export const FeaturedProfessionals: React.FC<{ category?: string; serviceName?: string }> = ({ category, serviceName }) => {
   const [pros, setPros] = useState<PublicProfessionalProfile[]>([]);
   const [total, setTotal] = useState(0);
   const [failed, setFailed] = useState(false);
-  const [brokenAvatars, setBrokenAvatars] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let alive = true;
@@ -52,100 +52,9 @@ export const FeaturedProfessionals: React.FC<{ category?: string; serviceName?: 
         </div>
 
         <div className="vz-grid grid-cols-1 lg:grid-cols-2">
-          {pros.map((pro) => {
-            const profileHref = `/professionals/${pro.slug || pro.id}`;
-            const showAvatar = pro.avatarUrl && !brokenAvatars[pro.id];
-            return (
-              <div key={pro.id} className="vz-card vz-card-hover bg-[#fcfbf8] p-5 hover:bg-white sm:p-6">
-                <div>
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-start gap-3.5 min-w-0">
-                      <div className="relative shrink-0">
-                        {showAvatar ? (
-                          <img src={pro.avatarUrl} alt={pro.name} loading="lazy"
-                            onError={() => setBrokenAvatars((s) => ({ ...s, [pro.id]: true }))}
-                            className="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover border-2 border-white shadow-xs" />
-                        ) : (
-                          <div aria-hidden="true" className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-100 text-emerald-800 font-black text-lg flex items-center justify-center border-2 border-white shadow-xs">
-                            {initials(pro.name)}
-                          </div>
-                        )}
-                        {pro.isVerified && (
-                          <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#108a00] text-white flex items-center justify-center shadow-xs" title="DigiLocker Verified ID">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                          </span>
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <h3 className="font-extrabold text-base sm:text-lg text-neutral-900 truncate">
-                          <Link to={profileHref} className="hover:text-emerald-700">{pro.name}</Link>
-                        </h3>
-                        <div className="text-xs font-semibold text-neutral-700 mt-0.5">{pro.title}</div>
-                        {pro.serviceAreas?.length > 0 && (
-                          <div className="flex items-center gap-1 text-[11px] text-neutral-500 mt-1">
-                            <MapPin className="w-3 h-3 text-neutral-400 shrink-0" />
-                            <span className="truncate">{pro.serviceAreas.slice(0, 2).join(', ')}</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    {pro.hourlyRate > 0 && (
-                      <div className="text-right shrink-0">
-                        <div className="text-sm sm:text-base font-black text-neutral-900">₹{pro.hourlyRate.toLocaleString('en-IN')}/hr</div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-neutral-200/60 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-                    {pro.reviewsCount > 0 ? (
-                      <div className="flex items-center gap-1 font-bold text-neutral-900">
-                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                        <span>{pro.rating > 0 ? pro.rating.toFixed(1) : '—'}</span>
-                        <span className="text-[11px] text-neutral-400 font-normal">({pro.reviewsCount} reviews)</span>
-                      </div>
-                    ) : (
-                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">New on Vaziro</span>
-                    )}
-                    {pro.completedJobsCount > 0 && (
-                      <div className="flex items-center gap-1 text-neutral-600 font-semibold text-[11px]">
-                        <Briefcase className="w-3.5 h-3.5 text-neutral-400" />
-                        <span>{pro.completedJobsCount} contracts done</span>
-                      </div>
-                    )}
-                    {pro.yearsOfExperience > 0 && (
-                      <span className="text-neutral-600 font-semibold text-[11px]">{pro.yearsOfExperience}+ yrs exp</span>
-                    )}
-                    {pro.isVerified && (
-                      <div className="flex items-center gap-1 text-emerald-700 font-bold text-[11px]">
-                        <ShieldCheck className="w-3.5 h-3.5 text-[#108a00]" />
-                        <span>DigiLocker Verified</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {pro.bio && <p className="mt-3 text-xs text-neutral-600 leading-relaxed line-clamp-2">{pro.bio}</p>}
-                  {pro.skills?.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {pro.skills.slice(0, 5).map((skill) => (
-                        <span key={skill} className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-white border border-neutral-200/80 text-neutral-700">{skill}</span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div className="mt-5 pt-3.5 border-t border-neutral-200/60 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-1 text-[11px] text-neutral-400 font-medium">
-                    <Lock className="w-3 h-3 text-neutral-400 shrink-0" />
-                    <span>Contact unlocked upon hire</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Link to={quoteLink(pro)} className="px-3.5 py-1.5 rounded-full border border-neutral-300 hover:bg-neutral-100 text-neutral-800 text-xs font-semibold transition">Request Quote</Link>
-                    <Link to={profileHref} className="px-4 py-1.5 rounded-full bg-[#108a00] hover:bg-[#14a800] text-white text-xs font-bold transition shadow-xs">View Profile</Link>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+          {pros.map((pro) => (
+            <ProfessionalCard key={pro.id} pro={pro} variant="featured" />
+          ))}
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-[20px] border border-emerald-200/90 bg-emerald-50 p-5 sm:flex-row sm:p-6">
