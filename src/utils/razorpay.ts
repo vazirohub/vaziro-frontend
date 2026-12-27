@@ -53,7 +53,7 @@ export const openRazorpayCheckout = async (
       currency: options.currency || 'INR',
       name: options.name || 'Vaziro™',
       description: options.description || 'Secure Service Payment',
-      image: '/logo-icon.png',
+      image: '/logo-icon-v2.png',
       order_id: options.orderId,
       prefill: {
         name: options.prefill?.name || '',

@@ -271,9 +271,9 @@ export const Navbar: React.FC = () => {
               {/* Brand Logo */}
               <Link to="/" className="flex items-center shrink-0 group">
                 <img
-                  src="/logo.png"
+                  src="/logo-dark-v2.png"
                   alt="Vaziro"
-                  className="h-7 sm:h-8 w-auto object-contain transition-transform group-hover:scale-[1.02]"
+                  className="h-8 sm:h-9 w-auto object-contain transition-transform group-hover:scale-[1.02]"
                 />
               </Link>
 
@@ -1120,7 +1120,7 @@ export const Navbar: React.FC = () => {
             {/* Drawer Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-200 shrink-0">
               <Link to="/" onClick={() => setMobileMenuOpen(false)} className="flex items-center">
-                <img src="/logo.png" alt="Vaziro" className="h-7 w-auto object-contain" />
+                <img src="/logo-dark-v2.png" alt="Vaziro" className="h-8 w-auto object-contain" />
               </Link>
               <button
                 type="button"

@@ -87,7 +87,7 @@ export const LoginPage: React.FC = () => {
       <div className="w-full max-w-md rounded-[10px] border border-[#e7e8df] bg-[#fffefa] p-5 shadow-[0_18px_55px_-42px_rgba(24,62,51,0.4)] sm:p-9">
         <div className="mb-7 text-center">
           <Link to="/">
-            <img src="/logo.png" alt="Vaziro" className="h-11 mx-auto mb-3 object-contain" />
+            <img src="/logo-dark-v2.png" alt="Vaziro" className="h-11 mx-auto mb-3 object-contain" />
           </Link>
           <p className="mb-2 text-[10px] font-bold uppercase tracking-[1.6px] text-[#718044]">Welcome back</p>
           <h2 className="text-2xl font-semibold tracking-tight text-[#29382e]">Sign in to Vaziro</h2>

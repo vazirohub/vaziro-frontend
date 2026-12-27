@@ -18,7 +18,7 @@ export const SEOHead: React.FC<SEOProps> = ({
   keywords = 'home care Delhi, elderly caregiver Noida, home nurse Gurugram, physiotherapist at home Delhi NCR, home tutor Delhi, home cook, fitness trainer, yoga instructor, verified professionals India, Vaziro',
   canonical = 'https://vaziro.in/',
   ogType = 'website',
-  ogImage = 'https://vaziro.in/logo.png',
+  ogImage = 'https://vaziro.in/videos/hero-poster-polo-natural.webp',
   robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
   schema,
 }) => {
