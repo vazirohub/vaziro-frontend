@@ -79,3 +79,11 @@ input, select, textarea { max-width: 100%; }
   display: flex;
   flex-direction: column;
 }
+
+/* UI polish 2026-12-27 */
+button, a { -webkit-tap-highlight-color: transparent; }
+button:active, a:active { transform: translateY(0.5px); }
+.vz-scroll-x { scrollbar-width: none; } .vz-scroll-x::-webkit-scrollbar { display: none; }
+@keyframes vz-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.vz-skeleton { background: linear-gradient(90deg,#eceee6 25%,#f7f8f2 50%,#eceee6 75%); background-size:200% 100%; animation: vz-shimmer 1.4s infinite; }
+@media (max-width:1023px){ main { padding-bottom: calc(9.5rem + env(safe-area-inset-bottom)) !important; } }

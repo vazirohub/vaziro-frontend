@@ -56,7 +56,7 @@ export const FeaturedProfessionals: React.FC = () => {
             const profileHref = `/professionals/${pro.slug || pro.id}`;
             const showAvatar = pro.avatarUrl && !brokenAvatars[pro.id];
             return (
-              <div key={pro.id} className="bg-[#fcfbf8] hover:bg-white rounded-2xl border border-neutral-200/80 hover:border-emerald-300 p-5 sm:p-6 transition-all duration-200 hover:shadow-xl flex flex-col justify-between">
+              <div key={pro.id} className="bg-[#fcfbf8] hover:bg-white rounded-2xl border border-neutral-200/80 hover:border-emerald-300 p-5 sm:p-6 transition-all duration-200 hover:shadow-xl hover:-translate-y-0.5 flex flex-col justify-between">
                 <div>
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-start gap-3.5 min-w-0">
