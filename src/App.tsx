@@ -30,6 +30,7 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 const PhoneOtpModal = React.lazy(() => import('./components/PhoneOtpModal').then((m) => ({ default: m.PhoneOtpModal })));
 const IshaChatWidget = React.lazy(() => import('./components/IshaChatWidget').then((m) => ({ default: m.IshaChatWidget })));
 const WorkflowPreviewPage = React.lazy(() => import('./pages/WorkflowPreviewPage').then((m) => ({ default: m.WorkflowPreviewPage })));
+const ServiceLandingPage = React.lazy(() => import('./pages/ServiceLandingPage').then((m) => ({ default: m.ServiceLandingPage })));
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { initNativeApp } from './utils/nativeApp';
@@ -115,6 +116,7 @@ const AppShell: React.FC = () => {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/professionals" element={<BrowseProfessionalsPage />} />
+              <Route path="/services/:servicePath" element={<ServiceLandingPage />} />
               <Route path="/talent" element={<Navigate to="/professionals" replace />} />
               <Route path="/professionals/:idOrSlug" element={<PublicProfessionalProfilePage />} />
               <Route path="/professional/:idOrSlug" element={<PublicProfessionalProfilePage />} />
