@@ -8,8 +8,6 @@ import {
   Requirement,
   Quotation,
   Job,
-  CreditWallet,
-  CreditPlan,
   ProfessionalPlan,
   CreditBatch,
   CreditLedgerItem,
@@ -21,7 +19,6 @@ import {
   CallSession,
   Dispute,
   ProfessionalTransaction,
-  NotificationItem,
   NotificationListResponse,
   ProfileStrengthResult,
   TrustScoreResult,
@@ -57,11 +54,13 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401) {
       const code = error.response?.data?.error?.code;
       const message = error.response?.data?.error?.message || '';
+      const requestUrl = error.config?.url || '';
+      const isCredentialAttempt = /\/auth\/(login|register|send-otp|resend-otp|verify-otp|complete-signup|forgot-password|verify-reset-code|reset-password|send-email-otp|verify-email-otp|check-mobile)/.test(requestUrl);
       if (
-        code === 'TOKEN_EXPIRED_OR_INVALID' ||
-        code === 'AUTH_REQUIRED' ||
-        message.toLowerCase().includes('expired') ||
-        message.toLowerCase().includes('invalid')
+        !isCredentialAttempt &&
+        (code === 'TOKEN_EXPIRED_OR_INVALID' ||
+          code === 'AUTH_REQUIRED' ||
+          message.toLowerCase().includes('expired'))
       ) {
         localStorage.removeItem('vaziro_token');
         localStorage.removeItem('vaziro_user');
@@ -174,7 +173,7 @@ export const api = {
     apiClient.get<ApiResponse<NotificationListResponse>>('/notifications', { params }),
 
   markNotificationRead: (id: string) =>
-    apiClient.patch<ApiResponse<{ id: string; isRead: boolean; unreadCount: number }>>(`/notifications/${id}/read`),
+    apiClient.patch<ApiResponse<{ id: string; isRead: boolean; unreadCount: number }>>(`/notifications/${encodeURIComponent(id)}/read`),
 
   markAllNotificationsRead: () =>
     apiClient.patch<ApiResponse<{ count: number; unreadCount: number }>>('/notifications/read-all'),
@@ -183,36 +182,36 @@ export const api = {
   getCategories: () => apiClient.get<ApiResponse<Category[]>>('/categories'),
   getStates: () => apiClient.get<ApiResponse<IndianState[]>>('/locations/states'),
   getCities: (params?: any) => apiClient.get<ApiResponse<City[]>>('/locations/cities', { params }),
-  getCitiesByState: (stateId: string) => apiClient.get<ApiResponse<City[]>>(`/locations/cities/${stateId}`),
+  getCitiesByState: (stateId: string) => apiClient.get<ApiResponse<City[]>>(`/locations/cities/${encodeURIComponent(stateId)}`),
 
   // Requirements
   createRequirement: (data: any) => apiClient.post<ApiResponse<Requirement>>('/requirements', data),
   getRequirements: (params?: any) => apiClient.get<ApiResponse<Requirement[]>>('/requirements', { params }),
   getMyRequirements: () => apiClient.get<ApiResponse<Requirement[]>>('/requirements/my'),
-  getRequirementById: (id: string) => apiClient.get<ApiResponse<Requirement>>(`/requirements/${id}`),
-  updateRequirementStatus: (id: string, status: string) => apiClient.patch<ApiResponse<any>>(`/requirements/${id}/status`, { status }),
-  deleteRequirement: (id: string) => apiClient.delete<ApiResponse<any>>(`/requirements/${id}`),
+  getRequirementById: (id: string) => apiClient.get<ApiResponse<Requirement>>(`/requirements/${encodeURIComponent(id)}`),
+  updateRequirementStatus: (id: string, status: string) => apiClient.patch<ApiResponse<any>>(`/requirements/${encodeURIComponent(id)}/status`, { status }),
+  deleteRequirement: (id: string) => apiClient.delete<ApiResponse<any>>(`/requirements/${encodeURIComponent(id)}`),
 
   // Quotations & Applications
   submitQuotation: (data: any) => apiClient.post<ApiResponse<any>>('/quotations/apply', data),
-  getQuotationsForRequirement: (requirementId: string) => apiClient.get<ApiResponse<Quotation[]>>(`/quotations/requirement/${requirementId}`),
-  shortlistQuotation: (id: string) => apiClient.patch<ApiResponse<any>>(`/quotations/${id}/shortlist`),
-  rejectQuotation: (id: string) => apiClient.patch<ApiResponse<any>>(`/quotations/${id}/reject`),
+  getQuotationsForRequirement: (requirementId: string) => apiClient.get<ApiResponse<Quotation[]>>(`/quotations/requirement/${encodeURIComponent(requirementId)}`),
+  shortlistQuotation: (id: string) => apiClient.patch<ApiResponse<any>>(`/quotations/${encodeURIComponent(id)}/shortlist`),
+  rejectQuotation: (id: string) => apiClient.patch<ApiResponse<any>>(`/quotations/${encodeURIComponent(id)}/reject`),
   getMyQuotations: () => apiClient.get<ApiResponse<Quotation[]>>('/quotations/my'),
 
   // Hiring & Jobs
   hireProfessional: (quotationId: string, usePaymentProtection: boolean) =>
     apiClient.post<ApiResponse<Job>>('/jobs/hire', { quotationId, usePaymentProtection }),
   getMyJobs: () => apiClient.get<ApiResponse<Job[]>>('/jobs'),
-  getJobDetails: (id: string) => apiClient.get<ApiResponse<Job>>(`/jobs/${id}`),
+  getJobDetails: (id: string) => apiClient.get<ApiResponse<Job>>(`/jobs/${encodeURIComponent(id)}`),
   updateJobStatus: (id: string, newStatus: string, reason?: string) =>
-    apiClient.patch<ApiResponse<Job>>(`/jobs/${id}/status`, { newStatus, reason }),
+    apiClient.patch<ApiResponse<Job>>(`/jobs/${encodeURIComponent(id)}/status`, { newStatus, reason }),
   updateJobWorkStatus: (jobId: string, workStatus: string, notes?: string) =>
-    apiClient.patch<ApiResponse<Job>>(`/jobs/${jobId}/work-status`, { workStatus, notes }),
+    apiClient.patch<ApiResponse<Job>>(`/jobs/${encodeURIComponent(jobId)}/work-status`, { workStatus, notes }),
   confirmJobCompletion: (jobId: string) =>
-    apiClient.post<ApiResponse<Job>>(`/jobs/${jobId}/confirm-completion`),
+    apiClient.post<ApiResponse<Job>>(`/jobs/${encodeURIComponent(jobId)}/confirm-completion`),
   raiseJobDispute: (jobId: string, reason: string, description: string) =>
-    apiClient.post<ApiResponse<Job>>(`/jobs/${jobId}/dispute`, { reason, description }),
+    apiClient.post<ApiResponse<Job>>(`/jobs/${encodeURIComponent(jobId)}/dispute`, { reason, description }),
 
   // Credits & Wallet
   getCreditWallet: () => apiClient.get<ApiResponse<DetailedCreditWallet>>('/credits/wallet'),
@@ -235,7 +234,7 @@ export const api = {
   verifyBoostPayment: (data: { orderId: string; paymentId: string; signature: string; requirementId: string; packageId: string }) =>
     apiClient.post<ApiResponse<any>>('/boost/verify-payment', data),
   getRequirementBoost: (requirementId: string) =>
-    apiClient.get<ApiResponse<any>>(`/boost/requirement/${requirementId}`),
+    apiClient.get<ApiResponse<any>>(`/boost/requirement/${encodeURIComponent(requirementId)}`),
 
   // Chat, Messaging & Call Requests
   getConversations: (params?: { status?: string; search?: string }) =>
@@ -243,42 +242,42 @@ export const api = {
   createConversation: (data: { jobId?: string; requirementId?: string; otherUserId: string }) =>
     apiClient.post<ApiResponse<ChatThread>>('/conversations', data),
   getConversation: (id: string) =>
-    apiClient.get<ApiResponse<ChatThread>>(`/conversations/${id}`),
+    apiClient.get<ApiResponse<ChatThread>>(`/conversations/${encodeURIComponent(id)}`),
   getConversationMessages: (id: string, params?: { limit?: number; beforeId?: string }) =>
-    apiClient.get<ApiResponse<Message[]>>(`/conversations/${id}/messages`, { params }),
+    apiClient.get<ApiResponse<Message[]>>(`/conversations/${encodeURIComponent(id)}/messages`, { params }),
   sendConversationMessage: (id: string, data: { content?: string; body?: string; messageType?: string; attachmentUrl?: string; fileName?: string; fileType?: string; fileSize?: number }) =>
-    apiClient.post<ApiResponse<Message>>(`/conversations/${id}/messages`, data),
+    apiClient.post<ApiResponse<Message>>(`/conversations/${encodeURIComponent(id)}/messages`, data),
   markConversationRead: (id: string) =>
-    apiClient.post<ApiResponse<any>>(`/conversations/${id}/read`),
+    apiClient.post<ApiResponse<any>>(`/conversations/${encodeURIComponent(id)}/read`),
   archiveConversation: (id: string, isArchived: boolean) =>
-    apiClient.post<ApiResponse<any>>(`/conversations/${id}/archive`, { isArchived }),
+    apiClient.post<ApiResponse<any>>(`/conversations/${encodeURIComponent(id)}/archive`, { isArchived }),
   uploadConversationAttachment: (id: string, data: { fileName: string; base64Data: string }) =>
-    apiClient.post<ApiResponse<{ fileUrl: string; fileSize: number; fileType: string }>>(`/conversations/${id}/attachments`, data),
+    apiClient.post<ApiResponse<{ fileUrl: string; fileSize: number; fileType: string }>>(`/conversations/${encodeURIComponent(id)}/attachments`, data, { timeout: 60000 }),
 
   // Call Requests
   createCallRequest: (conversationId: string, data: { requestedDate: string; requestedStartTime: string; requestedEndTime?: string; message?: string }) =>
-    apiClient.post<ApiResponse<CallRequest>>(`/conversations/${conversationId}/call-requests`, data),
+    apiClient.post<ApiResponse<CallRequest>>(`/conversations/${encodeURIComponent(conversationId)}/call-requests`, data),
   getCallRequests: (conversationId: string) =>
-    apiClient.get<ApiResponse<CallRequest[]>>(`/conversations/${conversationId}/call-requests`),
+    apiClient.get<ApiResponse<CallRequest[]>>(`/conversations/${encodeURIComponent(conversationId)}/call-requests`),
   acceptCallRequest: (id: string) =>
-    apiClient.post<ApiResponse<{ callRequest: CallRequest; session: CallSession }>>(`/call-requests/${id}/accept`),
+    apiClient.post<ApiResponse<{ callRequest: CallRequest; session: CallSession }>>(`/call-requests/${encodeURIComponent(id)}/accept`),
   declineCallRequest: (id: string, reason?: string) =>
-    apiClient.post<ApiResponse<CallRequest>>(`/call-requests/${id}/decline`, { reason }),
+    apiClient.post<ApiResponse<CallRequest>>(`/call-requests/${encodeURIComponent(id)}/decline`, { reason }),
   cancelCallRequest: (id: string) =>
-    apiClient.post<ApiResponse<CallRequest>>(`/call-requests/${id}/cancel`),
+    apiClient.post<ApiResponse<CallRequest>>(`/call-requests/${encodeURIComponent(id)}/cancel`),
 
   // Moderation & Safety
   reportConversation: (id: string, data: { reportedUserId: string; messageId?: string; reason: string; description?: string }) =>
-    apiClient.post<ApiResponse<any>>(`/conversations/${id}/report`, data),
+    apiClient.post<ApiResponse<any>>(`/conversations/${encodeURIComponent(id)}/report`, data),
   blockConversationUser: (id: string, data: { blockedUserId: string; reason?: string }) =>
-    apiClient.post<ApiResponse<any>>(`/conversations/${id}/block`, data),
+    apiClient.post<ApiResponse<any>>(`/conversations/${encodeURIComponent(id)}/block`, data),
   unblockConversationUser: (id: string, data: { blockedUserId: string }) =>
-    apiClient.post<ApiResponse<any>>(`/conversations/${id}/unblock`, data),
+    apiClient.post<ApiResponse<any>>(`/conversations/${encodeURIComponent(id)}/unblock`, data),
 
   // Backward-Compatible Chat & Calling Aliases
   getChatThreads: () => apiClient.get<ApiResponse<ChatThread[]>>('/conversations'),
-  getChatMessages: (threadId: string) => apiClient.get<ApiResponse<Message[]>>(`/conversations/${threadId}/messages`),
-  sendMessage: (threadId: string, content: string) => apiClient.post<ApiResponse<Message>>(`/conversations/${threadId}/messages`, { content }),
+  getChatMessages: (threadId: string) => apiClient.get<ApiResponse<Message[]>>(`/conversations/${encodeURIComponent(threadId)}/messages`),
+  sendMessage: (threadId: string, content: string) => apiClient.post<ApiResponse<Message>>(`/conversations/${encodeURIComponent(threadId)}/messages`, { content }),
   initiateMaskedCall: (jobId: string) => apiClient.post<ApiResponse<any>>('/calls/initiate', { jobId }),
 
   // Payments & Payouts
@@ -287,12 +286,8 @@ export const api = {
     apiClient.post<ApiResponse<any>>('/payments/create-order', { jobId, amount, paymentMethod }),
   verifyJobPayment: (data: { orderId: string; paymentId: string; signature: string; jobId: string; internalPaymentId?: string }) =>
     apiClient.post<ApiResponse<any>>('/payments/verify-payment', data),
-  mockPaymentWebhook: (paymentId: string, amount: number) =>
-    apiClient.post<ApiResponse<any>>('/payments/webhook', {
-      payload: { paymentId, amount, providerRefId: `mock_ref_${Date.now()}` },
-    }),
-  releasePayment: (jobId: string) => apiClient.post<ApiResponse<any>>(`/payments/${jobId}/release`),
-  getInvoice: (jobId: string) => apiClient.get<ApiResponse<any>>(`/payments/invoice/${jobId}`),
+  releasePayment: (jobId: string) => apiClient.post<ApiResponse<any>>(`/payments/${encodeURIComponent(jobId)}/release`),
+  getInvoice: (jobId: string) => apiClient.get<ApiResponse<any>>(`/payments/invoice/${encodeURIComponent(jobId)}`),
   getPaymentTransactions: (params?: { search?: string; status?: string; page?: number; limit?: number }) =>
     apiClient.get<ApiResponse<{ payments: any[]; pagination: any }>>('/payments/transactions', { params }),
 
@@ -339,17 +334,17 @@ export const api = {
         totalPages: number;
       }>
     >('/professionals', { params }),
-  getPublicProfessionalProfile: (idOrSlug: string) => apiClient.get<ApiResponse<PublicProfessionalProfile>>(`/professionals/${idOrSlug}`),
+  getPublicProfessionalProfile: (idOrSlug: string) => apiClient.get<ApiResponse<PublicProfessionalProfile>>(`/professionals/${encodeURIComponent(idOrSlug)}`),
 
   // Disputes & Reviews
   raiseDispute: (data: { jobId: string; reason: string; description: string; evidenceUrls?: string[] }) =>
     apiClient.post<ApiResponse<Dispute>>('/disputes', data),
-  getDispute: (id: string) => apiClient.get<ApiResponse<Dispute>>(`/disputes/${id}`),
+  getDispute: (id: string) => apiClient.get<ApiResponse<Dispute>>(`/disputes/${encodeURIComponent(id)}`),
   resolveDispute: (id: string, outcome: string, refundAmountInr?: number, notes?: string) =>
-    apiClient.post<ApiResponse<any>>(`/disputes/${id}/resolve`, { outcome, refundAmountInr, notes }),
+    apiClient.post<ApiResponse<any>>(`/disputes/${encodeURIComponent(id)}/resolve`, { outcome, refundAmountInr, notes }),
   createReview: (data: { jobId: string; rating: number; comment?: string; tags?: string[] }) =>
     apiClient.post<ApiResponse<any>>('/reviews', data),
-  getProfessionalReviews: (profId: string) => apiClient.get<ApiResponse<any[]>>(`/reviews/professional/${profId}`),
+  getProfessionalReviews: (profId: string) => apiClient.get<ApiResponse<any[]>>(`/reviews/professional/${encodeURIComponent(profId)}`),
 
   // Admin Console & Full Web App Control
   getAdminMetrics: () => apiClient.get<ApiResponse<any>>('/admin/metrics'),
@@ -374,43 +369,43 @@ export const api = {
       role?: string;
       status?: string;
     }
-  ) => apiClient.put<ApiResponse<Employee>>(`/admin/employees/${id}`, data),
+  ) => apiClient.put<ApiResponse<Employee>>(`/admin/employees/${encodeURIComponent(id)}`, data),
   updateAdminEmployeeStatus: (id: string, status: string) =>
-    apiClient.patch<ApiResponse<any>>(`/admin/employees/${id}/status`, { status }),
+    apiClient.patch<ApiResponse<any>>(`/admin/employees/${encodeURIComponent(id)}/status`, { status }),
   resetAdminEmployeePassword: (id: string, data: { newPassword: string }) =>
-    apiClient.post<ApiResponse<any>>(`/admin/employees/${id}/reset-password`, data),
+    apiClient.post<ApiResponse<any>>(`/admin/employees/${encodeURIComponent(id)}/reset-password`, data),
   deleteAdminEmployee: (id: string) =>
-    apiClient.delete<ApiResponse<any>>(`/admin/employees/${id}`),
+    apiClient.delete<ApiResponse<any>>(`/admin/employees/${encodeURIComponent(id)}`),
 
   getAdminUsers: () => apiClient.get<ApiResponse<any[]>>('/admin/users'),
-  updateAdminUser: (id: string, data: any) => apiClient.put<ApiResponse<any>>(`/admin/users/${id}`, data),
-  deleteAdminUser: (id: string) => apiClient.delete<ApiResponse<any>>(`/admin/users/${id}`),
-  updateUserStatus: (id: string, status: string) => apiClient.patch<ApiResponse<any>>(`/admin/users/${id}/status`, { status }),
+  updateAdminUser: (id: string, data: any) => apiClient.put<ApiResponse<any>>(`/admin/users/${encodeURIComponent(id)}`, data),
+  deleteAdminUser: (id: string) => apiClient.delete<ApiResponse<any>>(`/admin/users/${encodeURIComponent(id)}`),
+  updateUserStatus: (id: string, status: string) => apiClient.patch<ApiResponse<any>>(`/admin/users/${encodeURIComponent(id)}/status`, { status }),
   bulkAdminUsersAction: (data: { userIds: string[]; action: 'DELETE' | 'STATUS_UPDATE' | 'VERIFY'; status?: string }) =>
     apiClient.post<ApiResponse<{ affectedCount: number }>>('/admin/users/bulk-action', data),
   adjustAdminUserCredits: (id: string, data: { amount: number; mode: 'ADD' | 'DEDUCT' | 'SET'; notes?: string }) =>
-    apiClient.post<ApiResponse<any>>(`/admin/users/${id}/credits`, data),
+    apiClient.post<ApiResponse<any>>(`/admin/users/${encodeURIComponent(id)}/credits`, data),
   resetAdminUserPassword: (id: string, data: { newPassword: string }) =>
-    apiClient.post<ApiResponse<any>>(`/admin/users/${id}/reset-password`, data),
+    apiClient.post<ApiResponse<any>>(`/admin/users/${encodeURIComponent(id)}/reset-password`, data),
   getAdminRequirements: () => apiClient.get<ApiResponse<any[]>>('/admin/requirements'),
   updateAdminRequirementStatus: (id: string, status: string) =>
-    apiClient.patch<ApiResponse<any>>(`/admin/requirements/${id}/status`, { status }),
+    apiClient.patch<ApiResponse<any>>(`/admin/requirements/${encodeURIComponent(id)}/status`, { status }),
   bulkAdminRequirementsAction: (data: { requirementIds: string[]; action: 'DELETE' | 'STATUS_UPDATE'; status?: string }) =>
     apiClient.post<ApiResponse<{ affectedCount: number }>>('/admin/requirements/bulk-action', data),
   getAdminJobs: () => apiClient.get<ApiResponse<any[]>>('/admin/jobs'),
   updateAdminJobStatus: (id: string, status: string, reason?: string) =>
-    apiClient.patch<ApiResponse<any>>(`/admin/jobs/${id}/status`, { status, reason }),
+    apiClient.patch<ApiResponse<any>>(`/admin/jobs/${encodeURIComponent(id)}/status`, { status, reason }),
   bulkAdminJobsAction: (data: { jobIds: string[]; action: 'DELETE' | 'STATUS_UPDATE'; status?: string }) =>
     apiClient.post<ApiResponse<{ affectedCount: number }>>('/admin/jobs/bulk-action', data),
   getAdminVerifications: (params?: { status?: string; search?: string }) =>
     apiClient.get<ApiResponse<any[]>>('/admin/verifications', { params }),
-  getAdminVerificationById: (id: string) => apiClient.get<ApiResponse<any>>(`/admin/verifications/${id}`),
+  getAdminVerificationById: (id: string) => apiClient.get<ApiResponse<any>>(`/admin/verifications/${encodeURIComponent(id)}`),
   markAdminVerificationReview: (id: string, reviewReason: string) =>
-    apiClient.post<ApiResponse<any>>(`/admin/verifications/${id}/review`, { reviewReason }),
+    apiClient.post<ApiResponse<any>>(`/admin/verifications/${encodeURIComponent(id)}/review`, { reviewReason }),
   adminVerificationOverride: (id: string, action: 'APPROVE' | 'REJECT', reason: string) =>
-    apiClient.post<ApiResponse<any>>(`/admin/verifications/${id}/override`, { action, reason }),
+    apiClient.post<ApiResponse<any>>(`/admin/verifications/${encodeURIComponent(id)}/override`, { action, reason }),
   reviewVerification: (id: string, status: string, rejectionReason?: string) =>
-    apiClient.patch<ApiResponse<any>>(`/admin/verifications/${id}`, { status, rejectionReason }),
+    apiClient.patch<ApiResponse<any>>(`/admin/verifications/${encodeURIComponent(id)}`, { status, rejectionReason }),
   bulkAdminVerificationsAction: (data: { verificationIds: string[]; action: 'APPROVE' | 'REJECT' | 'RESET' | 'DELETE'; rejectionReason?: string }) =>
     apiClient.post<ApiResponse<{ affectedCount: number }>>('/admin/verifications/bulk-action', data),
   getAdminSettings: () => apiClient.get<ApiResponse<any[]>>('/admin/settings'),
@@ -422,22 +417,22 @@ export const api = {
   // Admin Plans & Boost Governance
   getAdminPlans: () => apiClient.get<ApiResponse<ProfessionalPlan[]>>('/admin/plans'),
   createAdminPlan: (data: any) => apiClient.post<ApiResponse<ProfessionalPlan>>('/admin/plans', data),
-  updateAdminPlan: (id: string, data: any) => apiClient.put<ApiResponse<ProfessionalPlan>>(`/admin/plans/${id}`, data),
+  updateAdminPlan: (id: string, data: any) => apiClient.put<ApiResponse<ProfessionalPlan>>(`/admin/plans/${encodeURIComponent(id)}`, data),
   getAdminBoostPackages: () => apiClient.get<ApiResponse<BoostPackage[]>>('/admin/boost-packages'),
   createAdminBoostPackage: (data: any) => apiClient.post<ApiResponse<BoostPackage>>('/admin/boost-packages', data),
-  updateAdminBoostPackage: (id: string, data: any) => apiClient.put<ApiResponse<BoostPackage>>(`/admin/boost-packages/${id}`, data),
+  updateAdminBoostPackage: (id: string, data: any) => apiClient.put<ApiResponse<BoostPackage>>(`/admin/boost-packages/${encodeURIComponent(id)}`, data),
   getAdminCreditBatches: () => apiClient.get<ApiResponse<CreditBatch[]>>('/admin/credits/batches'),
   getAdminCreditLedger: () => apiClient.get<ApiResponse<CreditLedgerItem[]>>('/admin/credits/ledger'),
   triggerBatchExpiry: () => apiClient.post<ApiResponse<any>>('/admin/credits/process-expired'),
   createAdminCategory: (data: any) => apiClient.post<ApiResponse<Category>>('/admin/categories', data),
-  updateAdminCategory: (id: string, data: any) => apiClient.put<ApiResponse<Category>>(`/admin/categories/${id}`, data),
+  updateAdminCategory: (id: string, data: any) => apiClient.put<ApiResponse<Category>>(`/admin/categories/${encodeURIComponent(id)}`, data),
   createAdminSubcategory: (data: any) => apiClient.post<ApiResponse<any>>('/admin/subcategories', data),
-  updateAdminSubcategory: (id: string, data: any) => apiClient.put<ApiResponse<any>>(`/admin/subcategories/${id}`, data),
-  deleteAdminSubcategory: (id: string) => apiClient.delete<ApiResponse<any>>(`/admin/subcategories/${id}`),
+  updateAdminSubcategory: (id: string, data: any) => apiClient.put<ApiResponse<any>>(`/admin/subcategories/${encodeURIComponent(id)}`, data),
+  deleteAdminSubcategory: (id: string) => apiClient.delete<ApiResponse<any>>(`/admin/subcategories/${encodeURIComponent(id)}`),
   getAdminReports: (params?: any) => apiClient.get<ApiResponse<any>>('/admin/reports', { params }),
-  getAdminReportById: (id: string) => apiClient.get<ApiResponse<any>>(`/admin/reports/${id}`),
+  getAdminReportById: (id: string) => apiClient.get<ApiResponse<any>>(`/admin/reports/${encodeURIComponent(id)}`),
   resolveAdminReport: (id: string, data: { status: string; adminNotes?: string }) =>
-    apiClient.post<ApiResponse<any>>(`/admin/reports/${id}/resolve`, data),
+    apiClient.post<ApiResponse<any>>(`/admin/reports/${encodeURIComponent(id)}/resolve`, data),
   bulkAdminReportsAction: (data: { reportIds: string[]; action: 'RESOLVE' | 'DISMISS' | 'DELETE'; adminNotes?: string }) =>
     apiClient.post<ApiResponse<{ affectedCount: number }>>('/admin/reports/bulk-action', data),
 

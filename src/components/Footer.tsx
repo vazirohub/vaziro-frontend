@@ -54,7 +54,7 @@ export const Footer: React.FC = () => (
       <div className="grid gap-8 border-b border-white/15 py-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-12 lg:py-14">
         <div className="max-w-xl">
           <Link to="/" className="inline-flex rounded-sm focus-visible:outline-white">
-            <img src="/logo-white.png" alt="Vaziro" className="h-9 w-auto object-contain" />
+            <img src="/logo-white.png" alt="Vaziro" loading="lazy" decoding="async" className="h-9 w-auto object-contain" />
           </Link>
           <p className="mt-4 max-w-lg text-sm leading-6 text-[#c0d0c2]">
             A local marketplace helping families and independent professionals find the right fit for home and personal care.

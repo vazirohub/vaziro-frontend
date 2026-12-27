@@ -15,7 +15,6 @@ import {
   CheckCircle2,
   Menu,
   X,
-  Compass,
   Zap,
   Sparkles,
   HeartHandshake,
@@ -29,7 +28,6 @@ import {
   Home,
   UserCheck,
   Shield,
-  HelpCircle,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
@@ -553,6 +551,7 @@ export const Navbar: React.FC = () => {
                   <input
                     type="text"
                     value={headerSearchQuery}
+                      aria-label="Search Vaziro"
                     onChange={(e) => setHeaderSearchQuery(e.target.value)}
                     placeholder="Search"
                     className="flex-1 text-xs xl:text-sm font-normal text-neutral-900 placeholder:text-neutral-400 bg-transparent focus:outline-none px-2 min-w-0"
@@ -742,10 +741,11 @@ export const Navbar: React.FC = () => {
                             </div>
                           ) : (
                             notifications.map((item) => (
-                              <div
+                              <button
+                                type="button"
                                 key={item.id}
                                 onClick={() => handleNotificationClick(item)}
-                                className={`px-4 py-3 hover:bg-neutral-50 transition cursor-pointer flex items-start gap-3 ${
+                                className={`w-full text-left px-4 py-3 hover:bg-neutral-50 transition cursor-pointer flex items-start gap-3 ${
                                   !item.isRead ? 'bg-emerald-50/40' : ''
                                 }`}
                               >
@@ -767,7 +767,7 @@ export const Navbar: React.FC = () => {
                                     {item.message}
                                   </p>
                                 </div>
-                              </div>
+                              </button>
                             ))
                           )}
                         </div>
@@ -974,6 +974,7 @@ export const Navbar: React.FC = () => {
                 <div className="flex items-center w-full bg-neutral-100 rounded-full border border-neutral-300 px-3 py-1.5 gap-2">
                   <select
                     value={headerSearchMode}
+                      aria-label="Search mode"
                     onChange={(e) => setHeaderSearchMode(e.target.value as 'PROFESSIONAL' | 'JOBS')}
                     className="text-xs font-bold text-neutral-800 bg-transparent focus:outline-none cursor-pointer pr-1"
                   >
@@ -984,6 +985,7 @@ export const Navbar: React.FC = () => {
                   <input
                     type="text"
                     value={headerSearchQuery}
+                      aria-label="Search Vaziro"
                     onChange={(e) => setHeaderSearchQuery(e.target.value)}
                     placeholder={headerSearchMode === 'PROFESSIONAL' ? 'Search professionals...' : 'Search jobs...'}
                     autoFocus
@@ -1134,6 +1136,7 @@ export const Navbar: React.FC = () => {
                 <div className="flex items-center bg-neutral-100 rounded-full border border-neutral-300 p-1.5 shadow-2xs gap-1.5">
                   <select
                     value={headerSearchMode}
+                      aria-label="Search mode"
                     onChange={(e) => setHeaderSearchMode(e.target.value as 'PROFESSIONAL' | 'JOBS')}
                     className="text-xs font-bold text-neutral-800 bg-transparent px-2 py-1 focus:outline-none cursor-pointer shrink-0"
                   >
@@ -1144,6 +1147,7 @@ export const Navbar: React.FC = () => {
                   <input
                     type="text"
                     value={headerSearchQuery}
+                      aria-label="Search Vaziro"
                     onChange={(e) => setHeaderSearchQuery(e.target.value)}
                     placeholder={headerSearchMode === 'PROFESSIONAL' ? 'Search professionals...' : 'Search jobs...'}
                     className="flex-1 min-w-0 text-xs font-medium text-neutral-900 bg-transparent placeholder:text-neutral-400 focus:outline-none px-1"

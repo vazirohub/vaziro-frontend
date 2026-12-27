@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, MapPin, Users, Award, CheckCircle2, ArrowRight, HeartHandshake, FileCheck } from 'lucide-react';
+import { ShieldCheck, MapPin, ArrowRight } from 'lucide-react';
 
 export const AboutUsPage: React.FC = () => {
   return (

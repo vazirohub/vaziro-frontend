@@ -8,6 +8,7 @@ interface SEOProps {
   canonical?: string;
   ogType?: string;
   ogImage?: string;
+  robots?: string;
   schema?: object | object[];
 }
 
@@ -18,6 +19,7 @@ export const SEOHead: React.FC<SEOProps> = ({
   canonical = 'https://vaziro.in/',
   ogType = 'website',
   ogImage = 'https://vaziro.in/logo.png',
+  robots = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
   schema,
 }) => {
   const { pathname } = useLocation();
@@ -41,6 +43,7 @@ export const SEOHead: React.FC<SEOProps> = ({
     updateMetaTag('name', 'description', description);
     updateMetaTag('name', 'keywords', keywords);
     updateMetaTag('name', 'title', title);
+    updateMetaTag('name', 'robots', robots);
 
     // 3. Open Graph
     updateMetaTag('property', 'og:title', title);
@@ -53,19 +56,25 @@ export const SEOHead: React.FC<SEOProps> = ({
     updateMetaTag('name', 'twitter:title', title);
     updateMetaTag('name', 'twitter:description', description);
     updateMetaTag('name', 'twitter:image', ogImage);
+    if (canonical) updateMetaTag('name', 'twitter:url', canonical);
 
     // 5. Canonical Link
     let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
-    if (!canonicalLink) {
-      canonicalLink = document.createElement('link');
-      canonicalLink.setAttribute('rel', 'canonical');
-      document.head.appendChild(canonicalLink);
+    if (canonical) {
+      if (!canonicalLink) {
+        canonicalLink = document.createElement('link');
+        canonicalLink.setAttribute('rel', 'canonical');
+        document.head.appendChild(canonicalLink);
+      }
+      canonicalLink.setAttribute('href', canonical);
+    } else if (canonicalLink) {
+      canonicalLink.remove();
     }
-    canonicalLink.setAttribute('href', canonical);
 
     // 6. Dynamic JSON-LD Schema injection
     let scriptElement: HTMLScriptElement | null = null;
     if (schema) {
+      document.getElementById('page-dynamic-schema')?.remove();
       scriptElement = document.createElement('script');
       scriptElement.type = 'application/ld+json';
       scriptElement.id = 'page-dynamic-schema';
@@ -78,7 +87,7 @@ export const SEOHead: React.FC<SEOProps> = ({
         scriptElement.parentNode.removeChild(scriptElement);
       }
     };
-  }, [title, description, keywords, canonical, ogType, ogImage, schema, pathname]);
+  }, [title, description, keywords, canonical, ogType, ogImage, robots, schema, pathname]);
 
   return null;
 };

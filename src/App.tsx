@@ -3,7 +3,6 @@ import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate, Navig
 import { AuthProvider } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
-import { PhoneOtpModal } from './components/PhoneOtpModal';
 import { HomePage } from './pages/HomePage';
 const DashboardPage = React.lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
 const PostRequirementPage = React.lazy(() => import('./pages/PostRequirementPage').then((m) => ({ default: m.PostRequirementPage })));
@@ -28,7 +27,8 @@ const PublicProfessionalProfilePage = React.lazy(() => import('./pages/PublicPro
 const BrowseProfessionalsPage = React.lazy(() => import('./pages/BrowseProfessionalsPage').then((m) => ({ default: m.BrowseProfessionalsPage })));
 import { ScrollToTop } from './components/ScrollToTop';
 import { MobileBottomNav } from './components/MobileBottomNav';
-import { IshaChatWidget } from './components/IshaChatWidget';
+const PhoneOtpModal = React.lazy(() => import('./components/PhoneOtpModal').then((m) => ({ default: m.PhoneOtpModal })));
+const IshaChatWidget = React.lazy(() => import('./components/IshaChatWidget').then((m) => ({ default: m.IshaChatWidget })));
 const WorkflowPreviewPage = React.lazy(() => import('./pages/WorkflowPreviewPage').then((m) => ({ default: m.WorkflowPreviewPage })));
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -65,6 +65,28 @@ const AppShell: React.FC = () => {
       '/admin': 'Admin | Vaziro',
       '/workflow-preview': 'How Vaziro Works | Vaziro',
     };
+    // Reset canonical/robots so SPA navigation never inherits the previous
+    // page's values (e.g. home canonical or 404 noindex on a legal page).
+    // SEOHead pages return early above and manage their own tags.
+    const isPrivate = /^\/(admin|dashboard|chat|credits|profile|login|signup|jobs|payment|verify)(\/|$)/.test(pathname);
+    let canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (isPrivate) {
+      canonicalLink?.remove();
+    } else {
+      if (!canonicalLink) {
+        canonicalLink = document.createElement('link');
+        canonicalLink.setAttribute('rel', 'canonical');
+        document.head.appendChild(canonicalLink);
+      }
+      canonicalLink.setAttribute('href', `https://vaziro.in${pathname === '/' ? '/' : pathname}`);
+    }
+    let robotsMeta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    if (!robotsMeta) {
+      robotsMeta = document.createElement('meta');
+      robotsMeta.setAttribute('name', 'robots');
+      document.head.appendChild(robotsMeta);
+    }
+    robotsMeta.setAttribute('content', isPrivate ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
     if (titles[pathname]) document.title = titles[pathname];
     else if (pathname.startsWith('/professionals/') || pathname.startsWith('/professional/')) document.title = 'Professional Profile | Vaziro';
     else if (pathname.startsWith('/requirements/')) document.title = 'Requirement Details | Vaziro';
@@ -76,8 +98,9 @@ const AppShell: React.FC = () => {
 
   return (
     <div className="min-h-screen min-h-[100dvh] flex flex-col overflow-x-clip text-[#1e2824] selection:bg-[#c9f27d] selection:text-[#183e33]">
+          <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold">Skip to main content</a>
           <Navbar />
-          <main className={`min-w-0 flex-1 bg-[#fcfbf8] ${hasMobileNavigation ? 'pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0' : 'pb-0'}`}>
+          <main id="main-content" tabIndex={-1} className={`min-w-0 flex-1 bg-[#fcfbf8] ${hasMobileNavigation ? 'pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0' : 'pb-0'}`}>
             <ErrorBoundary>
               <Suspense fallback={<div className="flex min-h-[50vh] items-center justify-center text-sm font-semibold text-neutral-500">Loading…</div>}>
               <Routes>
@@ -115,9 +138,9 @@ const AppShell: React.FC = () => {
           </ErrorBoundary>
           </main>
       <Footer />
-      <PhoneOtpModal />
+      <Suspense fallback={null}><PhoneOtpModal /></Suspense>
       <MobileBottomNav />
-      <IshaChatWidget />
+      <Suspense fallback={null}><IshaChatWidget /></Suspense>
     </div>
   );
 };

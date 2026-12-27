@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import {
   Search,
@@ -6,29 +6,22 @@ import {
   ShieldCheck,
   Star,
   CheckCircle2,
-  Clock,
   Sparkles,
-  Award,
   Filter,
   X,
   ChevronRight,
-  Briefcase,
   UserCheck,
-  Phone,
-  Mail,
   Lock,
   ArrowRight,
   SlidersHorizontal,
   ChevronDown,
   Loader2,
-  BadgeCheck,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { PublicProfessionalProfile } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { SEOHead } from '../components/SEOHead';
 import { dedupeProfessionals, quoteLink } from '../utils/professionals';
-
 
 const CATEGORIES = [
   { label: 'All Domains', slug: '' },
@@ -112,7 +105,6 @@ export const BrowseProfessionalsPage: React.FC = () => {
         if (isMounted) setLoading(false);
       }
     };
-
 
     fetchPros();
 

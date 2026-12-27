@@ -27,8 +27,13 @@ export const initSocket = (): Socket | null => {
     return null;
   }
 
-  if (socketInstance && socketInstance.connected) {
-    return socketInstance;
+  if (socketInstance) {
+    const existingToken = (socketInstance as unknown as { auth?: { token?: string } }).auth?.token;
+    if (existingToken === token) {
+      return socketInstance; // connected or reconnecting; don't spawn duplicates
+    }
+    socketInstance.disconnect();
+    socketInstance = null;
   }
 
   const baseUrl = getSocketBaseUrl();

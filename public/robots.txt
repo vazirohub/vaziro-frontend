@@ -1,51 +1,145 @@
-# Robots.txt for Vaziro™ - India's Premier Verified Personal & Home Services Marketplace
-# Coverage: Delhi, Noida, Gurugram, Ghaziabad, Greater Noida (Delhi NCR, India)
+# Robots.txt for Vaziro - verified home & personal care marketplace (Delhi NCR, India)
+# Private/auth routes are disallowed for every crawler, including AI crawlers:
+# a specific User-agent group replaces the * group, so the disallows repeat.
 
 User-agent: *
 Allow: /
-Disallow: /admin/
 Disallow: /admin
 Disallow: /api/
-Disallow: /dashboard/
 Disallow: /dashboard
-Disallow: /chat/
 Disallow: /chat
-Disallow: /credits/
 Disallow: /credits
 Disallow: /payment/
 Disallow: /verify/callback
+Disallow: /login
+Disallow: /signup
+Disallow: /profile
+Disallow: /jobs/
 
-# Explicit Permissions for AI Answer Engines & LLM Search Crawlers (AEO)
 User-agent: GPTBot
 Allow: /
-Disallow: /admin/
+Disallow: /admin
 Disallow: /api/
-Disallow: /dashboard/
-Disallow: /chat/
+Disallow: /dashboard
+Disallow: /chat
+Disallow: /credits
+Disallow: /payment/
+Disallow: /verify/callback
+Disallow: /login
+Disallow: /signup
+Disallow: /profile
+Disallow: /jobs/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /chat
+Disallow: /credits
+Disallow: /payment/
+Disallow: /verify/callback
+Disallow: /login
+Disallow: /signup
+Disallow: /profile
+Disallow: /jobs/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /chat
+Disallow: /credits
+Disallow: /payment/
+Disallow: /verify/callback
+Disallow: /login
+Disallow: /signup
+Disallow: /profile
+Disallow: /jobs/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /chat
+Disallow: /credits
+Disallow: /payment/
+Disallow: /verify/callback
+Disallow: /login
+Disallow: /signup
+Disallow: /profile
+Disallow: /jobs/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /chat
+Disallow: /credits
+Disallow: /payment/
+Disallow: /verify/callback
+Disallow: /login
+Disallow: /signup
+Disallow: /profile
+Disallow: /jobs/
 
 User-agent: anthropic-ai
 Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /chat
+Disallow: /credits
+Disallow: /payment/
+Disallow: /verify/callback
+Disallow: /login
+Disallow: /signup
+Disallow: /profile
+Disallow: /jobs/
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /chat
+Disallow: /credits
+Disallow: /payment/
+Disallow: /verify/callback
+Disallow: /login
+Disallow: /signup
+Disallow: /profile
+Disallow: /jobs/
 
 User-agent: Cohere-ai
 Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /chat
+Disallow: /credits
+Disallow: /payment/
+Disallow: /verify/callback
+Disallow: /login
+Disallow: /signup
+Disallow: /profile
+Disallow: /jobs/
 
 User-agent: CCBot
 Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /chat
+Disallow: /credits
+Disallow: /payment/
+Disallow: /verify/callback
+Disallow: /login
+Disallow: /signup
+Disallow: /profile
+Disallow: /jobs/
 
-# Sitemap reference
 Sitemap: https://vaziro.in/sitemap.xml

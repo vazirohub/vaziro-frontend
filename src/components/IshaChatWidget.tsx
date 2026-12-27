@@ -10,10 +10,6 @@ import {
   Coins,
   Headphones,
   PhoneCall,
-  CheckCircle2,
-  Clock,
-  ArrowRight,
-  AlertCircle,
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -498,6 +494,7 @@ export const IshaChatWidget: React.FC = () => {
                 ref={inputRef}
                 type="text"
                 value={inputMessage}
+                      aria-label="Message Isha assistant"
                 onChange={(e) => setInputMessage(e.target.value)}
                 placeholder="Ask Isha or type 'talk to agent'..."
                 className="flex-1 bg-neutral-100 text-neutral-900 text-xs rounded-xl px-3.5 py-2.5 border border-transparent focus:border-emerald-500 focus:bg-white focus:outline-none transition"

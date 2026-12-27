@@ -574,7 +574,7 @@ export const SignupPage: React.FC = () => {
             </div>
 
             {/* Dev mode OTP hint */}
-            {devOtpHint && (
+            {import.meta.env.DEV && devOtpHint && (
               <div className="rounded-md bg-amber-50 border border-amber-200 p-2.5 text-xs text-amber-900 font-mono text-center">
                 Demo/QA helper: Code is <strong>{devOtpHint}</strong>
               </div>

@@ -1,17 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { api } from '../services/api';
-import { Category, Subcategory, IndianState, City } from '../types';
+import { Category, Subcategory, City } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { CategoryIcon } from '../components/CategoryIcon';
 import {
   CheckCircle2,
   ChevronRight,
-  MapPin,
-  IndianRupee,
-  Calendar,
   ShieldCheck,
-  Clock,
   HeartHandshake,
   Dumbbell,
   ChefHat,
@@ -21,7 +17,6 @@ import {
   Activity,
   Sparkles,
   ArrowRight,
-  Star,
   AlertTriangle,
   Briefcase,
   Loader2,

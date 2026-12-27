@@ -7,21 +7,15 @@ import {
   EyeOff,
   ShieldCheck,
   CheckCircle2,
-  KeyRound,
   ArrowLeft,
   Mail,
   Phone,
-  User,
-  Sparkles,
   RotateCw,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import {
   sendMsg91Otp,
-  verifyMsg91Otp,
-  retryMsg91Otp,
-  initMsg91Sdk,
 } from '../utils/msg91';
 
 export const PhoneOtpModal: React.FC = () => {
@@ -952,7 +946,7 @@ export const PhoneOtpModal: React.FC = () => {
               </div>
 
               {/* Dev hint */}
-              {signupDevOtp && (
+              {import.meta.env.DEV && signupDevOtp && (
                 <div className="rounded-md bg-amber-50 border border-amber-200 p-2 text-xs text-amber-900 font-mono text-center">
                   QA helper code: <strong>{signupDevOtp}</strong>
                 </div>

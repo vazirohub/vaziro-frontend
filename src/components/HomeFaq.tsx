@@ -5,7 +5,6 @@ import {
   CircleHelp,
   ArrowRight,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 
 interface FaqItem {

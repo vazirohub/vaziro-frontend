@@ -1,27 +1,36 @@
 import React from 'react';
-import { useSearchParams, useNavigate, Link } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import {
   CheckCircle2,
   ShieldCheck,
   ArrowRight,
-  Receipt,
-  Clock,
   Briefcase,
   Coins,
-  ChevronRight,
-  ExternalLink,
 } from 'lucide-react';
 
 export const PaymentSuccessPage: React.FC = () => {
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
 
-  const paymentId = searchParams.get('paymentId') || searchParams.get('razorpay_payment_id') || 'rzp_pay_live_verified';
-  const orderId = searchParams.get('orderId') || searchParams.get('razorpay_order_id') || 'order_vaziro_verified';
-  const amount = searchParams.get('amount') || '5,000';
+  const paymentId = searchParams.get('paymentId') || searchParams.get('razorpay_payment_id');
+  const orderId = searchParams.get('orderId') || searchParams.get('razorpay_order_id');
+  const amount = searchParams.get('amount');
   const jobId = searchParams.get('jobId');
   const planName = searchParams.get('planName');
   const type = searchParams.get('type') || (jobId ? 'job' : planName ? 'credits' : 'service');
+
+  if (!paymentId && !orderId) {
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-5 py-20 text-center">
+        <h1 className="text-2xl font-bold text-slate-900">No payment reference found</h1>
+        <p className="mt-2 text-sm text-slate-600">
+          This page only confirms a payment after checkout. If you just paid, check your dashboard or credits wallet for the updated status.
+        </p>
+        <Link to="/dashboard" className="mt-6 rounded-full bg-emerald-600 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-700">
+          Go to my dashboard
+        </Link>
+      </div>
+    );
+  }
 
   const currentDate = new Date().toLocaleDateString('en-IN', {
     day: 'numeric',
@@ -58,7 +67,7 @@ export const PaymentSuccessPage: React.FC = () => {
             <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
               <div>
                 <p className="text-xs text-slate-500 font-medium">Total Amount Paid</p>
-                <p className="text-3xl font-black text-slate-900 mt-0.5">₹{amount}</p>
+                <p className="text-3xl font-black text-slate-900 mt-0.5">{amount ? `₹${amount}` : '—'}</p>
               </div>
               <div className="text-right">
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
@@ -72,11 +81,11 @@ export const PaymentSuccessPage: React.FC = () => {
             <div className="border border-slate-200 rounded-2xl overflow-hidden divide-y divide-slate-100 text-xs">
               <div className="flex justify-between py-3 px-4 bg-white">
                 <span className="text-slate-500 font-medium">Razorpay Payment ID</span>
-                <span className="font-mono font-bold text-slate-900 select-all">{paymentId}</span>
+                <span className="font-mono font-bold text-slate-900 select-all">{paymentId || '—'}</span>
               </div>
               <div className="flex justify-between py-3 px-4 bg-white">
                 <span className="text-slate-500 font-medium">Order / Receipt ID</span>
-                <span className="font-mono font-bold text-slate-900 select-all">{orderId}</span>
+                <span className="font-mono font-bold text-slate-900 select-all">{orderId || '—'}</span>
               </div>
               <div className="flex justify-between py-3 px-4 bg-white">
                 <span className="text-slate-500 font-medium">Payment Purpose</span>

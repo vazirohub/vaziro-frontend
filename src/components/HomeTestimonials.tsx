@@ -90,7 +90,7 @@ export const HomeTestimonials: React.FC = () => {
 
               {/* Author Row */}
               <div className="mt-6 pt-4 border-t border-neutral-200/60 flex items-center gap-3">
-                <img
+                <img loading="lazy" decoding="async"
                   src={t.avatar}
                   alt={t.author}
                   className="w-10 h-10 rounded-full object-cover border border-white shadow-xs"

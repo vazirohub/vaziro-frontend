@@ -35,6 +35,11 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(() => {
+    // A cached user without a token is not authenticated; drop the orphan.
+    if (!localStorage.getItem('vaziro_token')) {
+      localStorage.removeItem('vaziro_user');
+      return null;
+    }
     const saved = localStorage.getItem('vaziro_user');
     if (saved) {
       try {
@@ -81,6 +86,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const handleAuthExpired = () => {
       setUser(null);
+      void import('../services/socket').then((m) => m.disconnectSocket()).catch(() => {});
     };
 
     window.addEventListener('vaziro:auth_expired', handleAuthExpired);
@@ -102,6 +108,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsAuthModalOpen(false);
         return;
       }
+      throw new Error('Invalid mobile/email or password.');
     } catch (err: any) {
       throw new Error(err.response?.data?.error?.message || err.message || 'Invalid mobile/email or password.');
     }
@@ -126,6 +133,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsAuthModalOpen(false);
         return;
       }
+      throw new Error('Registration failed.');
     } catch (err: any) {
       throw new Error(err.response?.data?.error?.message || err.message || 'Registration failed.');
     }
@@ -200,6 +208,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = () => {
     api.logout().catch(() => {});
+    void import('../services/socket').then((m) => m.disconnectSocket()).catch(() => {});
     localStorage.removeItem('vaziro_token');
     localStorage.removeItem('vaziro_user');
     setUser(null);

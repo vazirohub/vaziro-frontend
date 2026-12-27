@@ -1,5 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { X, Coins, Check, ShieldCheck, Sparkles, AlertCircle, Loader2 } from 'lucide-react';
+import {
+  X,
+  Coins,
+  Check,
+  ShieldCheck,
+  AlertCircle,
+  Loader2,
+} from 'lucide-react';
 import { api } from '../services/api';
 import { ProfessionalPlan } from '../types';
 import { useAuth } from '../context/AuthContext';
