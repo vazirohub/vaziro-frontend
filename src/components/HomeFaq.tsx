@@ -75,7 +75,7 @@ export const HomeFaq: React.FC = () => {
           {/* Left Column: Heading & Workflow Links */}
           <div className="lg:col-span-5">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-900 text-xs font-bold uppercase tracking-wider mb-3">
-              <CircleHelp className="w-3.5 h-3.5 text-[#108a00]" />
+              <CircleHelp className="w-3.5 h-3.5 text-[#0b7a43]" />
               <span>Questions & Answers</span>
             </div>
 
@@ -89,7 +89,7 @@ export const HomeFaq: React.FC = () => {
 
             <div className="vz-card mt-6 space-y-3 p-5">
               <div className="flex items-center gap-2 text-xs font-bold text-neutral-900">
-                <ShieldCheck className="w-4 h-4 text-[#108a00]" />
+                <ShieldCheck className="w-4 h-4 text-[#0b7a43]" />
                 <span>100% Escrow Milestone Protected</span>
               </div>
               <p className="text-xs text-neutral-500 leading-relaxed">
@@ -97,7 +97,7 @@ export const HomeFaq: React.FC = () => {
               </p>
               <Link
                 to="/workflow-preview"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#108a00] hover:text-[#14a800] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0b7a43] hover:text-[#09663a] hover:underline"
               >
                 <span>Read our full workflow guide</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -129,7 +129,7 @@ export const HomeFaq: React.FC = () => {
 
                     <ChevronDown
                       className={`w-4 h-4 text-neutral-400 shrink-0 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-[#108a00]' : ''
+                        isOpen ? 'rotate-180 text-[#0b7a43]' : ''
                       }`}
                     />
                   </button>

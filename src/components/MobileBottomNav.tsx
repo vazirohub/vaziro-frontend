@@ -49,12 +49,12 @@ export const MobileBottomNav: React.FC = () => {
               aria-current={isActive('/') ? 'page' : undefined}
               className={`relative flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] transition touch-manipulation active:scale-95 ${
                 isActive('/')
-                  ? 'text-[#108a00] font-extrabold'
+                  ? 'text-[#0b7a43] font-extrabold'
                   : 'text-neutral-500 hover:text-neutral-900 font-medium'
               }`}
             >
               {isActive('/') && (
-                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#108a00]" />
+                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#0b7a43]" />
               )}
               <Home className="w-5 h-5 mb-0.5 shrink-0" />
               <span className="truncate max-w-[62px]">Home</span>
@@ -66,12 +66,12 @@ export const MobileBottomNav: React.FC = () => {
               aria-label="Find work: browse customer requests"
               className={`relative flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] transition touch-manipulation active:scale-95 ${
                 isActive('/requirements')
-                  ? 'text-[#108a00] font-extrabold'
+                  ? 'text-[#0b7a43] font-extrabold'
                   : 'text-neutral-500 hover:text-neutral-900 font-medium'
               }`}
             >
               {isActive('/requirements') && (
-                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#108a00]" />
+                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#0b7a43]" />
               )}
               <Search className="w-5 h-5 mb-0.5 shrink-0" />
               <span className="truncate max-w-[62px]">Find Work</span>
@@ -83,12 +83,12 @@ export const MobileBottomNav: React.FC = () => {
               aria-label="My jobs: view active service contracts"
               className={`relative flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] transition touch-manipulation active:scale-95 ${
                 location.pathname === '/dashboard' && location.search.includes('tab=jobs')
-                  ? 'text-[#108a00] font-extrabold'
+                  ? 'text-[#0b7a43] font-extrabold'
                   : 'text-neutral-500 hover:text-neutral-900 font-medium'
               }`}
             >
               {location.pathname === '/dashboard' && location.search.includes('tab=jobs') && (
-                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#108a00]" />
+                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#0b7a43]" />
               )}
               <Briefcase className="w-5 h-5 mb-0.5 shrink-0" />
               <span className="truncate max-w-[62px]">My Jobs</span>
@@ -115,12 +115,12 @@ export const MobileBottomNav: React.FC = () => {
               aria-current={isActive('/profile') ? 'page' : undefined}
               className={`relative flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] transition touch-manipulation active:scale-95 ${
                 isActive('/profile')
-                  ? 'text-[#108a00] font-extrabold'
+                  ? 'text-[#0b7a43] font-extrabold'
                   : 'text-neutral-500 hover:text-neutral-900 font-medium'
               }`}
             >
               {isActive('/profile') && (
-                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#108a00]" />
+                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#0b7a43]" />
               )}
               <User className="w-5 h-5 mb-0.5 shrink-0" />
               <span className="truncate max-w-[62px]">Account</span>
@@ -134,12 +134,12 @@ export const MobileBottomNav: React.FC = () => {
               aria-current={isActive('/') ? 'page' : undefined}
               className={`relative flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] transition touch-manipulation active:scale-95 ${
                 isActive('/')
-                  ? 'text-[#108a00] font-extrabold'
+                  ? 'text-[#0b7a43] font-extrabold'
                   : 'text-neutral-500 hover:text-neutral-900 font-medium'
               }`}
             >
               {isActive('/') && (
-                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#108a00]" />
+                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#0b7a43]" />
               )}
               <Home className="w-5 h-5 mb-0.5 shrink-0" />
               <span className="truncate max-w-[62px]">Home</span>
@@ -150,12 +150,12 @@ export const MobileBottomNav: React.FC = () => {
               aria-current={location.pathname === '/dashboard' && location.search.includes('tab=requests') ? 'page' : undefined}
               className={`relative flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] transition touch-manipulation active:scale-95 ${
                 location.pathname === '/dashboard' && location.search.includes('tab=requests')
-                  ? 'text-[#108a00] font-extrabold'
+                  ? 'text-[#0b7a43] font-extrabold'
                   : 'text-neutral-500 hover:text-neutral-900 font-medium'
               }`}
             >
               {location.pathname === '/dashboard' && location.search.includes('tab=requests') && (
-                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#108a00]" />
+                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#0b7a43]" />
               )}
               <FileText className="w-5 h-5 mb-0.5 shrink-0" />
               <span className="truncate max-w-[62px]">Requests</span>
@@ -167,7 +167,7 @@ export const MobileBottomNav: React.FC = () => {
               aria-label="Post a service request"
               className="group -mt-4 flex min-h-[44px] flex-col items-center justify-center text-[10px] font-bold transition touch-manipulation"
             >
-              <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border-2 border-white bg-[#108a00] text-white shadow-lg transition-transform group-active:scale-90">
+              <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border-2 border-white bg-[#0b7a43] text-white shadow-lg transition-transform group-active:scale-90">
                 <PlusCircle className="h-6 w-6 text-white" />
               </div>
               <span className="mt-0.5 text-neutral-900 font-bold truncate max-w-[62px]">Post</span>
@@ -178,12 +178,12 @@ export const MobileBottomNav: React.FC = () => {
               aria-current={isActive('/chat') ? 'page' : undefined}
               className={`relative flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] transition touch-manipulation active:scale-95 ${
                 isActive('/chat')
-                  ? 'text-[#108a00] font-extrabold'
+                  ? 'text-[#0b7a43] font-extrabold'
                   : 'text-neutral-500 hover:text-neutral-900 font-medium'
               }`}
             >
               {isActive('/chat') && (
-                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#108a00]" />
+                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#0b7a43]" />
               )}
               <MessageSquare className="w-5 h-5 mb-0.5 shrink-0" />
               <span className="truncate max-w-[62px]">Chat</span>
@@ -194,12 +194,12 @@ export const MobileBottomNav: React.FC = () => {
               aria-current={isActive('/profile') ? 'page' : undefined}
               className={`relative flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] transition touch-manipulation active:scale-95 ${
                 isActive('/profile')
-                  ? 'text-[#108a00] font-extrabold'
+                  ? 'text-[#0b7a43] font-extrabold'
                   : 'text-neutral-500 hover:text-neutral-900 font-medium'
               }`}
             >
               {isActive('/profile') && (
-                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#108a00]" />
+                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#0b7a43]" />
               )}
               <User className="w-5 h-5 mb-0.5 shrink-0" />
               <span className="truncate max-w-[62px]">Account</span>
@@ -213,12 +213,12 @@ export const MobileBottomNav: React.FC = () => {
               aria-current={isActive('/') ? 'page' : undefined}
               className={`relative flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] transition touch-manipulation active:scale-95 ${
                 isActive('/')
-                  ? 'text-[#108a00] font-extrabold'
+                  ? 'text-[#0b7a43] font-extrabold'
                   : 'text-neutral-500 hover:text-neutral-900 font-medium'
               }`}
             >
               {isActive('/') && (
-                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#108a00]" />
+                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#0b7a43]" />
               )}
               <Home className="w-5 h-5 mb-0.5 shrink-0" />
               <span className="truncate max-w-[62px]">Home</span>
@@ -229,12 +229,12 @@ export const MobileBottomNav: React.FC = () => {
               aria-current={isActive('/professionals') ? 'page' : undefined}
               className={`relative flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] transition touch-manipulation active:scale-95 ${
                 isActive('/professionals')
-                  ? 'text-[#108a00] font-extrabold'
+                  ? 'text-[#0b7a43] font-extrabold'
                   : 'text-neutral-500 hover:text-neutral-900 font-medium'
               }`}
             >
               {isActive('/professionals') && (
-                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#108a00]" />
+                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#0b7a43]" />
               )}
               <Search className="w-5 h-5 mb-0.5 shrink-0" />
               <span className="truncate max-w-[62px]">Find Pros</span>
@@ -246,7 +246,7 @@ export const MobileBottomNav: React.FC = () => {
               aria-label="Post a service request"
               className="group -mt-4 flex min-h-[44px] flex-col items-center justify-center text-[10px] font-bold transition touch-manipulation"
             >
-              <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border-2 border-white bg-[#108a00] text-white shadow-lg transition-transform group-active:scale-90">
+              <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border-2 border-white bg-[#0b7a43] text-white shadow-lg transition-transform group-active:scale-90">
                 <PlusCircle className="h-6 w-6 text-white" />
               </div>
               <span className="mt-0.5 text-neutral-900 font-bold truncate max-w-[62px]">Post</span>
@@ -255,7 +255,7 @@ export const MobileBottomNav: React.FC = () => {
             <button
               type="button"
               onClick={() => openAuthModal('PROFESSIONAL', undefined, 'SIGNUP')}
-              className="flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] font-medium text-neutral-500 hover:text-[#108a00] transition cursor-pointer touch-manipulation active:scale-95"
+              className="flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] font-medium text-neutral-500 hover:text-[#0b7a43] transition cursor-pointer touch-manipulation active:scale-95"
             >
               <Sparkles className="w-5 h-5 mb-0.5 text-amber-500 shrink-0" />
               <span className="truncate max-w-[62px]">Join Pro</span>
@@ -264,9 +264,9 @@ export const MobileBottomNav: React.FC = () => {
             <button
               type="button"
               onClick={() => openAuthModal('CUSTOMER', undefined, 'LOGIN')}
-              className="flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] font-extrabold text-[#108a00] hover:text-[#14a800] transition cursor-pointer touch-manipulation active:scale-95"
+              className="flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] font-extrabold text-[#0b7a43] hover:text-[#09663a] transition cursor-pointer touch-manipulation active:scale-95"
             >
-              <LogIn className="w-5 h-5 mb-0.5 text-[#108a00] shrink-0" />
+              <LogIn className="w-5 h-5 mb-0.5 text-[#0b7a43] shrink-0" />
               <span className="truncate max-w-[62px]">Sign In</span>
             </button>
           </>

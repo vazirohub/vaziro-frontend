@@ -108,12 +108,39 @@ button:active, a:active { transform: translateY(0.5px); }
   .vz-card-title { @apply text-base font-extrabold leading-snug text-neutral-900; }
   .vz-card-text { @apply mt-1.5 text-sm leading-relaxed text-neutral-600; }
   .vz-card-meta { @apply mt-auto flex items-center gap-3 pt-4 text-xs font-semibold text-neutral-500; }
-  .vz-card-foot { @apply mt-auto flex items-center justify-between gap-3 border-t border-neutral-100 pt-3.5 text-sm font-bold text-[#108a00]; }
+  .vz-card-foot { @apply mt-auto flex items-center justify-between gap-3 border-t border-neutral-100 pt-3.5 text-sm font-bold text-[#0b7a43]; }
   .vz-chip { @apply inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-[11px] font-bold text-neutral-700; }
   .vz-btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition; }
-  .vz-btn-primary { @apply vz-btn bg-[#108a00] text-white hover:bg-[#0d7500]; }
-  .vz-btn-ghost { @apply vz-btn border border-neutral-300 bg-white text-neutral-800 hover:border-emerald-400 hover:text-[#108a00]; }
+  .vz-btn-primary { @apply vz-btn bg-[#0b7a43] text-white hover:bg-[#09663a]; }
+  .vz-btn-ghost { @apply vz-btn border border-neutral-300 bg-white text-neutral-800 hover:border-emerald-400 hover:text-[#0b7a43]; }
   .vz-grid { @apply grid gap-4 sm:gap-5 lg:gap-6; }
 }
 /* Equal-height rows: grid children stretch, cards fill */
 .vz-grid > * { min-width: 0; }
+
+/* ===== Professional UI polish 2026-12-27 =====
+   Calmer palette, tighter type, consistent controls. */
+:root { --vz-primary:#0b7a43; --vz-primary-dark:#09663a; }
+body { color:#22302a; letter-spacing:-0.003em; }
+h1,h2,h3 { letter-spacing:-0.022em; }
+h4,h5,h6 { letter-spacing:-0.012em; }
+a,button { transition:color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease; }
+input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+  border-radius:12px;
+}
+input:focus, select:focus, textarea:focus {
+  outline:none;
+  border-color:#0b7a43 !important;
+  box-shadow:0 0 0 3px rgba(11,122,67,.16);
+}
+::placeholder { color:#9aa39c; font-weight:500; }
+.vz-card { border-color:#e2e7dc; box-shadow:0 1px 2px rgba(24,62,51,.04), 0 14px 34px -26px rgba(24,62,51,.38); }
+.vz-eyebrow { letter-spacing:.14em; font-size:11px; }
+.vz-h2 { letter-spacing:-0.025em; line-height:1.15; }
+.vz-btn-primary { background:#0b7a43; box-shadow:0 6px 16px -8px rgba(11,122,67,.55); }
+.vz-btn-primary:hover { background:#09663a; }
+section { scroll-margin-top:5.5rem; }
+img { background:#eef1ea; }
+@media (max-width:640px){
+  .vz-section { padding-top:2.75rem; padding-bottom:2.75rem; }
+}

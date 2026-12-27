@@ -11,7 +11,7 @@ export const NotFoundPage: React.FC = () => (
       The link may be old or the page may have moved. Find verified professionals across Delhi NCR instead.
     </p>
     <div className="mt-6 flex flex-wrap justify-center gap-3">
-      <Link to="/" className="rounded-full bg-[#108a00] px-6 py-3 text-sm font-bold text-white hover:bg-[#14a800]">
+      <Link to="/" className="rounded-full bg-[#0b7a43] px-6 py-3 text-sm font-bold text-white hover:bg-[#09663a]">
         Go to homepage
       </Link>
       <Link to="/professionals" className="rounded-full border border-neutral-300 px-6 py-3 text-sm font-bold text-[#10241e] hover:border-emerald-600">

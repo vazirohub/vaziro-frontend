@@ -165,7 +165,7 @@ export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
                 <button
                   type="button"
                   onClick={handleMobileCta}
-                  className="w-full bg-[#108a00] hover:bg-[#14a800] active:scale-[0.99] text-white text-base font-bold py-3.5 px-6 rounded-full flex items-center justify-center gap-2 shadow-[0_0_26px_rgba(16,138,0,0.6)] transition-all cursor-pointer"
+                  className="w-full bg-[#0b7a43] hover:bg-[#09663a] active:scale-[0.99] text-white text-base font-bold py-3.5 px-6 rounded-full flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
                 >
                   <span>{service ? 'Post your requirement free' : searchMode === 'HIRE' ? 'Get started' : 'Browse jobs'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -180,7 +180,7 @@ export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
               {/* DESKTOP SEARCH BAR (Integrated search with city selector) */}
               <div className="hidden lg:block pt-1 space-y-3.5">
                 <form onSubmit={handleSearchSubmit}>
-                  <div className="bg-white/95 backdrop-blur-md p-1.5 rounded-2xl border border-white/40 shadow-2xl flex items-center gap-2 max-w-xl">
+                  <div className="bg-white/95 backdrop-blur-md p-1.5 rounded-2xl border border-white/40 shadow-2xl flex items-center gap-2 max-w-2xl">
                     
                     {/* Service Zone Selector */}
                     <div className="flex items-center gap-2 px-2.5 py-1 border-r border-neutral-200 text-xs font-bold text-neutral-800 shrink-0">
@@ -214,8 +214,8 @@ export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
                         aria-label={searchMode === 'HIRE' ? 'Search professionals' : 'Search job requirements'}
                         placeholder={
                           searchMode === 'HIRE'
-                            ? 'Try "Elderly Care", "Physio", "Tutor"...'
-                            : 'Search active job requirements...'
+                            ? 'Search nurse, physio, cook…'
+                            : 'Search open job requests…'
                         }
                         className="w-full text-xs sm:text-sm font-semibold text-[#10241e] placeholder:text-neutral-400 focus:outline-none py-1.5"
                       />
@@ -224,7 +224,7 @@ export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
                     {/* Glowing Green Action Button */}
                     <button
                       type="submit"
-                      className="bg-[#108a00] hover:bg-[#14a800] text-white text-xs sm:text-sm font-bold px-6 py-2.5 rounded-xl transition flex items-center justify-center gap-2 shrink-0 shadow-[0_0_18px_rgba(16,138,0,0.5)] cursor-pointer"
+                      className="bg-[#0b7a43] hover:bg-[#09663a] text-white text-xs sm:text-sm font-bold px-6 py-2.5 rounded-xl transition flex items-center justify-center gap-2 shrink-0 shadow-sm cursor-pointer"
                     >
                       <span>{searchMode === 'HIRE' ? 'Get started' : 'Browse jobs'}</span>
                       <ArrowRight className="w-4 h-4" />

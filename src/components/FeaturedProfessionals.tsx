@@ -35,7 +35,7 @@ export const FeaturedProfessionals: React.FC<{ category?: string; serviceName?: 
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 sm:mb-12 gap-4">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-900 text-xs font-bold uppercase tracking-wider mb-2.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#108a00]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#0b7a43]" />
               <span>Independent Verified Network</span>
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-900 tracking-tight">
@@ -45,7 +45,7 @@ export const FeaturedProfessionals: React.FC<{ category?: string; serviceName?: 
               Review transparent profiles and hire with escrow milestone security.
             </p>
           </div>
-          <Link to={category ? `/professionals?category=${category}` : "/professionals"} className="text-xs sm:text-sm font-bold text-[#108a00] hover:text-[#14a800] hover:underline flex items-center gap-1.5 shrink-0 self-start md:self-end">
+          <Link to={category ? `/professionals?category=${category}` : "/professionals"} className="text-xs sm:text-sm font-bold text-[#0b7a43] hover:text-[#09663a] hover:underline flex items-center gap-1.5 shrink-0 self-start md:self-end">
             <span>Browse all {total} professionals</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
@@ -59,7 +59,7 @@ export const FeaturedProfessionals: React.FC<{ category?: string; serviceName?: 
 
         <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-[20px] border border-emerald-200/90 bg-emerald-50 p-5 sm:flex-row sm:p-6">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white text-[#108a00] flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-10 h-10 rounded-xl bg-white text-[#0b7a43] flex items-center justify-center shrink-0 shadow-2xs">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>

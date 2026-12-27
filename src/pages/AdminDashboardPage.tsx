@@ -1509,7 +1509,7 @@ export const AdminDashboardPage: React.FC = () => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#fcfbf8]">
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="w-8 h-8 text-[#108a00] animate-spin" />
+          <Loader2 className="w-8 h-8 text-[#0b7a43] animate-spin" />
           <p className="text-sm font-bold text-neutral-600">Loading Vaziro Admin Command Center...</p>
         </div>
       </div>
@@ -1532,7 +1532,7 @@ export const AdminDashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => openAuthModal('CUSTOMER')}
-            className="mt-6 w-full py-3 bg-[#108a00] hover:bg-[#14a800] text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer"
+            className="mt-6 w-full py-3 bg-[#0b7a43] hover:bg-[#09663a] text-white font-bold text-xs rounded-xl shadow-xs transition cursor-pointer"
           >
             Sign in as Staff Member
           </button>
@@ -1552,15 +1552,15 @@ export const AdminDashboardPage: React.FC = () => {
             {/* Left: Title & System Pills */}
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                <span className="text-[10px] font-black uppercase tracking-[1.8px] text-[#108a00]">
+                <span className="text-[10px] font-black uppercase tracking-[1.8px] text-[#0b7a43]">
                   Vaziro Command Center
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#108a00]">
-                  <span className="w-2 h-2 rounded-full bg-[#108a00] animate-pulse" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#0b7a43]">
+                  <span className="w-2 h-2 rounded-full bg-[#0b7a43] animate-pulse" />
                   <span>Platform Live</span>
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-100 px-2.5 py-0.5 text-[11px] font-bold text-neutral-700">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#108a00]" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#0b7a43]" />
                   <span>Escrow Active</span>
                 </span>
               </div>
@@ -1582,7 +1582,7 @@ export const AdminDashboardPage: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-neutral-300 hover:bg-neutral-50 text-xs font-bold text-neutral-800 transition cursor-pointer disabled:opacity-50"
                 title="Refresh live metrics"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#108a00]' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin text-[#0b7a43]' : ''}`} />
                 <span>{refreshing ? 'Refreshing...' : 'Sync Data'}</span>
               </button>
 
@@ -1633,14 +1633,14 @@ export const AdminDashboardPage: React.FC = () => {
             className={`mb-5 p-4 rounded-2xl border text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 animate-in fade-in duration-200 ${
               loadError || feedback?.type === 'error'
                 ? 'bg-red-50 border-red-200 text-red-900'
-                : 'bg-emerald-50 border-emerald-200 text-[#108a00]'
+                : 'bg-emerald-50 border-emerald-200 text-[#0b7a43]'
             }`}
           >
             <div className="flex items-center gap-2.5">
               {loadError || feedback?.type === 'error' ? (
                 <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
               ) : (
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-[#108a00]" />
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-[#0b7a43]" />
               )}
               <span>{loadError || feedback?.message}</span>
             </div>
@@ -1876,7 +1876,7 @@ export const AdminDashboardPage: React.FC = () => {
               <div className="bg-white p-5 rounded-2xl border border-neutral-200/90 shadow-2xs">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-extrabold uppercase text-neutral-400 tracking-wider">Gross Volume (₹)</span>
-                  <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#108a00] flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#0b7a43] flex items-center justify-center">
                     <IndianRupee className="w-5 h-5" />
                   </div>
                 </div>
@@ -1906,7 +1906,7 @@ export const AdminDashboardPage: React.FC = () => {
               <div className="bg-white p-5 rounded-2xl border border-neutral-200/90 shadow-2xs">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-extrabold uppercase text-neutral-400 tracking-wider">Verified Pros</span>
-                  <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#108a00] flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#0b7a43] flex items-center justify-center">
                     <ShieldCheck className="w-5 h-5" />
                   </div>
                 </div>
@@ -1943,7 +1943,7 @@ export const AdminDashboardPage: React.FC = () => {
                   onClick={() => setActiveTab('verifications')}
                   className="p-3.5 rounded-2xl bg-neutral-50 hover:bg-emerald-50/70 border border-neutral-200 hover:border-emerald-300 text-left transition cursor-pointer"
                 >
-                  <ShieldCheck className="w-5 h-5 text-[#108a00] mb-2" />
+                  <ShieldCheck className="w-5 h-5 text-[#0b7a43] mb-2" />
                   <div className="font-bold text-xs text-neutral-900">Process Verifications</div>
                   <div className="text-[11px] text-neutral-500 mt-0.5">{pendingVerificationCount} awaiting review</div>
                 </button>
@@ -1996,7 +1996,7 @@ export const AdminDashboardPage: React.FC = () => {
                   placeholder="Search staff by employee name, email, or mobile..."
                   value={employeeSearch}
                   onChange={(e) => setEmployeeSearch(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-semibold focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#108a00]"
+                  className="w-full pl-10 pr-4 py-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-semibold focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0b7a43]"
                 />
               </div>
 
@@ -2045,7 +2045,7 @@ export const AdminDashboardPage: React.FC = () => {
                     setEmpPassword('');
                     setAddEmployeeModalOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#108a00] hover:bg-[#14a800] text-xs font-bold text-white shadow-xs transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0b7a43] hover:bg-[#09663a] text-xs font-bold text-white shadow-xs transition cursor-pointer"
                 >
                   <UserPlus className="w-4 h-4" />
                   <span>Add New Employee</span>
@@ -2215,7 +2215,7 @@ export const AdminDashboardPage: React.FC = () => {
                       setEmpPassword('');
                       setAddEmployeeModalOpen(true);
                     }}
-                    className="mt-4 px-4 py-2 bg-[#108a00] hover:bg-[#14a800] text-white text-xs font-bold rounded-xl transition cursor-pointer"
+                    className="mt-4 px-4 py-2 bg-[#0b7a43] hover:bg-[#09663a] text-white text-xs font-bold rounded-xl transition cursor-pointer"
                   >
                     + Add New Employee
                   </button>
@@ -2314,8 +2314,8 @@ export const AdminDashboardPage: React.FC = () => {
 
                             <td className="py-3.5 px-4">
                               {emp.status === 'ACTIVE' ? (
-                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-[#108a00] border border-emerald-200">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#108a00]" />
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-[#0b7a43] border border-emerald-200">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#0b7a43]" />
                                   Active
                                 </span>
                               ) : (
@@ -2407,7 +2407,7 @@ export const AdminDashboardPage: React.FC = () => {
                   placeholder="Search user by name, email, phone, or ID..."
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-semibold focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#108a00]"
+                  className="w-full pl-10 pr-4 py-2 bg-neutral-50 border border-neutral-200 rounded-xl text-xs font-semibold focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0b7a43]"
                 />
               </div>
 
@@ -2466,7 +2466,7 @@ export const AdminDashboardPage: React.FC = () => {
                           type="checkbox"
                           checked={filteredUsers.length > 0 && filteredUsers.every((u) => selectedUserIds.includes(u.id))}
                           onChange={toggleAllUsersSelection}
-                          className="w-4 h-4 rounded text-[#108a00] focus:ring-[#108a00] border-neutral-300 cursor-pointer"
+                          className="w-4 h-4 rounded text-[#0b7a43] focus:ring-[#0b7a43] border-neutral-300 cursor-pointer"
                           title="Select all visible users"
                         />
                       </th>
@@ -2494,7 +2494,7 @@ export const AdminDashboardPage: React.FC = () => {
                               type="checkbox"
                               checked={isSelected}
                               onChange={() => toggleUserSelection(u.id)}
-                              className="w-4 h-4 rounded text-[#108a00] focus:ring-[#108a00] border-neutral-300 cursor-pointer"
+                              className="w-4 h-4 rounded text-[#0b7a43] focus:ring-[#0b7a43] border-neutral-300 cursor-pointer"
                             />
                           </td>
                           <td className="p-4">
@@ -2507,7 +2507,7 @@ export const AdminDashboardPage: React.FC = () => {
                                   <span>{u.firstName} {u.lastName}</span>
                                   {isVerified && (
                                     <span title="DigiLocker Verified">
-                                      <ShieldCheck className="w-3.5 h-3.5 text-[#108a00]" />
+                                      <ShieldCheck className="w-3.5 h-3.5 text-[#0b7a43]" />
                                     </span>
                                   )}
                                 </div>
@@ -2565,7 +2565,7 @@ export const AdminDashboardPage: React.FC = () => {
                             <span
                               className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                                 u.status === 'ACTIVE'
-                                  ? 'bg-emerald-50 text-[#108a00]'
+                                  ? 'bg-emerald-50 text-[#0b7a43]'
                                   : 'bg-red-50 text-red-700'
                               }`}
                             >
@@ -2632,7 +2632,7 @@ export const AdminDashboardPage: React.FC = () => {
                                 title={u.status === 'ACTIVE' ? 'Suspend User' : 'Activate User'}
                               >
                                 {u.status === 'ACTIVE' ? (
-                                  <ToggleRight className="w-4 h-4 text-[#108a00]" />
+                                  <ToggleRight className="w-4 h-4 text-[#0b7a43]" />
                                 ) : (
                                   <ToggleLeft className="w-4 h-4 text-neutral-400" />
                                 )}
@@ -2758,7 +2758,7 @@ export const AdminDashboardPage: React.FC = () => {
                               type="checkbox"
                               checked={filteredRequirements.length > 0 && filteredRequirements.every((r) => selectedRequirementIds.includes(r.id))}
                               onChange={toggleAllRequirementsSelection}
-                              className="w-4 h-4 rounded text-[#108a00] focus:ring-[#108a00] border-neutral-300 cursor-pointer"
+                              className="w-4 h-4 rounded text-[#0b7a43] focus:ring-[#0b7a43] border-neutral-300 cursor-pointer"
                               title="Select all visible requirements"
                             />
                           </th>
@@ -2799,7 +2799,7 @@ export const AdminDashboardPage: React.FC = () => {
                                     type="checkbox"
                                     checked={isSelected}
                                     onChange={() => toggleRequirementSelection(r.id)}
-                                    className="w-4 h-4 rounded text-[#108a00] focus:ring-[#108a00] border-neutral-300 cursor-pointer"
+                                    className="w-4 h-4 rounded text-[#0b7a43] focus:ring-[#0b7a43] border-neutral-300 cursor-pointer"
                                   />
                                 </td>
                                 <td className="p-4 max-w-xs">
@@ -2807,7 +2807,7 @@ export const AdminDashboardPage: React.FC = () => {
                                   <div className="text-[11px] text-neutral-500 line-clamp-1 mt-0.5">{r.description || 'No description provided'}</div>
                                 </td>
                                 <td className="p-4">
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#108a00]">
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#0b7a43]">
                                     {r.category?.name || 'General'}
                                   </span>
                                 </td>
@@ -2880,7 +2880,7 @@ export const AdminDashboardPage: React.FC = () => {
                               type="checkbox"
                               checked={filteredJobs.length > 0 && filteredJobs.every((j) => selectedJobIds.includes(j.id))}
                               onChange={toggleAllJobsSelection}
-                              className="w-4 h-4 rounded text-[#108a00] focus:ring-[#108a00] border-neutral-300 cursor-pointer"
+                              className="w-4 h-4 rounded text-[#0b7a43] focus:ring-[#0b7a43] border-neutral-300 cursor-pointer"
                               title="Select all visible job contracts"
                             />
                           </th>
@@ -2919,7 +2919,7 @@ export const AdminDashboardPage: React.FC = () => {
                                     type="checkbox"
                                     checked={isSelected}
                                     onChange={() => toggleJobSelection(j.id)}
-                                    className="w-4 h-4 rounded text-[#108a00] focus:ring-[#108a00] border-neutral-300 cursor-pointer"
+                                    className="w-4 h-4 rounded text-[#0b7a43] focus:ring-[#0b7a43] border-neutral-300 cursor-pointer"
                                   />
                                 </td>
                                 <td className="p-4 font-mono text-[11px] text-neutral-600">
@@ -3049,7 +3049,7 @@ export const AdminDashboardPage: React.FC = () => {
                   <div
                     key={v.id}
                     className={`bg-white rounded-2xl border ${
-                      isSelected ? 'border-[#108a00] ring-2 ring-emerald-500/20 bg-emerald-50/15' : 'border-neutral-200/90'
+                      isSelected ? 'border-[#0b7a43] ring-2 ring-emerald-500/20 bg-emerald-50/15' : 'border-neutral-200/90'
                     } p-5 shadow-2xs hover:shadow-md transition flex flex-col justify-between`}
                   >
                     <div>
@@ -3059,7 +3059,7 @@ export const AdminDashboardPage: React.FC = () => {
                             type="checkbox"
                             checked={isSelected}
                             onChange={() => toggleVerificationSelection(v.id)}
-                            className="w-4 h-4 rounded text-[#108a00] focus:ring-[#108a00] border-neutral-300 cursor-pointer shrink-0"
+                            className="w-4 h-4 rounded text-[#0b7a43] focus:ring-[#0b7a43] border-neutral-300 cursor-pointer shrink-0"
                           />
                           <div className="w-10 h-10 rounded-full bg-neutral-900 text-white flex items-center justify-center font-bold text-sm shrink-0">
                             {(pro?.firstName?.[0] || 'P').toUpperCase()}
@@ -3115,7 +3115,7 @@ export const AdminDashboardPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleQuickApproveVerification(v.id, `${pro?.firstName} ${pro?.lastName}`)}
-                            className="px-3 py-1.5 rounded-lg bg-[#108a00] hover:bg-[#14a800] text-white font-bold text-xs shadow-xs transition cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg bg-[#0b7a43] hover:bg-[#09663a] text-white font-bold text-xs shadow-xs transition cursor-pointer"
                           >
                             Approve
                           </button>
@@ -3172,7 +3172,7 @@ export const AdminDashboardPage: React.FC = () => {
                     setCatIcon('Sparkles');
                     setCategoryModalOpen(true);
                   }}
-                  className="px-4 py-2 bg-[#108a00] hover:bg-[#14a800] text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+                  className="px-4 py-2 bg-[#0b7a43] hover:bg-[#09663a] text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add Category</span>
@@ -3214,7 +3214,7 @@ export const AdminDashboardPage: React.FC = () => {
 
                   <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-400">
                     <span>{cat.subcategories?.length || 0} subcategories</span>
-                    <span className="text-[#108a00] font-bold">Active in NCR</span>
+                    <span className="text-[#0b7a43] font-bold">Active in NCR</span>
                   </div>
                 </div>
               ))}
@@ -3264,7 +3264,7 @@ export const AdminDashboardPage: React.FC = () => {
                     setPlanDiscount('');
                     setPlanModalOpen(true);
                   }}
-                  className="px-4 py-2 bg-[#108a00] hover:bg-[#14a800] text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+                  className="px-4 py-2 bg-[#0b7a43] hover:bg-[#09663a] text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Create Credit Pack</span>
@@ -3314,7 +3314,7 @@ export const AdminDashboardPage: React.FC = () => {
                         setPlanDiscount(p.badge || '');
                         setPlanModalOpen(true);
                       }}
-                      className="text-xs font-bold text-[#108a00] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#0b7a43] hover:underline cursor-pointer"
                     >
                       Edit Package &rarr;
                     </button>
@@ -3375,7 +3375,7 @@ export const AdminDashboardPage: React.FC = () => {
 
             {reports.length === 0 ? (
               <div className="bg-white rounded-3xl p-12 text-center border border-neutral-200">
-                <CheckCircle2 className="w-12 h-12 text-[#108a00] mx-auto mb-3" />
+                <CheckCircle2 className="w-12 h-12 text-[#0b7a43] mx-auto mb-3" />
                 <h4 className="font-bold text-sm text-neutral-900">No Open Disputes</h4>
                 <p className="text-xs text-neutral-500 mt-1">Platform moderation queues and communication logs are clean.</p>
               </div>
@@ -3396,7 +3396,7 @@ export const AdminDashboardPage: React.FC = () => {
                             type="checkbox"
                             checked={isSelected}
                             onChange={() => toggleReportSelection(r.id)}
-                            className="w-4 h-4 rounded text-[#108a00] focus:ring-[#108a00] border-neutral-300 cursor-pointer mt-1 shrink-0"
+                            className="w-4 h-4 rounded text-[#0b7a43] focus:ring-[#0b7a43] border-neutral-300 cursor-pointer mt-1 shrink-0"
                           />
                           <div className="space-y-1">
                             <div className="flex items-center gap-2">
@@ -3561,7 +3561,7 @@ export const AdminDashboardPage: React.FC = () => {
                       className="cursor-pointer"
                     >
                       {st.isActive ? (
-                        <ToggleRight className="w-6 h-6 text-[#108a00]" />
+                        <ToggleRight className="w-6 h-6 text-[#0b7a43]" />
                       ) : (
                         <ToggleLeft className="w-6 h-6 text-neutral-300" />
                       )}
@@ -3581,7 +3581,7 @@ export const AdminDashboardPage: React.FC = () => {
                           className="cursor-pointer"
                         >
                           {ct.isActive ? (
-                            <ToggleRight className="w-5 h-5 text-[#108a00]" />
+                            <ToggleRight className="w-5 h-5 text-[#0b7a43]" />
                           ) : (
                             <ToggleLeft className="w-5 h-5 text-neutral-300" />
                           )}
@@ -3620,7 +3620,7 @@ export const AdminDashboardPage: React.FC = () => {
                       type="text"
                       value={editingSettings[item.key] ?? item.value}
                       onChange={(e) => setEditingSettings({ ...editingSettings, [item.key]: e.target.value })}
-                      className="w-full px-3.5 py-2 text-xs font-bold bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#108a00]"
+                      className="w-full px-3.5 py-2 text-xs font-bold bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#0b7a43]"
                     />
 
                     <div className="flex justify-end">
@@ -3679,7 +3679,7 @@ export const AdminDashboardPage: React.FC = () => {
                     type="button"
                     onClick={() => setCreditMode('ADD')}
                     className={`py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                      creditMode === 'ADD' ? 'bg-[#108a00] text-white border-[#108a00]' : 'border-neutral-200 hover:bg-neutral-50'
+                      creditMode === 'ADD' ? 'bg-[#0b7a43] text-white border-[#0b7a43]' : 'border-neutral-200 hover:bg-neutral-50'
                     }`}
                   >
                     + Add
@@ -3714,7 +3714,7 @@ export const AdminDashboardPage: React.FC = () => {
                   value={creditAmount}
                   onChange={(e) => setCreditAmount(Number(e.target.value))}
                   required
-                  className="w-full px-3.5 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                  className="w-full px-3.5 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                 />
               </div>
 
@@ -3725,7 +3725,7 @@ export const AdminDashboardPage: React.FC = () => {
                   placeholder="e.g. Welcome bonus, Dispute compensation, Manual adjustment"
                   value={creditNotes}
                   onChange={(e) => setCreditNotes(e.target.value)}
-                  className="w-full px-3.5 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                  className="w-full px-3.5 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                 />
               </div>
 
@@ -3740,7 +3740,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submittingCredit}
-                  className="px-5 py-2 bg-[#108a00] hover:bg-[#14a800] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 bg-[#0b7a43] hover:bg-[#09663a] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
                 >
                   {submittingCredit ? 'Processing...' : 'Confirm Adjustment'}
                 </button>
@@ -3776,7 +3776,7 @@ export const AdminDashboardPage: React.FC = () => {
                     value={editFirstName}
                     onChange={(e) => setEditFirstName(e.target.value)}
                     required
-                    className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                    className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                   />
                 </div>
                 <div>
@@ -3785,7 +3785,7 @@ export const AdminDashboardPage: React.FC = () => {
                     type="text"
                     value={editLastName}
                     onChange={(e) => setEditLastName(e.target.value)}
-                    className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                    className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                   />
                 </div>
               </div>
@@ -3797,7 +3797,7 @@ export const AdminDashboardPage: React.FC = () => {
                     type="email"
                     value={editEmail}
                     onChange={(e) => setEditEmail(e.target.value)}
-                    className="w-full px-3 py-2 text-xs font-semibold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                    className="w-full px-3 py-2 text-xs font-semibold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                   />
                 </div>
                 <div>
@@ -3806,7 +3806,7 @@ export const AdminDashboardPage: React.FC = () => {
                     type="text"
                     value={editPhone}
                     onChange={(e) => setEditPhone(e.target.value)}
-                    className="w-full px-3 py-2 text-xs font-semibold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                    className="w-full px-3 py-2 text-xs font-semibold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                   />
                 </div>
               </div>
@@ -3829,7 +3829,7 @@ export const AdminDashboardPage: React.FC = () => {
                     type="checkbox"
                     checked={editIsVerified}
                     onChange={(e) => setEditIsVerified(e.target.checked)}
-                    className="w-4 h-4 text-[#108a00] rounded-sm"
+                    className="w-4 h-4 text-[#0b7a43] rounded-sm"
                   />
                   <span>DigiLocker Verified Badge</span>
                 </label>
@@ -3845,7 +3845,7 @@ export const AdminDashboardPage: React.FC = () => {
                   <button
                     type="submit"
                     disabled={submittingEdit}
-                    className="px-5 py-2 bg-[#108a00] hover:bg-[#14a800] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+                    className="px-5 py-2 bg-[#0b7a43] hover:bg-[#09663a] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
                   >
                     {submittingEdit ? 'Saving...' : 'Save User'}
                   </button>
@@ -3885,7 +3885,7 @@ export const AdminDashboardPage: React.FC = () => {
                   onChange={(e) => setNewPassword(e.target.value)}
                   required
                   minLength={6}
-                  className="w-full px-3.5 py-2 text-xs font-mono font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                  className="w-full px-3.5 py-2 text-xs font-mono font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                 />
               </div>
 
@@ -3944,7 +3944,7 @@ export const AdminDashboardPage: React.FC = () => {
               <div className="p-3 border border-neutral-200 rounded-2xl space-y-2">
                 <div className="flex justify-between">
                   <span className="text-neutral-500">Verification Status:</span>
-                  <span className="font-bold text-[#108a00]">{viewDetailsModalCase.status}</span>
+                  <span className="font-bold text-[#0b7a43]">{viewDetailsModalCase.status}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-neutral-500">Provider:</span>
@@ -3999,7 +3999,7 @@ export const AdminDashboardPage: React.FC = () => {
                     type="button"
                     onClick={() => setOverrideAction('APPROVE')}
                     className={`py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
-                      overrideAction === 'APPROVE' ? 'bg-[#108a00] text-white border-[#108a00]' : 'border-neutral-200'
+                      overrideAction === 'APPROVE' ? 'bg-[#0b7a43] text-white border-[#0b7a43]' : 'border-neutral-200'
                     }`}
                   >
                     Approve & Verify
@@ -4024,7 +4024,7 @@ export const AdminDashboardPage: React.FC = () => {
                   value={overrideReason}
                   onChange={(e) => setOverrideReason(e.target.value)}
                   required
-                  className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                  className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                 />
               </div>
 
@@ -4082,7 +4082,7 @@ export const AdminDashboardPage: React.FC = () => {
                     }
                   }}
                   required
-                  className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                  className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                 />
               </div>
 
@@ -4094,7 +4094,7 @@ export const AdminDashboardPage: React.FC = () => {
                   value={catSlug}
                   onChange={(e) => setCatSlug(e.target.value)}
                   required
-                  className="w-full px-3 py-2 text-xs font-mono font-semibold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                  className="w-full px-3 py-2 text-xs font-mono font-semibold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                 />
               </div>
 
@@ -4105,7 +4105,7 @@ export const AdminDashboardPage: React.FC = () => {
                   placeholder="Short description of services included..."
                   value={catDesc}
                   onChange={(e) => setCatDesc(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                  className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                 />
               </div>
 
@@ -4120,7 +4120,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submittingCat}
-                  className="px-5 py-2 bg-[#108a00] hover:bg-[#14a800] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 bg-[#0b7a43] hover:bg-[#09663a] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
                 >
                   {submittingCat ? 'Saving...' : 'Save Category'}
                 </button>
@@ -4158,7 +4158,7 @@ export const AdminDashboardPage: React.FC = () => {
                   value={planName}
                   onChange={(e) => setPlanName(e.target.value)}
                   required
-                  className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                  className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                 />
               </div>
 
@@ -4171,7 +4171,7 @@ export const AdminDashboardPage: React.FC = () => {
                     value={planCredits}
                     onChange={(e) => setPlanCredits(Number(e.target.value))}
                     required
-                    className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                    className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                   />
                 </div>
                 <div>
@@ -4182,7 +4182,7 @@ export const AdminDashboardPage: React.FC = () => {
                     value={planPrice}
                     onChange={(e) => setPlanPrice(Number(e.target.value))}
                     required
-                    className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                    className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                   />
                 </div>
               </div>
@@ -4194,7 +4194,7 @@ export const AdminDashboardPage: React.FC = () => {
                   placeholder="e.g. Save 20%, Best Value"
                   value={planDiscount}
                   onChange={(e) => setPlanDiscount(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-semibold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                  className="w-full px-3 py-2 text-xs font-semibold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                 />
               </div>
 
@@ -4209,7 +4209,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submittingPlan}
-                  className="px-5 py-2 bg-[#108a00] hover:bg-[#14a800] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2 bg-[#0b7a43] hover:bg-[#09663a] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
                 >
                   {submittingPlan ? 'Saving...' : 'Save Plan'}
                 </button>
@@ -4263,7 +4263,7 @@ export const AdminDashboardPage: React.FC = () => {
                   value={resolveReportNotes}
                   onChange={(e) => setResolveReportNotes(e.target.value)}
                   required
-                  className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                  className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                 />
               </div>
 
@@ -4399,7 +4399,7 @@ export const AdminDashboardPage: React.FC = () => {
                     type="button"
                     disabled={bulkActionLoading}
                     onClick={handleBulkVerificationsApprove}
-                    className="px-3 py-1.5 rounded-xl bg-[#108a00] hover:bg-[#14a800] text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-xl bg-[#0b7a43] hover:bg-[#09663a] text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
                   >
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>Approve & Verify</span>
@@ -4601,7 +4601,7 @@ export const AdminDashboardPage: React.FC = () => {
                     type="button"
                     disabled={bulkActionLoading}
                     onClick={() => handleBulkReportsAction('RESOLVE')}
-                    className="px-3 py-1.5 rounded-xl bg-[#108a00] hover:bg-[#14a800] text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+                    className="px-3 py-1.5 rounded-xl bg-[#0b7a43] hover:bg-[#09663a] text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>Resolve</span>
@@ -4683,7 +4683,7 @@ export const AdminDashboardPage: React.FC = () => {
                 className={`px-5 py-2 text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50 ${
                   confirmModal.isDanger
                     ? 'bg-red-600 hover:bg-red-700'
-                    : 'bg-[#108a00] hover:bg-[#14a800]'
+                    : 'bg-[#0b7a43] hover:bg-[#09663a]'
                 }`}
               >
                 {bulkActionLoading ? 'Processing...' : confirmModal.actionLabel}
@@ -4701,7 +4701,7 @@ export const AdminDashboardPage: React.FC = () => {
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-neutral-200">
             <div className="flex items-center justify-between pb-3 mb-4 border-b border-neutral-100">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-[#108a00]/10 text-[#108a00] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-[#0b7a43]/10 text-[#0b7a43] flex items-center justify-center">
                   <UserPlus className="w-4 h-4" />
                 </div>
                 <div>
@@ -4728,7 +4728,7 @@ export const AdminDashboardPage: React.FC = () => {
                     placeholder="e.g. Rahul"
                     value={empFirstName}
                     onChange={(e) => setEmpFirstName(e.target.value)}
-                    className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                    className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                   />
                 </div>
                 <div>
@@ -4739,7 +4739,7 @@ export const AdminDashboardPage: React.FC = () => {
                     placeholder="e.g. Verma"
                     value={empLastName}
                     onChange={(e) => setEmpLastName(e.target.value)}
-                    className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                    className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                   />
                 </div>
               </div>
@@ -4753,7 +4753,7 @@ export const AdminDashboardPage: React.FC = () => {
                     placeholder="rahul@vaziro.in"
                     value={empEmail}
                     onChange={(e) => setEmpEmail(e.target.value)}
-                    className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                    className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                   />
                 </div>
                 <div>
@@ -4763,7 +4763,7 @@ export const AdminDashboardPage: React.FC = () => {
                     placeholder="+91 98765 43210"
                     value={empPhone}
                     onChange={(e) => setEmpPhone(e.target.value)}
-                    className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                    className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                   />
                 </div>
               </div>
@@ -4786,7 +4786,7 @@ export const AdminDashboardPage: React.FC = () => {
                         onClick={() => setEmpRole(item.role as StaffRole)}
                         className={`p-2.5 rounded-2xl text-left border transition cursor-pointer flex items-start gap-2.5 ${
                           isSelected
-                            ? 'border-[#108a00] bg-emerald-50/50 shadow-2xs'
+                            ? 'border-[#0b7a43] bg-emerald-50/50 shadow-2xs'
                             : 'border-neutral-200 hover:border-neutral-300 bg-white'
                         }`}
                       >
@@ -4813,7 +4813,7 @@ export const AdminDashboardPage: React.FC = () => {
                     placeholder="Minimum 8 characters"
                     value={empPassword}
                     onChange={(e) => setEmpPassword(e.target.value)}
-                    className="w-full pl-3 pr-10 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                    className="w-full pl-3 pr-10 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                   />
                   <button
                     type="button"
@@ -4839,7 +4839,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submittingEmp}
-                  className="px-5 py-2 bg-[#108a00] hover:bg-[#14a800] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                  className="px-5 py-2 bg-[#0b7a43] hover:bg-[#09663a] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
                   <span>{submittingEmp ? 'Provisioning...' : 'Create Employee Account'}</span>
@@ -4884,7 +4884,7 @@ export const AdminDashboardPage: React.FC = () => {
                     required
                     value={empFirstName}
                     onChange={(e) => setEmpFirstName(e.target.value)}
-                    className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                    className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                   />
                 </div>
                 <div>
@@ -4894,7 +4894,7 @@ export const AdminDashboardPage: React.FC = () => {
                     required
                     value={empLastName}
                     onChange={(e) => setEmpLastName(e.target.value)}
-                    className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                    className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                   />
                 </div>
               </div>
@@ -4907,7 +4907,7 @@ export const AdminDashboardPage: React.FC = () => {
                     required
                     value={empEmail}
                     onChange={(e) => setEmpEmail(e.target.value)}
-                    className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                    className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                   />
                 </div>
                 <div>
@@ -4916,7 +4916,7 @@ export const AdminDashboardPage: React.FC = () => {
                     type="tel"
                     value={empPhone}
                     onChange={(e) => setEmpPhone(e.target.value)}
-                    className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                    className="w-full px-3 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                   />
                 </div>
               </div>
@@ -4926,7 +4926,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <select
                   value={empRole}
                   onChange={(e) => setEmpRole(e.target.value as StaffRole)}
-                  className="w-full px-3 py-2 text-xs font-bold text-neutral-800 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00] cursor-pointer"
+                  className="w-full px-3 py-2 text-xs font-bold text-neutral-800 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43] cursor-pointer"
                 >
                   <option value="SUPPORT">🎧 SUPPORT — Dispute mediation & ticket arbitration</option>
                   <option value="FINANCE">💰 FINANCE — Escrow vault, billing, credit purchases</option>
@@ -4944,11 +4944,11 @@ export const AdminDashboardPage: React.FC = () => {
                     onClick={() => setEmpStatus('ACTIVE')}
                     className={`py-2 px-3 rounded-xl text-xs font-bold border transition cursor-pointer flex items-center justify-center gap-1.5 ${
                       empStatus === 'ACTIVE'
-                        ? 'bg-emerald-50 text-[#108a00] border-emerald-300'
+                        ? 'bg-emerald-50 text-[#0b7a43] border-emerald-300'
                         : 'border-neutral-200 text-neutral-600 hover:bg-neutral-50'
                     }`}
                   >
-                    <span className="w-2 h-2 rounded-full bg-[#108a00]" />
+                    <span className="w-2 h-2 rounded-full bg-[#0b7a43]" />
                     Active (Authorized)
                   </button>
                   <button
@@ -5032,7 +5032,7 @@ export const AdminDashboardPage: React.FC = () => {
                     placeholder="Enter new password (min. 8 characters)"
                     value={newEmpPassword}
                     onChange={(e) => setNewEmpPassword(e.target.value)}
-                    className="w-full pl-3 pr-10 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                    className="w-full pl-3 pr-10 py-2 text-xs font-medium border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                   />
                   <button
                     type="button"

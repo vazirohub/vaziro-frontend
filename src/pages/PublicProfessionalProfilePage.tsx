@@ -516,7 +516,7 @@ export const PublicProfessionalProfilePage: React.FC = () => {
                 </p>
                 <Link
                   to={quoteLink(profile)}
-                  className="inline-flex items-center justify-center w-full bg-[#108a00] hover:bg-[#14a800] text-white font-bold text-xs py-2.5 rounded-xl shadow-xs transition cursor-pointer"
+                  className="inline-flex items-center justify-center w-full bg-[#0b7a43] hover:bg-[#09663a] text-white font-bold text-xs py-2.5 rounded-xl shadow-xs transition cursor-pointer"
                 >
                   Hire to Unlock Contact
                 </Link>
@@ -619,7 +619,7 @@ export const PublicProfessionalProfilePage: React.FC = () => {
         </div>
       </div>
       <div className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 lg:hidden">
-        <Link to={quoteLink(profile)} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#108a00] px-6 text-sm font-bold text-white shadow-[0_10px_30px_rgba(16,138,0,0.45)]">
+        <Link to={quoteLink(profile)} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0b7a43] px-6 text-sm font-bold text-white shadow-[0_10px_30px_rgba(11,122,67,0.45)]">
           Request quote{hourlyRate > 0 ? ` · ₹${hourlyRate}/hr` : ''}<ArrowRight className="h-4 w-4" />
         </Link>
       </div>

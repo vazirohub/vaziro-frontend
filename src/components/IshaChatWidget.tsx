@@ -254,16 +254,16 @@ export const IshaChatWidget: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsOpen(true)}
-            className="group relative flex items-center gap-2.5 bg-neutral-900 hover:bg-black text-white px-4 py-3 rounded-full shadow-xl hover:shadow-2xl border border-neutral-700 transition-all duration-300 active:scale-95 cursor-pointer"
+            className="group relative flex items-center gap-2.5 bg-[#14342a] hover:bg-[#0f2a21] text-white px-3.5 py-2.5 rounded-full shadow-lg border border-white/10 transition-all duration-300 active:scale-95 cursor-pointer"
             aria-label="Ask Isha"
           >
             {/* Pulsing indicator */}
             <span className="relative flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              
               <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
             </span>
 
-            <Sparkles className="w-5 h-5 text-amber-400 group-hover:rotate-12 transition-transform" />
+            <Sparkles className="w-5 h-5 text-[#c9f27d] transition-transform" />
             <span className="font-extrabold text-xs tracking-wide">Ask Isha</span>
           </button>
         </div>
@@ -364,7 +364,7 @@ export const IshaChatWidget: React.FC = () => {
             {showHandoverForm && (
               <div className="bg-white rounded-2xl p-4 border border-emerald-300 shadow-md space-y-3 animate-in fade-in zoom-in-95 duration-150">
                 <div className="flex items-start gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#108a00] flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-xl bg-emerald-50 text-[#0b7a43] flex items-center justify-center shrink-0">
                     <Headphones className="w-4 h-4" />
                   </div>
                   <div>
@@ -388,7 +388,7 @@ export const IshaChatWidget: React.FC = () => {
                       placeholder="+91 98765 43210"
                       value={handoverPhone}
                       onChange={(e) => setHandoverPhone(e.target.value)}
-                      className="w-full px-3 py-2 text-xs font-semibold border border-neutral-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                      className="w-full px-3 py-2 text-xs font-semibold border border-neutral-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                     />
                   </div>
 
@@ -401,7 +401,7 @@ export const IshaChatWidget: React.FC = () => {
                       placeholder="e.g. Payment inquiry, job contract, dispute, etc."
                       value={handoverNotes}
                       onChange={(e) => setHandoverNotes(e.target.value)}
-                      className="w-full px-3 py-2 text-xs font-medium border border-neutral-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#108a00]"
+                      className="w-full px-3 py-2 text-xs font-medium border border-neutral-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
                     />
                   </div>
 
@@ -416,7 +416,7 @@ export const IshaChatWidget: React.FC = () => {
                     <button
                       type="submit"
                       disabled={isSubmittingHandover || !handoverPhone.trim()}
-                      className="px-4 py-1.5 bg-[#108a00] hover:bg-[#14a800] text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
+                      className="px-4 py-1.5 bg-[#0b7a43] hover:bg-[#09663a] text-white text-xs font-bold rounded-xl transition shadow-xs cursor-pointer disabled:opacity-50 flex items-center gap-1.5"
                     >
                       <PhoneCall className="w-3.5 h-3.5" />
                       <span>{isSubmittingHandover ? 'Logging request...' : 'Request Callback'}</span>
