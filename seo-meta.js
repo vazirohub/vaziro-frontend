@@ -87,7 +87,7 @@ try {
     image: blogs[0] ? 'https://vaziro.in/assets/blog/' + blogs[0].slug + '.webp' : undefined };
   for (const b of blogs) ROUTE_META['/blog/' + b.slug] = {
     title: b.title + ' | Vaziro', description: b.description,
-    image: 'https://vaziro.in/assets/blog/' + b.slug + '.webp' };
+    image: 'https://vaziro.in/assets/blog/' + b.slug + '.webp', imageAlt: b.imageAlt, imageWidth: 1200, imageHeight: 675 };
 } catch (e) { /* blog data optional at build time */ }
 const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function applyMeta(html, meta, canonical) {
@@ -105,6 +105,9 @@ function applyMeta(html, meta, canonical) {
     .replace(/(<meta name="twitter:url" content=")[^"]*(")/, `$1${esc(canonical)}$2`)
     .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${esc(meta.title)}$2`)
     .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${esc(meta.description)}$2`)
-    .replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${esc(img)}$2`);
+    .replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${esc(img)}$2`)
+    .replace(/(<meta property="og:image:width" content=")[^"]*(")/, `$1${meta.imageWidth || 1280}$2`)
+    .replace(/(<meta property="og:image:height" content=")[^"]*(")/, `$1${meta.imageHeight || 720}$2`)
+    .replace(/(<meta property="og:image:alt" content=")[^"]*(")/, `$1${esc(meta.imageAlt || meta.title)}$2`);
 }
 module.exports = { ROUTE_META, applyMeta, esc };
