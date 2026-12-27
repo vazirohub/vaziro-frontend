@@ -30,7 +30,7 @@ export const HomeTestimonials: React.FC = () => (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-14">
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-900 text-xs font-bold uppercase tracking-wider mb-3">
-          <Sparkles className="w-3.5 h-3.5 text-[#108a00]" />
+          <Sparkles className="w-3.5 h-3.5 text-[#0b7a43]" />
           <span>How Vaziro keeps hiring safe</span>
         </div>
         <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-900 tracking-tight">
@@ -45,7 +45,7 @@ export const HomeTestimonials: React.FC = () => (
           <article key={point.title} className="bg-[#fcfbf8] hover:bg-white rounded-2xl border border-neutral-200/80 hover:border-emerald-300 overflow-hidden transition-all duration-200 hover:shadow-xl">
             <img src={point.image} alt={point.alt} loading="lazy" decoding="async" width={900} height={675} className="h-44 w-full object-cover" />
             <div className="p-6 sm:p-7">
-              <point.icon className="w-6 h-6 text-[#108a00] mb-3" aria-hidden="true" />
+              <point.icon className="w-6 h-6 text-[#0b7a43] mb-3" aria-hidden="true" />
               <h3 className="font-extrabold text-neutral-900">{point.title}</h3>
               <p className="mt-2 text-sm text-neutral-600 leading-relaxed">{point.text}</p>
             </div>

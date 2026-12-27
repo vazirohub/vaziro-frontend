@@ -13,7 +13,7 @@ const Card: React.FC<{ b: BlogPost }> = ({ b }) => (
     <Link to={`/blog/${b.slug}`} className="flex h-full flex-col">
       <img src={blogImage(b.slug)} alt={b.imageAlt} loading="lazy" decoding="async" width={800} height={500} className="vz-card-img" />
       <div className="vz-card-body">
-        <p className="text-xs font-bold uppercase tracking-wide text-[#108a00]">{b.category}</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-[#0b7a43]">{b.category}</p>
         <h3 className="vz-card-title mt-2 line-clamp-2 min-h-[3rem] text-lg text-[#10241e]">{b.title}</h3>
         <p className="vz-card-text line-clamp-3 text-[#42564c]">{b.description}</p>
         <p className="vz-card-meta text-[#6b7d72]">
@@ -40,7 +40,7 @@ export const BlogIndexPage: React.FC = () => {
           blogPost: BLOG_POSTS.slice(0, 20).map((b) => ({ '@type': 'BlogPosting', headline: b.title, url: `${url}/${b.slug}` })) }} />
       <section className="border-b border-[#dce6df] bg-[#f2f7ee] py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#108a00]">Vaziro Blog</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-[#0b7a43]">Vaziro Blog</p>
           <h1 className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight text-[#10241e] sm:text-5xl">Home care guides for Delhi NCR families</h1>
           <p className="mt-4 max-w-2xl text-base leading-7 text-[#42564c]">Honest, practical advice on hiring and working with home nurses, caregivers, physiotherapists, cooks, tutors and more — written for families in Delhi, Noida, Gurugram, Ghaziabad and Greater Noida.</p>
           <div className="mt-7 flex flex-wrap gap-2" role="tablist" aria-label="Blog categories">
@@ -83,19 +83,19 @@ export const BlogPostPage: React.FC = () => {
         canonical={url} ogType="article" ogImage={`https://vaziro.in${blogImage(b.slug)}`} schema={schema} />
       <article className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
         <nav aria-label="Breadcrumb" className="text-xs font-semibold text-[#6b7d72]">
-          <Link to="/" className="hover:text-[#108a00]">Home</Link> {' / '}
-          <Link to="/blog" className="hover:text-[#108a00]">Blog</Link> {' / '}
+          <Link to="/" className="hover:text-[#0b7a43]">Home</Link> {' / '}
+          <Link to="/blog" className="hover:text-[#0b7a43]">Blog</Link> {' / '}
           <span className="text-[#37473f]">{b.category}</span>
         </nav>
         <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-[#10241e] sm:text-4xl">{b.title}</h1>
         <p className="mt-4 flex flex-wrap items-center gap-3 text-xs font-semibold text-[#6b7d72]">
-          <span className="rounded-full bg-[#eef6e9] px-3 py-1 text-[#108a00]">{b.category}</span>
+          <span className="rounded-full bg-[#eef6e9] px-3 py-1 text-[#0b7a43]">{b.category}</span>
           <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />{DATE}</span>
           <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{readMins(b)} min read</span>
         </p>
         {b.answer && (
           <section aria-label="Quick answer" className="mt-6 rounded-3xl border border-[#cfe3c2] bg-[#f2f7ee] p-6">
-            <h2 className="text-xs font-bold uppercase tracking-widest text-[#108a00]">Quick answer</h2>
+            <h2 className="text-xs font-bold uppercase tracking-widest text-[#0b7a43]">Quick answer</h2>
             <p className="mt-2 text-base font-medium leading-8 text-[#10241e]">{b.answer}</p>
           </section>
         )}

@@ -64,7 +64,7 @@ export const ServiceLandingPage: React.FC = () => {
           <aside className="vz-card h-fit bg-[#f7faf3] p-6">
             <h3 className="text-lg font-extrabold text-[#10241e]">Who usually hires a {s.name.toLowerCase()}?</h3>
             <ul className="mt-4 space-y-3">
-              {c.whoNeeds.map((w) => <li key={w} className="flex gap-2.5 text-sm leading-relaxed text-[#37473f]"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#108a00]" />{w}</li>)}
+              {c.whoNeeds.map((w) => <li key={w} className="flex gap-2.5 text-sm leading-relaxed text-[#37473f]"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0b7a43]" />{w}</li>)}
             </ul>
           </aside>
         </div>
@@ -72,7 +72,7 @@ export const ServiceLandingPage: React.FC = () => {
       <section className="border-b border-[#dce6df] bg-[#fcfbf8] py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/90 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-900">
-            <BadgeCheck className="h-3.5 w-3.5 text-[#108a00]" /> {cityPage ? cityPage.keyword : s.keyword}
+            <BadgeCheck className="h-3.5 w-3.5 text-[#0b7a43]" /> {cityPage ? cityPage.keyword : s.keyword}
           </span>
           <h2 className="mt-3.5 text-2xl font-extrabold leading-tight tracking-tight text-[#10241e] sm:text-3xl lg:text-4xl">
             What a {s.name.toLowerCase()} on Vaziro can help with
@@ -80,13 +80,13 @@ export const ServiceLandingPage: React.FC = () => {
           <ul className="vz-grid mt-8 sm:grid-cols-2">
             {(c?.includesDetailed ?? s.includes.map((i) => ({ title: i, desc: '' }))).map((i) => (
               <li key={i.title} className="vz-card vz-card-hover flex-row gap-3 bg-[#fffefa] p-5">
-                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#108a00]" />
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#0b7a43]" />
                 <span><span className="block text-sm font-bold text-[#10241e] sm:text-base">{i.title}</span>{i.desc && <span className="mt-1 block text-sm leading-relaxed text-[#52665d]">{i.desc}</span>}</span>
               </li>
             ))}
           </ul>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link to={`/post-requirement?category=${s.category}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#108a00] px-7 text-sm font-bold text-white shadow-lg transition hover:bg-[#14a800]">
+            <Link to={`/post-requirement?category=${s.category}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0b7a43] px-7 text-sm font-bold text-white shadow-lg transition hover:bg-[#09663a]">
               Post your requirement free <ArrowRight className="h-4 w-4" />
             </Link>
             <Link to={`/professionals?category=${s.category}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#cad9ce] bg-white px-7 text-sm font-bold text-[#29463a] transition hover:border-emerald-700 hover:text-emerald-900">
@@ -102,7 +102,7 @@ export const ServiceLandingPage: React.FC = () => {
         <div className="pointer-events-none absolute -left-32 top-20 h-72 w-72 rounded-full border-[42px] border-emerald-900/[0.035]" />
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/90 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-900">
-            <Route className="h-3.5 w-3.5 text-[#108a00]" /> How hiring works
+            <Route className="h-3.5 w-3.5 text-[#0b7a43]" /> How hiring works
           </span>
           <h2 className="mt-3.5 text-2xl font-extrabold leading-tight tracking-tight text-[#10241e] sm:text-3xl lg:text-4xl">
             Hire a {s.name.toLowerCase()} in three simple steps.
@@ -140,12 +140,12 @@ export const ServiceLandingPage: React.FC = () => {
           <article className="vz-card p-6 sm:p-8">
             <h2 className="text-xl font-extrabold text-[#10241e] sm:text-2xl">What affects the price of a {s.name.toLowerCase()}?</h2>
             <p className="mt-3 text-sm leading-7 text-[#52665d]">Every professional on Vaziro sets their own rate and there is no placement commission, so compare quotations for your exact requirement. These factors usually decide the final quote:</p>
-            <ul className="mt-4 space-y-3">{c.priceFactors.map((f) => <li key={f} className="flex gap-2.5 text-sm leading-relaxed text-[#37473f]"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#108a00]" />{f}</li>)}</ul>
+            <ul className="mt-4 space-y-3">{c.priceFactors.map((f) => <li key={f} className="flex gap-2.5 text-sm leading-relaxed text-[#37473f]"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0b7a43]" />{f}</li>)}</ul>
           </article>
           <article className="vz-card p-6 sm:p-8">
             <h2 className="text-xl font-extrabold text-[#10241e] sm:text-2xl">Safety and verification before you hire</h2>
             <p className="mt-3 text-sm leading-7 text-[#52665d]">Vaziro profiles show the verification badges each professional has completed, including DigiLocker identity verification where available. Before confirming anyone at home:</p>
-            <ul className="mt-4 space-y-3">{c.safety.map((f) => <li key={f} className="flex gap-2.5 text-sm leading-relaxed text-[#37473f]"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#108a00]" />{f}</li>)}</ul>
+            <ul className="mt-4 space-y-3">{c.safety.map((f) => <li key={f} className="flex gap-2.5 text-sm leading-relaxed text-[#37473f]"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#0b7a43]" />{f}</li>)}</ul>
           </article>
         </div>
       </section>)}
@@ -164,7 +164,7 @@ export const ServiceLandingPage: React.FC = () => {
           <ul className="vz-grid mt-6 grid-cols-2 lg:grid-cols-4">
             {cityPagesForService(s).map((x) => (
               <li key={x.path}>
-                <Link to={`/services/${x.path}`} className={`vz-card vz-card-hover group ${cityPage && x.path === cityPage.path ? 'ring-2 ring-[#108a00]' : ''}`}>
+                <Link to={`/services/${x.path}`} className={`vz-card vz-card-hover group ${cityPage && x.path === cityPage.path ? 'ring-2 ring-[#0b7a43]' : ''}`}>
                   <img src={s.image} alt={x.imageAlt} width={600} height={400} loading="lazy" decoding="async" className="vz-card-img transition duration-500 group-hover:scale-105" />
                   <span className="vz-card-body justify-center p-4 text-sm font-bold text-[#10241e]">{s.name} in {x.city.name}</span>
                 </Link>
@@ -201,7 +201,7 @@ export const ServiceLandingPage: React.FC = () => {
             {cityPage ? `Connect with independent, identity-checked professionals serving ${place} today.` : 'Connect with independent, identity-checked professionals across Delhi, Noida, Gurugram and Ghaziabad today.'}
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3.5 sm:flex-row">
-            <Link to={`/post-requirement?category=${s.category}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#108a00] px-7 text-sm font-bold text-white shadow-lg transition hover:bg-[#14a800]">
+            <Link to={`/post-requirement?category=${s.category}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0b7a43] px-7 text-sm font-bold text-white shadow-lg transition hover:bg-[#09663a]">
               Post a Requirement (Free) <ArrowRight className="h-4 w-4" />
             </Link>
             <Link to={`/professionals?category=${s.category}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-7 text-sm font-bold text-white transition hover:bg-white/20">

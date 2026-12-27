@@ -14,25 +14,25 @@ export const TrustBadges: React.FC = () => {
       icon: Lock,
       title: 'Escrow milestone protection',
       desc: 'Your payment is safely held in escrow. Funds are only released to the professional after you approve milestone completion.',
-      badge: 'Pay on approval',
+      badge: 'Pay on approval', foot: 'Released only on your approval',
     },
     {
       icon: ShieldCheck,
       title: 'DigiLocker Verified Pros',
       desc: 'Professionals can verify identity through DigiLocker; verified profiles carry a clear badge so you can check before you hire.',
-      badge: 'ID badge shown',
+      badge: 'ID badge shown', foot: 'Check the badge before you hire',
     },
     {
       icon: Award,
       title: 'Zero Brokerage Markups',
       desc: 'Connect directly with independent professionals. Compare transparent proposals without traditional 30-50% broker commissions.',
-      badge: 'Transparent Quotes',
+      badge: 'Transparent Quotes', foot: 'No broker in between',
     },
     {
       icon: Clock,
-      title: '24/7 Verified Support',
-      desc: 'Dedicated customer resolution with Isha AI and human dispute arbitration for smooth milestones and peace of mind.',
-      badge: 'Always Here for You',
+      title: 'Support when you need it',
+      desc: 'Ask Isha for quick guidance, or reach the Vaziro team if a milestone or booking needs help.',
+      badge: 'Help & guidance', foot: 'Real help when it matters',
     },
   ];
 
@@ -55,7 +55,7 @@ export const TrustBadges: React.FC = () => {
         {/* Header Ticker */}
         <div className="text-center max-w-3xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-900 text-xs font-bold uppercase tracking-wider mb-3">
-            <Sparkles className="w-3.5 h-3.5 text-[#108a00]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#0b7a43]" />
             <span>The Vaziro Standard</span>
           </div>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-900 tracking-tight">
@@ -77,7 +77,7 @@ export const TrustBadges: React.FC = () => {
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="w-12 h-12 rounded-xl bg-emerald-50 text-[#108a00] flex items-center justify-center border border-emerald-100 group-hover:scale-105 transition-transform">
+                    <div className="w-12 h-12 rounded-xl bg-emerald-50 text-[#0b7a43] flex items-center justify-center border border-emerald-100 group-hover:scale-105 transition-transform">
                       <Icon className="w-6 h-6" />
                     </div>
                     <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-700 border border-neutral-200/60">
@@ -88,14 +88,14 @@ export const TrustBadges: React.FC = () => {
                   <h3 className="font-extrabold text-base text-neutral-900 mb-2">
                     {pillar.title}
                   </h3>
-                  <p className="text-xs text-neutral-600 leading-relaxed">
+                  <p className="text-sm text-neutral-600 leading-relaxed">
                     {pillar.desc}
                   </p>
                 </div>
 
-                <div className="mt-auto flex items-center gap-1.5 border-t border-neutral-200/50 pt-3 text-[11px] font-bold text-[#108a00]">
+                <div className="mt-auto flex items-center gap-1.5 border-t border-neutral-200/50 pt-3 text-[11px] font-bold text-[#0b7a43]">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Guaranteed on every contract</span>
+                  <span>{pillar.foot}</span>
                 </div>
               </div>
             );

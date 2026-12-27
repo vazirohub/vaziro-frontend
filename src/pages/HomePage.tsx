@@ -106,7 +106,7 @@ export const HomePage: React.FC = () => {
           <div className="relative mb-10 flex flex-col gap-5 md:mb-12 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
               <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/90 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-900">
-                <Route className="h-3.5 w-3.5 text-[#108a00]" />
+                <Route className="h-3.5 w-3.5 text-[#0b7a43]" />
                 <span>The Vaziro Milestone Journey</span>
               </span>
               <h2 className="mt-3.5 text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight tracking-tight text-[#10241e]">
@@ -271,7 +271,7 @@ export const HomePage: React.FC = () => {
           <div className="mt-8 flex flex-col justify-center gap-3.5 sm:flex-row">
             <Link
               to="/post-requirement"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#108a00] hover:bg-[#14a800] px-7 text-sm font-bold text-white transition shadow-lg hover:shadow-emerald-900/40 cursor-pointer"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0b7a43] hover:bg-[#09663a] px-7 text-sm font-bold text-white transition shadow-lg hover:shadow-emerald-900/40 cursor-pointer"
             >
               <span>Post a Requirement (Free)</span>
               <ArrowRight className="h-4 w-4" />

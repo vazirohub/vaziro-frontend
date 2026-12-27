@@ -241,9 +241,9 @@ export const Navbar: React.FC = () => {
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case 'PAYMENT':
-        return <Coins className="w-4 h-4 text-[#108a00]" />;
+        return <Coins className="w-4 h-4 text-[#0b7a43]" />;
       case 'HIRE':
-        return <CheckCircle2 className="w-4 h-4 text-[#108a00]" />;
+        return <CheckCircle2 className="w-4 h-4 text-[#0b7a43]" />;
       case 'JOB_STATUS':
         return <Briefcase className="w-4 h-4 text-neutral-700" />;
       case 'QUOTATION':
@@ -259,7 +259,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white border-b border-neutral-200/90 shadow-2xs backdrop-blur-md">
+      <header className="sticky top-0 z-40 bg-white/92 border-b border-neutral-200/80 shadow-[0_1px_12px_rgba(24,62,51,0.06)] backdrop-blur-xl">
         {/* ==================================================================== */}
         {/* 1. TOP HEADER ROW (Upwork Style)                                     */}
         {/* ==================================================================== */}
@@ -287,14 +287,14 @@ export const Navbar: React.FC = () => {
                     onClick={() => setActiveNavDropdown((prev) => (prev === 'PRO' ? null : 'PRO'))}
                     className={`flex items-center gap-1 px-3 py-2 rounded-lg transition-colors cursor-pointer ${
                       activeNavDropdown === 'PRO'
-                        ? 'text-[#108a00] bg-neutral-100/70 font-semibold'
-                        : 'hover:text-[#108a00] hover:bg-neutral-50'
+                        ? 'text-[#0b7a43] bg-neutral-100/70 font-semibold'
+                        : 'hover:text-[#0b7a43] hover:bg-neutral-50'
                     }`}
                   >
                     <span>Find Professionals</span>
                     <ChevronDown
                       className={`w-3.5 h-3.5 text-neutral-400 transition-transform duration-200 ${
-                        activeNavDropdown === 'PRO' ? 'rotate-180 text-[#108a00]' : ''
+                        activeNavDropdown === 'PRO' ? 'rotate-180 text-[#0b7a43]' : ''
                       }`}
                     />
                   </button>
@@ -308,8 +308,8 @@ export const Navbar: React.FC = () => {
                           onClick={() => setActiveNavDropdown(null)}
                           className="p-3 rounded-xl bg-neutral-50 hover:bg-emerald-50/60 border border-neutral-200/60 hover:border-emerald-300 transition group"
                         >
-                          <div className="flex items-center gap-2 font-bold text-xs text-neutral-900 group-hover:text-[#108a00]">
-                            <UserCheck className="w-4 h-4 text-[#108a00]" />
+                          <div className="flex items-center gap-2 font-bold text-xs text-neutral-900 group-hover:text-[#0b7a43]">
+                            <UserCheck className="w-4 h-4 text-[#0b7a43]" />
                             <span>Browse Professionals</span>
                           </div>
                           <p className="text-[11px] text-neutral-500 mt-1 line-clamp-2">
@@ -322,8 +322,8 @@ export const Navbar: React.FC = () => {
                           onClick={() => setActiveNavDropdown(null)}
                           className="p-3 rounded-xl bg-neutral-50 hover:bg-emerald-50/60 border border-neutral-200/60 hover:border-emerald-300 transition group"
                         >
-                          <div className="flex items-center gap-2 font-bold text-xs text-neutral-900 group-hover:text-[#108a00]">
-                            <PlusCircle className="w-4 h-4 text-[#108a00]" />
+                          <div className="flex items-center gap-2 font-bold text-xs text-neutral-900 group-hover:text-[#0b7a43]">
+                            <PlusCircle className="w-4 h-4 text-[#0b7a43]" />
                             <span>Post a Requirement</span>
                           </div>
                           <p className="text-[11px] text-neutral-500 mt-1 line-clamp-2">
@@ -345,7 +345,7 @@ export const Navbar: React.FC = () => {
                                 key={cat.slug}
                                 to={`/professionals?category=${cat.slug}`}
                                 onClick={() => setActiveNavDropdown(null)}
-                                className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-neutral-50 text-xs font-semibold text-neutral-700 hover:text-[#108a00] transition"
+                                className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg hover:bg-neutral-50 text-xs font-semibold text-neutral-700 hover:text-[#0b7a43] transition"
                               >
                                 <Icon className="w-3.5 h-3.5 text-neutral-400" />
                                 <span className="truncate">{cat.name}</span>
@@ -357,7 +357,7 @@ export const Navbar: React.FC = () => {
                           <Link
                             to="/professionals"
                             onClick={() => setActiveNavDropdown(null)}
-                            className="text-xs font-bold text-[#108a00] hover:underline flex items-center gap-1"
+                            className="text-xs font-bold text-[#0b7a43] hover:underline flex items-center gap-1"
                           >
                             <span>View all verified professionals &rarr;</span>
                           </Link>
@@ -374,14 +374,14 @@ export const Navbar: React.FC = () => {
                     onClick={() => setActiveNavDropdown((prev) => (prev === 'WORK' ? null : 'WORK'))}
                     className={`flex items-center gap-1 px-3 py-2 rounded-lg transition-colors cursor-pointer ${
                       activeNavDropdown === 'WORK'
-                        ? 'text-[#108a00] bg-neutral-100/70 font-semibold'
-                        : 'hover:text-[#108a00] hover:bg-neutral-50'
+                        ? 'text-[#0b7a43] bg-neutral-100/70 font-semibold'
+                        : 'hover:text-[#0b7a43] hover:bg-neutral-50'
                     }`}
                   >
                     <span>Find Work</span>
                     <ChevronDown
                       className={`w-3.5 h-3.5 text-neutral-400 transition-transform duration-200 ${
-                        activeNavDropdown === 'WORK' ? 'rotate-180 text-[#108a00]' : ''
+                        activeNavDropdown === 'WORK' ? 'rotate-180 text-[#0b7a43]' : ''
                       }`}
                     />
                   </button>
@@ -394,11 +394,11 @@ export const Navbar: React.FC = () => {
                         onClick={() => setActiveNavDropdown(null)}
                         className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-neutral-50 transition group"
                       >
-                        <div className="w-8 h-8 rounded-lg bg-neutral-100 group-hover:bg-emerald-50 text-neutral-600 group-hover:text-[#108a00] flex items-center justify-center shrink-0 transition">
+                        <div className="w-8 h-8 rounded-lg bg-neutral-100 group-hover:bg-emerald-50 text-neutral-600 group-hover:text-[#0b7a43] flex items-center justify-center shrink-0 transition">
                           <Briefcase className="w-4 h-4" />
                         </div>
                         <div>
-                          <div className="font-bold text-xs text-neutral-900 group-hover:text-[#108a00]">
+                          <div className="font-bold text-xs text-neutral-900 group-hover:text-[#0b7a43]">
                             Browse Jobs
                           </div>
                           <div className="text-[11px] text-neutral-500 mt-0.5">
@@ -416,13 +416,13 @@ export const Navbar: React.FC = () => {
                           }}
                           className="w-full text-left flex items-start gap-3 p-2.5 rounded-xl hover:bg-emerald-50/70 transition group cursor-pointer"
                         >
-                          <div className="w-8 h-8 rounded-lg bg-emerald-100/70 text-[#108a00] flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-emerald-100/70 text-[#0b7a43] flex items-center justify-center shrink-0">
                             <Sparkles className="w-4 h-4" />
                           </div>
                           <div>
-                            <div className="font-bold text-xs text-[#108a00] flex items-center gap-1.5">
+                            <div className="font-bold text-xs text-[#0b7a43] flex items-center gap-1.5">
                               <span>Become a Professional</span>
-                              <span className="text-[9px] bg-[#108a00] text-white font-extrabold px-1.5 py-0.2 rounded-full">
+                              <span className="text-[9px] bg-[#0b7a43] text-white font-extrabold px-1.5 py-0.2 rounded-full">
                                 +10 Cr
                               </span>
                             </div>
@@ -456,7 +456,7 @@ export const Navbar: React.FC = () => {
                   )}
                 </div>
 
-                <Link to="/blog" className="flex items-center gap-1 rounded-lg px-3 py-2 transition-colors hover:bg-neutral-50 hover:text-[#108a00]">
+                <Link to="/blog" className="flex items-center gap-1 rounded-lg px-3 py-2 transition-colors hover:bg-neutral-50 hover:text-[#0b7a43]">
                   <span>Blog</span>
                 </Link>
 
@@ -467,14 +467,14 @@ export const Navbar: React.FC = () => {
                     onClick={() => setActiveNavDropdown((prev) => (prev === 'WHY' ? null : 'WHY'))}
                     className={`flex items-center gap-1 px-3 py-2 rounded-lg transition-colors cursor-pointer ${
                       activeNavDropdown === 'WHY'
-                        ? 'text-[#108a00] bg-neutral-100/70 font-semibold'
-                        : 'hover:text-[#108a00] hover:bg-neutral-50'
+                        ? 'text-[#0b7a43] bg-neutral-100/70 font-semibold'
+                        : 'hover:text-[#0b7a43] hover:bg-neutral-50'
                     }`}
                   >
                     <span>Why Vaziro</span>
                     <ChevronDown
                       className={`w-3.5 h-3.5 text-neutral-400 transition-transform duration-200 ${
-                        activeNavDropdown === 'WHY' ? 'rotate-180 text-[#108a00]' : ''
+                        activeNavDropdown === 'WHY' ? 'rotate-180 text-[#0b7a43]' : ''
                       }`}
                     />
                   </button>
@@ -487,11 +487,11 @@ export const Navbar: React.FC = () => {
                         onClick={() => setActiveNavDropdown(null)}
                         className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-neutral-50 transition group"
                       >
-                        <div className="w-8 h-8 rounded-lg bg-emerald-50 text-[#108a00] flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-lg bg-emerald-50 text-[#0b7a43] flex items-center justify-center shrink-0">
                           <ShieldCheck className="w-4 h-4" />
                         </div>
                         <div>
-                          <div className="font-bold text-xs text-neutral-900 group-hover:text-[#108a00]">
+                          <div className="font-bold text-xs text-neutral-900 group-hover:text-[#0b7a43]">
                             How It Works
                           </div>
                           <div className="text-[11px] text-neutral-500 mt-0.5">
@@ -579,7 +579,7 @@ export const Navbar: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setHeaderSearchDropdownOpen(!headerSearchDropdownOpen)}
-                      className="flex items-center gap-1 text-xs font-semibold text-neutral-800 hover:text-[#108a00] px-1.5 py-1 rounded-full cursor-pointer select-none"
+                      className="flex items-center gap-1 text-xs font-semibold text-neutral-800 hover:text-[#0b7a43] px-1.5 py-1 rounded-full cursor-pointer select-none"
                     >
                       <span>{headerSearchMode === 'PROFESSIONAL' ? 'Professional' : 'Jobs'}</span>
                       <ChevronDown
@@ -600,13 +600,13 @@ export const Navbar: React.FC = () => {
                           }}
                           className={`w-full text-left px-3 py-2 text-xs font-semibold transition cursor-pointer flex items-center justify-between ${
                             headerSearchMode === 'PROFESSIONAL'
-                              ? 'text-[#108a00] bg-emerald-50/70 font-bold'
+                              ? 'text-[#0b7a43] bg-emerald-50/70 font-bold'
                               : 'text-neutral-700 hover:bg-neutral-50'
                           }`}
                         >
                           <span>Professionals</span>
                           {headerSearchMode === 'PROFESSIONAL' && (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#108a00]" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#0b7a43]" />
                           )}
                         </button>
                         <button
@@ -617,13 +617,13 @@ export const Navbar: React.FC = () => {
                           }}
                           className={`w-full text-left px-3 py-2 text-xs font-semibold transition cursor-pointer flex items-center justify-between ${
                             headerSearchMode === 'JOBS'
-                              ? 'text-[#108a00] bg-emerald-50/70 font-bold'
+                              ? 'text-[#0b7a43] bg-emerald-50/70 font-bold'
                               : 'text-neutral-700 hover:bg-neutral-50'
                           }`}
                         >
                           <span>Jobs</span>
                           {headerSearchMode === 'JOBS' && (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#108a00]" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#0b7a43]" />
                           )}
                         </button>
                       </div>
@@ -634,7 +634,7 @@ export const Navbar: React.FC = () => {
                   <button
                     type="submit"
                     aria-label="Submit search"
-                    className="w-7 h-7 rounded-full bg-[#108a00] hover:bg-[#14a800] text-white flex items-center justify-center shrink-0 cursor-pointer shadow-xs transition ml-1"
+                    className="w-7 h-7 rounded-full bg-[#0b7a43] hover:bg-[#09663a] text-white flex items-center justify-center shrink-0 cursor-pointer shadow-xs transition ml-1"
                   >
                     <Search className="w-3.5 h-3.5" />
                   </button>
@@ -648,14 +648,14 @@ export const Navbar: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => openAuthModal('CUSTOMER', undefined, 'LOGIN')}
-                    className="text-sm font-semibold text-neutral-800 hover:text-[#108a00] px-3.5 py-2 cursor-pointer transition"
+                    className="text-sm font-semibold text-neutral-800 hover:text-[#0b7a43] px-3.5 py-2 cursor-pointer transition"
                   >
                     Log in
                   </button>
                   <button
                     type="button"
                     onClick={() => openAuthModal('CUSTOMER', undefined, 'SIGNUP')}
-                    className="bg-[#108a00] hover:bg-[#14a800] text-white font-semibold text-sm px-5 py-2.5 rounded-full cursor-pointer transition shadow-xs"
+                    className="bg-[#0b7a43] hover:bg-[#09663a] text-white font-semibold text-sm px-5 py-2.5 rounded-full cursor-pointer transition shadow-xs"
                   >
                     Sign up
                   </button>
@@ -689,7 +689,7 @@ export const Navbar: React.FC = () => {
                   {/* Messages Icon */}
                   <Link
                     to="/chat"
-                    className="w-10 h-10 rounded-full flex items-center justify-center text-neutral-600 hover:text-[#108a00] hover:bg-neutral-100 transition"
+                    className="w-10 h-10 rounded-full flex items-center justify-center text-neutral-600 hover:text-[#0b7a43] hover:bg-neutral-100 transition"
                     title="Messages & Proposals"
                     aria-label="Messages"
                   >
@@ -701,12 +701,12 @@ export const Navbar: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setNotificationOpen(!notificationOpen)}
-                      className="relative w-10 h-10 rounded-full flex items-center justify-center text-neutral-600 hover:text-[#108a00] hover:bg-neutral-100 transition cursor-pointer"
+                      className="relative w-10 h-10 rounded-full flex items-center justify-center text-neutral-600 hover:text-[#0b7a43] hover:bg-neutral-100 transition cursor-pointer"
                       aria-label="Notifications"
                     >
                       <Bell className="w-5 h-5" />
                       {unreadCount > 0 && (
-                        <span className="absolute top-1.5 right-1.5 bg-[#108a00] text-white font-extrabold text-[9px] rounded-full min-w-[17px] h-[17px] flex items-center justify-center px-1 shadow-sm">
+                        <span className="absolute top-1.5 right-1.5 bg-[#0b7a43] text-white font-extrabold text-[9px] rounded-full min-w-[17px] h-[17px] flex items-center justify-center px-1 shadow-sm">
                           {unreadCount > 9 ? '9+' : unreadCount}
                         </span>
                       )}
@@ -727,7 +727,7 @@ export const Navbar: React.FC = () => {
                           {unreadCount > 0 && (
                             <button
                               onClick={handleMarkAllAsRead}
-                              className="text-[11px] font-bold text-[#108a00] hover:underline cursor-pointer"
+                              className="text-[11px] font-bold text-[#0b7a43] hover:underline cursor-pointer"
                             >
                               Mark all as read
                             </button>
@@ -842,9 +842,9 @@ export const Navbar: React.FC = () => {
                             <Link
                               to="/requirements"
                               onClick={() => setProfileDropdownOpen(false)}
-                              className="flex items-center gap-2.5 px-4 py-2.5 text-[#108a00] hover:bg-emerald-50/70 font-semibold"
+                              className="flex items-center gap-2.5 px-4 py-2.5 text-[#0b7a43] hover:bg-emerald-50/70 font-semibold"
                             >
-                              <Briefcase className="w-4 h-4 text-[#108a00]" />
+                              <Briefcase className="w-4 h-4 text-[#0b7a43]" />
                               <span>Find Job Leads</span>
                             </Link>
                           )}
@@ -918,7 +918,7 @@ export const Navbar: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => openAuthModal('CUSTOMER', undefined, 'SIGNUP')}
-                      className="text-xs sm:text-sm font-semibold text-neutral-900 hover:text-[#108a00] px-2 py-1 cursor-pointer transition shrink-0 whitespace-nowrap"
+                      className="text-xs sm:text-sm font-semibold text-neutral-900 hover:text-[#0b7a43] px-2 py-1 cursor-pointer transition shrink-0 whitespace-nowrap"
                     >
                       Sign up
                     </button>
@@ -949,7 +949,7 @@ export const Navbar: React.FC = () => {
                     >
                       <Bell className="w-5 h-5" />
                       {unreadCount > 0 && (
-                        <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#108a00]" />
+                        <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#0b7a43]" />
                       )}
                     </button>
                   </>
@@ -1006,7 +1006,7 @@ export const Navbar: React.FC = () => {
                   )}
                   <button
                     type="submit"
-                    className="w-7 h-7 rounded-full bg-[#108a00] text-white flex items-center justify-center shrink-0 cursor-pointer"
+                    className="w-7 h-7 rounded-full bg-[#0b7a43] text-white flex items-center justify-center shrink-0 cursor-pointer"
                   >
                     <Search className="w-3.5 h-3.5" />
                   </button>
@@ -1030,9 +1030,9 @@ export const Navbar: React.FC = () => {
                     <Link
                       key={cat.slug}
                       to={`/professionals?category=${cat.slug}`}
-                      className={`whitespace-nowrap transition-colors hover:text-[#108a00] ${
+                      className={`whitespace-nowrap transition-colors hover:text-[#0b7a43] ${
                         isCurrent
-                          ? 'text-[#108a00] font-semibold border-b-2 border-[#108a00] pb-2.5'
+                          ? 'text-[#0b7a43] font-semibold border-b-2 border-[#0b7a43] pb-2.5'
                           : ''
                       }`}
                     >
@@ -1047,12 +1047,12 @@ export const Navbar: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setActiveNavDropdown((prev) => (prev === 'MORE' ? null : 'MORE'))}
-                  className="flex items-center gap-1 hover:text-[#108a00] cursor-pointer whitespace-nowrap font-medium"
+                  className="flex items-center gap-1 hover:text-[#0b7a43] cursor-pointer whitespace-nowrap font-medium"
                 >
                   <span>More</span>
                   <ChevronDown
                     className={`w-3.5 h-3.5 transition-transform ${
-                      activeNavDropdown === 'MORE' ? 'rotate-180 text-[#108a00]' : ''
+                      activeNavDropdown === 'MORE' ? 'rotate-180 text-[#0b7a43]' : ''
                     }`}
                   />
                 </button>
@@ -1074,7 +1074,7 @@ export const Navbar: React.FC = () => {
                             className="flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-neutral-50 transition"
                           >
                             <div className="flex items-center gap-2.5">
-                              <Icon className="w-4 h-4 text-[#108a00]" />
+                              <Icon className="w-4 h-4 text-[#0b7a43]" />
                               <span className="text-xs font-semibold text-neutral-800">{cat.name}</span>
                             </div>
                             <ChevronRight className="w-3.5 h-3.5 text-neutral-300" />
@@ -1086,7 +1086,7 @@ export const Navbar: React.FC = () => {
                       <Link
                         to="/professionals"
                         onClick={() => setActiveNavDropdown(null)}
-                        className="text-xs font-bold text-[#108a00] hover:underline block text-center"
+                        className="text-xs font-bold text-[#0b7a43] hover:underline block text-center"
                       >
                         Explore all professionals directory &rarr;
                       </Link>
@@ -1159,7 +1159,7 @@ export const Navbar: React.FC = () => {
                   <button
                     type="submit"
                     aria-label="Search"
-                    className="w-7 h-7 rounded-full bg-[#108a00] text-white flex items-center justify-center shrink-0 cursor-pointer"
+                    className="w-7 h-7 rounded-full bg-[#0b7a43] text-white flex items-center justify-center shrink-0 cursor-pointer"
                   >
                     <Search className="w-3.5 h-3.5" />
                   </button>
@@ -1175,7 +1175,7 @@ export const Navbar: React.FC = () => {
                       setMobileMenuOpen(false);
                       openAuthModal('CUSTOMER', undefined, 'SIGNUP');
                     }}
-                    className="w-full py-3 bg-[#108a00] hover:bg-[#14a800] text-white font-semibold text-sm rounded-full text-center shadow-xs transition cursor-pointer"
+                    className="w-full py-3 bg-[#0b7a43] hover:bg-[#09663a] text-white font-semibold text-sm rounded-full text-center shadow-xs transition cursor-pointer"
                   >
                     Sign up
                   </button>
@@ -1231,7 +1231,7 @@ export const Navbar: React.FC = () => {
                         <Link
                           to="/credits"
                           onClick={() => setMobileMenuOpen(false)}
-                          className="text-[11px] font-bold text-[#108a00] hover:underline"
+                          className="text-[11px] font-bold text-[#0b7a43] hover:underline"
                         >
                           Recharge
                         </Link>
@@ -1253,7 +1253,7 @@ export const Navbar: React.FC = () => {
                     <span>Find Professionals</span>
                     <ChevronDown
                       className={`w-4 h-4 text-neutral-400 transition-transform ${
-                        mobileActiveAccordion === 'PRO' ? 'rotate-180 text-[#108a00]' : ''
+                        mobileActiveAccordion === 'PRO' ? 'rotate-180 text-[#0b7a43]' : ''
                       }`}
                     />
                   </button>
@@ -1263,7 +1263,7 @@ export const Navbar: React.FC = () => {
                       <Link
                         to="/professionals"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="block py-1.5 text-xs font-semibold text-[#108a00]"
+                        className="block py-1.5 text-xs font-semibold text-[#0b7a43]"
                       >
                         Browse All Professionals &rarr;
                       </Link>
@@ -1282,7 +1282,7 @@ export const Navbar: React.FC = () => {
                           key={cat.slug}
                           to={`/professionals?category=${cat.slug}`}
                           onClick={() => setMobileMenuOpen(false)}
-                          className="block py-1 text-xs text-neutral-600 hover:text-[#108a00]"
+                          className="block py-1 text-xs text-neutral-600 hover:text-[#0b7a43]"
                         >
                           {cat.name}
                         </Link>
@@ -1301,7 +1301,7 @@ export const Navbar: React.FC = () => {
                     <span>Find Work</span>
                     <ChevronDown
                       className={`w-4 h-4 text-neutral-400 transition-transform ${
-                        mobileActiveAccordion === 'WORK' ? 'rotate-180 text-[#108a00]' : ''
+                        mobileActiveAccordion === 'WORK' ? 'rotate-180 text-[#0b7a43]' : ''
                       }`}
                     />
                   </button>
@@ -1311,7 +1311,7 @@ export const Navbar: React.FC = () => {
                       <Link
                         to="/requirements"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="block py-1.5 text-xs font-semibold text-neutral-800 hover:text-[#108a00]"
+                        className="block py-1.5 text-xs font-semibold text-neutral-800 hover:text-[#0b7a43]"
                       >
                         Browse Jobs / Requests
                       </Link>
@@ -1322,7 +1322,7 @@ export const Navbar: React.FC = () => {
                             setMobileMenuOpen(false);
                             openAuthModal('PROFESSIONAL', undefined, 'SIGNUP');
                           }}
-                          className="w-full py-2 text-xs font-bold text-[#108a00] text-left cursor-pointer flex items-center justify-between gap-1.5"
+                          className="w-full py-2 text-xs font-bold text-[#0b7a43] text-left cursor-pointer flex items-center justify-between gap-1.5"
                         >
                           <span>Become a Professional</span>
                           <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0">
@@ -1359,7 +1359,7 @@ export const Navbar: React.FC = () => {
                     <span>Why Vaziro</span>
                     <ChevronDown
                       className={`w-4 h-4 text-neutral-400 transition-transform ${
-                        mobileActiveAccordion === 'WHY' ? 'rotate-180 text-[#108a00]' : ''
+                        mobileActiveAccordion === 'WHY' ? 'rotate-180 text-[#0b7a43]' : ''
                       }`}
                     />
                   </button>
@@ -1369,7 +1369,7 @@ export const Navbar: React.FC = () => {
                       <Link
                         to="/workflow-preview"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="block py-1.5 text-xs font-semibold text-neutral-800 hover:text-[#108a00]"
+                        className="block py-1.5 text-xs font-semibold text-neutral-800 hover:text-[#0b7a43]"
                       >
                         How the Workflow Works
                       </Link>
@@ -1438,7 +1438,7 @@ export const Navbar: React.FC = () => {
                 className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-neutral-900 text-white shadow-xs transition cursor-pointer text-left"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-[#108a00] flex items-center justify-center text-white shrink-0">
+                  <div className="w-8 h-8 rounded-xl bg-[#0b7a43] flex items-center justify-center text-white shrink-0">
                     <Sparkles className="w-4 h-4" />
                   </div>
                   <div>
@@ -1462,7 +1462,7 @@ export const Navbar: React.FC = () => {
                       setMobileMenuOpen(false);
                       openAuthModal('PROFESSIONAL', undefined, 'SIGNUP');
                     }}
-                    className="mt-2.5 w-full py-2 bg-[#108a00] hover:bg-[#14a800] text-white font-bold text-xs rounded-full transition cursor-pointer"
+                    className="mt-2.5 w-full py-2 bg-[#0b7a43] hover:bg-[#09663a] text-white font-bold text-xs rounded-full transition cursor-pointer"
                   >
                     Register as Professional
                   </button>
@@ -1473,7 +1473,7 @@ export const Navbar: React.FC = () => {
               <div className="pt-3 border-t border-neutral-100 space-y-2 text-[11px] text-neutral-500">
                 <div className="flex items-center justify-between py-1">
                   <span className="flex items-center gap-1.5 font-semibold text-neutral-700">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#108a00]" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#0b7a43]" />
                     <span>100% Escrow Protection</span>
                   </span>
                   <span>🇮🇳 Delhi NCR</span>

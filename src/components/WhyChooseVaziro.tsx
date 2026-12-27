@@ -42,7 +42,7 @@ export const WhyChooseVaziro: React.FC = () => {
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-14">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-900 text-xs font-bold uppercase tracking-wider mb-3">
-            <Sparkles className="w-3.5 h-3.5 text-[#108a00]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#0b7a43]" />
             <span>The Safer Way to Hire</span>
           </div>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-900 tracking-tight">
@@ -60,8 +60,8 @@ export const WhyChooseVaziro: React.FC = () => {
             <div className="md:col-span-4 p-4 sm:p-5 text-neutral-500 uppercase tracking-wider">
               Comparison Pillar
             </div>
-            <div className="md:col-span-4 p-4 sm:p-5 bg-emerald-50/60 text-[#108a00] font-black uppercase tracking-wider border-x border-neutral-200/70 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#108a00]" />
+            <div className="md:col-span-4 p-4 sm:p-5 bg-emerald-50/60 text-[#0b7a43] font-black uppercase tracking-wider border-x border-neutral-200/70 flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#0b7a43]" />
               <span>Vaziro Verified Marketplace</span>
             </div>
             <div className="md:col-span-4 p-4 sm:p-5 text-neutral-500 uppercase tracking-wider">
@@ -85,7 +85,7 @@ export const WhyChooseVaziro: React.FC = () => {
 
                 {/* Vaziro Advantage */}
                 <div className="md:col-span-4 p-4 sm:p-5 bg-emerald-50/30 border-x border-neutral-200/70 flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#108a00] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#0b7a43] shrink-0 mt-0.5" />
                   <span className="font-semibold text-neutral-900 leading-relaxed">
                     {item.vaziro}
                   </span>

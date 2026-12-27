@@ -189,7 +189,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
                 )}
                 <button
                   type="submit"
-                  className="bg-[#108a00] hover:bg-[#14a800] text-white px-5 py-2.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 shrink-0 shadow-sm cursor-pointer"
+                  className="bg-[#0b7a43] hover:bg-[#09663a] text-white px-5 py-2.5 rounded-full text-xs font-bold transition flex items-center gap-1.5 shrink-0 shadow-sm cursor-pointer"
                 >
                   <span>Search</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -447,7 +447,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
                 >
                   Reset all filters
                 </button>
-                <a href="/post-requirement" className="flex sm:inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#108a00] text-white font-bold text-xs hover:bg-[#14a800] transition mt-3 sm:mt-0 sm:ml-2">Post your requirement free</a>
+                <a href="/post-requirement" className="flex sm:inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#0b7a43] text-white font-bold text-xs hover:bg-[#09663a] transition mt-3 sm:mt-0 sm:ml-2">Post your requirement free</a>
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-2">
@@ -548,7 +548,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(false)}
-              className="w-full bg-[#108a00] text-white py-3 rounded-xl font-bold text-xs"
+              className="w-full bg-[#0b7a43] text-white py-3 rounded-xl font-bold text-xs"
             >
               Apply Filters
             </button>

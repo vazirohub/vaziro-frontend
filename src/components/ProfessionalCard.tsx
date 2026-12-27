@@ -44,7 +44,7 @@ export const ProfessionalCard: React.FC<{
   return (
     <article className="vz-card vz-card-hover group h-full bg-white">
       {/* Accent strip */}
-      <div aria-hidden="true" className="h-1.5 w-full shrink-0 bg-gradient-to-r from-[#108a00] via-emerald-400 to-teal-300" />
+      <div aria-hidden="true" className="h-1 w-full shrink-0 bg-[#0b7a43]" />
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         {/* Header: photo, name, category, price */}
@@ -69,7 +69,7 @@ export const ProfessionalCard: React.FC<{
             )}
             {pro.isVerified && (
               <span
-                className="absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#108a00] text-white ring-2 ring-white"
+                className="absolute -bottom-1.5 -right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#0b7a43] text-white ring-2 ring-white"
                 title="DigiLocker Verified ID"
               >
                 <BadgeCheck className="h-4 w-4" />
@@ -108,7 +108,7 @@ export const ProfessionalCard: React.FC<{
               )}
               {pro.isVerified && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-inset ring-emerald-200">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#108a00]" />
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#0b7a43]" />
                   DigiLocker Verified
                 </span>
               )}
@@ -218,13 +218,13 @@ export const ProfessionalCard: React.FC<{
           <div className="flex gap-2.5 border-t border-neutral-100 pt-4">
             <Link
               to={profileHref}
-              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border-2 border-[#108a00] px-4 text-[13px] font-bold text-[#108a00] transition hover:bg-emerald-50"
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border-2 border-[#0b7a43] px-4 text-[13px] font-bold text-[#0b7a43] transition hover:bg-emerald-50"
             >
               View profile
             </Link>
             <Link
               to={quoteLink(pro)}
-              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-[#108a00] px-4 text-[13px] font-bold text-white shadow-sm transition hover:bg-[#0d7500]"
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-[#0b7a43] px-4 text-[13px] font-bold text-white shadow-sm transition hover:bg-[#09663a]"
             >
               Request quote
             </Link>
