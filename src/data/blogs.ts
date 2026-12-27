@@ -7,7 +7,7 @@ export interface BlogPost {
   sections: BlogSection[]; faqs: BlogFaq[];
 }
 export const BLOG_POSTS = data as BlogPost[];
-export const blogImage = (slug: string) => `/assets/blog/${slug}.webp`;
+export const blogImage = (slug: string) => `/assets/blog/${slug}-polo.webp`;
 export const blogWordCount = (b: BlogPost) =>
   [b.answer ?? '', b.intro, ...b.sections.flatMap((s) => [s.h, ...s.p]), ...b.faqs.flatMap((f) => [f.q, f.a])]
     .join(' ').split(/\s+/).filter(Boolean).length;

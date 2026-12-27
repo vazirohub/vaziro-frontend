@@ -50,7 +50,7 @@ export const ServiceLandingPage: React.FC = () => {
       <SEOHead title={pageTitle} description={pageDesc}
         keywords={cityPage ? `${cityPage.keyword}, ${s.name.toLowerCase()} near me in ${place}, hire ${s.name.toLowerCase()} in ${place}${cityPage.city.alsoKnownAs ? `, ${s.name.toLowerCase()} in ${cityPage.city.alsoKnownAs}` : ''}, ${s.keyword}, Vaziro` : `${s.keyword}, ${s.name.toLowerCase()} near me, hire ${s.name.toLowerCase()} Delhi, ${s.name.toLowerCase()} Noida, ${s.name.toLowerCase()} Gurugram, ${s.name.toLowerCase()} Ghaziabad, Vaziro`}
         canonical={url} ogImage={`https://vaziro.in${s.image}`} schema={schema} />
-      <Hero service={{ h1: cityPage ? cityPage.h1 : s.h1, intro: cityPage ? cityPage.intro : s.intro, image: s.image, imageAlt: cityPage ? cityPage.imageAlt : s.imageAlt, category: s.category, name: s.name, video: `/videos/services/${s.category}.mp4` }} />
+      <Hero service={{ h1: cityPage ? cityPage.h1 : s.h1, intro: cityPage ? cityPage.intro : s.intro, image: s.image, imageAlt: cityPage ? cityPage.imageAlt : s.imageAlt, category: s.category, name: s.name, video: `/videos/services/${s.category}-polo.mp4` }} />
       <TrustBadges />
       {c && (
       <section className="border-b border-[#dce6df] bg-white py-14 sm:py-16">
