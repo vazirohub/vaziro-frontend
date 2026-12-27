@@ -9,6 +9,7 @@ import { FeaturedProfessionals } from '../components/FeaturedProfessionals';
 import { WhyChooseVaziro } from '../components/WhyChooseVaziro';
 import { HomeTestimonials } from '../components/HomeTestimonials';
 import { SEO_SERVICES, seoServiceByPath } from '../data/seoServices';
+import { SEO_CONTENT } from '../data/seoContent';
 import { NotFoundPage } from './NotFoundPage';
 
 const CITIES = ['Delhi', 'Noida', 'Gurugram', 'Ghaziabad', 'Greater Noida'];
@@ -20,6 +21,7 @@ export const ServiceLandingPage: React.FC = () => {
   const { servicePath } = useParams();
   const s = servicePath ? seoServiceByPath(servicePath) : undefined;
   if (!s) return <NotFoundPage />;
+  const c = SEO_CONTENT[s.category];
   const url = `https://vaziro.in/services/${s.path}`;
   const schema = {
     '@context': 'https://schema.org',
@@ -31,7 +33,7 @@ export const ServiceLandingPage: React.FC = () => {
         { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://vaziro.in/' },
         { '@type': 'ListItem', position: 2, name: 'Professionals', item: 'https://vaziro.in/professionals' },
         { '@type': 'ListItem', position: 3, name: s.name, item: url } ] },
-      { '@type': 'FAQPage', mainEntity: s.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+      { '@type': 'FAQPage', mainEntity: (c?.faqs ?? s.faqs).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
     ],
   };
   return (
@@ -41,6 +43,23 @@ export const ServiceLandingPage: React.FC = () => {
         canonical={url} ogImage={`https://vaziro.in${s.image}`} schema={schema} />
       <Hero service={{ h1: s.h1, intro: s.intro, image: s.image, imageAlt: s.imageAlt, category: s.category, name: s.name, video: `/videos/services/${s.category}.mp4` }} />
       <TrustBadges />
+      {c && (
+      <section className="border-b border-[#dce6df] bg-white py-14 sm:py-16">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[1.5fr_1fr] lg:px-8">
+          <article>
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#10241e] sm:text-3xl">Hiring a {s.name.toLowerCase()} in Delhi NCR — what to know</h2>
+            {c.overview.map((para) => <p key={para.slice(0,40)} className="mt-4 text-sm leading-7 text-[#42564c] sm:text-base">{para}</p>)}
+            <h3 className="mt-8 text-lg font-extrabold text-[#10241e]">Areas served across Delhi NCR</h3>
+            <p className="mt-2 text-sm leading-7 text-[#42564c] sm:text-base">{c.areas}</p>
+          </article>
+          <aside className="h-fit rounded-3xl border border-[#e7e8df] bg-[#f7faf3] p-6">
+            <h3 className="text-lg font-extrabold text-[#10241e]">Who usually hires a {s.name.toLowerCase()}?</h3>
+            <ul className="mt-4 space-y-3">
+              {c.whoNeeds.map((w) => <li key={w} className="flex gap-2.5 text-sm leading-relaxed text-[#37473f]"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#108a00]" />{w}</li>)}
+            </ul>
+          </aside>
+        </div>
+      </section>)}
       <section className="border-b border-[#dce6df] bg-[#fcfbf8] py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/90 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-900">
@@ -50,10 +69,10 @@ export const ServiceLandingPage: React.FC = () => {
             What a {s.name.toLowerCase()} on Vaziro can help with
           </h2>
           <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-            {s.includes.map((i) => (
-              <li key={i} className="flex gap-3 rounded-2xl border border-[#e7e8df] bg-[#fffefa] p-5 transition hover:-translate-y-0.5 hover:border-[#c5d5a8] hover:shadow-lg">
+            {(c?.includesDetailed ?? s.includes.map((i) => ({ title: i, desc: '' }))).map((i) => (
+              <li key={i.title} className="flex gap-3 rounded-2xl border border-[#e7e8df] bg-[#fffefa] p-5 transition hover:-translate-y-0.5 hover:border-[#c5d5a8] hover:shadow-lg">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#108a00]" />
-                <span className="text-sm leading-relaxed text-[#37473f] sm:text-base">{i}</span>
+                <span><span className="block text-sm font-bold text-[#10241e] sm:text-base">{i.title}</span>{i.desc && <span className="mt-1 block text-sm leading-relaxed text-[#52665d]">{i.desc}</span>}</span>
               </li>
             ))}
           </ul>
@@ -106,11 +125,26 @@ export const ServiceLandingPage: React.FC = () => {
         </div>
       </section>
       <HomeTestimonials />
+      {c && (
+      <section className="border-b border-[#dce6df] bg-[#f7faf3] py-14 sm:py-16">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 md:grid-cols-2 lg:px-8">
+          <article className="rounded-3xl border border-[#e7e8df] bg-white p-6 sm:p-8">
+            <h2 className="text-xl font-extrabold text-[#10241e] sm:text-2xl">What affects the price of a {s.name.toLowerCase()}?</h2>
+            <p className="mt-3 text-sm leading-7 text-[#52665d]">Every professional on Vaziro sets their own rate and there is no placement commission, so compare quotations for your exact requirement. These factors usually decide the final quote:</p>
+            <ul className="mt-4 space-y-3">{c.priceFactors.map((f) => <li key={f} className="flex gap-2.5 text-sm leading-relaxed text-[#37473f]"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#108a00]" />{f}</li>)}</ul>
+          </article>
+          <article className="rounded-3xl border border-[#e7e8df] bg-white p-6 sm:p-8">
+            <h2 className="text-xl font-extrabold text-[#10241e] sm:text-2xl">Safety and verification before you hire</h2>
+            <p className="mt-3 text-sm leading-7 text-[#52665d]">Vaziro profiles show the verification badges each professional has completed, including DigiLocker identity verification where available. Before confirming anyone at home:</p>
+            <ul className="mt-4 space-y-3">{c.safety.map((f) => <li key={f} className="flex gap-2.5 text-sm leading-relaxed text-[#37473f]"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#108a00]" />{f}</li>)}</ul>
+          </article>
+        </div>
+      </section>)}
       <section className="border-b border-[#dce6df] bg-[#fcfbf8] py-16 sm:py-20">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-2xl font-extrabold tracking-tight text-[#10241e] sm:text-3xl">{s.name} in Delhi NCR — common questions</h2>
           <div className="mt-8 space-y-3">
-            {s.faqs.map((f) => (
+            {(c?.faqs ?? s.faqs).map((f) => (
               <details key={f.q} className="rounded-2xl border border-[#e7e8df] bg-[#fffefa] p-5 shadow-sm open:border-[#c5d5a8]">
                 <summary className="cursor-pointer list-none font-bold text-[#10241e]">{f.q}</summary>
                 <p className="mt-2 text-sm leading-relaxed text-[#52665d]">{f.a}</p>
