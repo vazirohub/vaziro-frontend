@@ -180,7 +180,7 @@ export const Footer: React.FC = () => (
         {/* Brand */}
         <section className="col-span-2 md:col-span-4 lg:col-span-3">
           <Link to="/" aria-label="Vaziro — home" className="inline-flex rounded-sm focus-visible:outline-white">
-            <img src="/logo-white.png" alt="Vaziro" loading="lazy" decoding="async" className="h-10 w-auto object-contain" />
+            <img src="/logo-white-v2.png" alt="Vaziro" loading="lazy" decoding="async" className="h-12 w-auto object-contain" />
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-6 text-[#c0d0c2]">
             Vaziro helps families in Delhi NCR hire local home-care and personal-service
