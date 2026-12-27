@@ -98,6 +98,30 @@ export const Footer: React.FC = () => (
         ))}
       </nav>
 
+      <nav aria-label="Popular city services" className="border-b border-white/15 py-7">
+        <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[#c9f27d]">Popular in your city</h2>
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+          {[
+            ['Home nurse in Noida', '/services/home-nurse-noida'],
+            ['Home nurse in Delhi', '/services/home-nurse-delhi'],
+            ['Home nurse in Gurugram', '/services/home-nurse-gurugram'],
+            ['Home nurse in Ghaziabad', '/services/home-nurse-ghaziabad'],
+            ['Elderly caregiver in Noida', '/services/elderly-caregiver-noida'],
+            ['Elderly caregiver in Delhi', '/services/elderly-caregiver-delhi'],
+            ['Physiotherapist at home in Gurugram', '/services/physiotherapist-at-home-gurugram'],
+            ['Physiotherapist at home in Noida', '/services/physiotherapist-at-home-noida'],
+            ['Home cook in Gurugram', '/services/home-cook-gurugram'],
+            ['Home tutor in Ghaziabad', '/services/home-tutor-ghaziabad'],
+            ['Newborn baby care in Noida', '/services/newborn-baby-care-noida'],
+            ['Yoga instructor at home in Delhi', '/services/yoga-instructor-at-home-delhi'],
+          ].map(([label, href]) => (
+            <li key={href}>
+              <Link to={href} className="inline-flex min-h-9 items-center text-sm text-[#c0d0c2] transition hover:text-white focus-visible:outline-white">{label}</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
       <div className="flex flex-col gap-4 py-6 text-xs text-[#b4c5b6] sm:flex-row sm:items-center sm:justify-between">
         <p className="leading-5">© {new Date().getFullYear()} Proanta Technologies Private Limited. All rights reserved.</p>
         <a href="mailto:support@vaziro.in" className="inline-flex min-h-10 items-center gap-2 self-start font-semibold text-[#dce5da] transition hover:text-[#c9f27d] sm:self-auto">

@@ -44,3 +44,41 @@ Vaziro is a verified two-sided online marketplace in India (operating across Del
 - Newborn Baby Care: https://vaziro.in/services/newborn-baby-care-delhi-ncr
 - Fitness Trainer at Home: https://vaziro.in/services/fitness-trainer-at-home-delhi-ncr
 - Yoga Instructor at Home: https://vaziro.in/services/yoga-instructor-at-home-delhi-ncr
+
+## Service pages by city
+### Noida
+- Home Nurse in Noida: https://vaziro.in/services/home-nurse-noida
+- Physiotherapist at Home in Noida: https://vaziro.in/services/physiotherapist-at-home-noida
+- Elderly Caregiver in Noida: https://vaziro.in/services/elderly-caregiver-noida
+- Home Cook in Noida: https://vaziro.in/services/home-cook-noida
+- Home Tutor in Noida: https://vaziro.in/services/home-tutor-noida
+- Newborn Baby Care in Noida: https://vaziro.in/services/newborn-baby-care-noida
+- Fitness Trainer at Home in Noida: https://vaziro.in/services/fitness-trainer-at-home-noida
+- Yoga Instructor at Home in Noida: https://vaziro.in/services/yoga-instructor-at-home-noida
+### Delhi
+- Home Nurse in Delhi: https://vaziro.in/services/home-nurse-delhi
+- Physiotherapist at Home in Delhi: https://vaziro.in/services/physiotherapist-at-home-delhi
+- Elderly Caregiver in Delhi: https://vaziro.in/services/elderly-caregiver-delhi
+- Home Cook in Delhi: https://vaziro.in/services/home-cook-delhi
+- Home Tutor in Delhi: https://vaziro.in/services/home-tutor-delhi
+- Newborn Baby Care in Delhi: https://vaziro.in/services/newborn-baby-care-delhi
+- Fitness Trainer at Home in Delhi: https://vaziro.in/services/fitness-trainer-at-home-delhi
+- Yoga Instructor at Home in Delhi: https://vaziro.in/services/yoga-instructor-at-home-delhi
+### Gurugram (Gurgaon)
+- Home Nurse in Gurugram (Gurgaon): https://vaziro.in/services/home-nurse-gurugram
+- Physiotherapist at Home in Gurugram (Gurgaon): https://vaziro.in/services/physiotherapist-at-home-gurugram
+- Elderly Caregiver in Gurugram (Gurgaon): https://vaziro.in/services/elderly-caregiver-gurugram
+- Home Cook in Gurugram (Gurgaon): https://vaziro.in/services/home-cook-gurugram
+- Home Tutor in Gurugram (Gurgaon): https://vaziro.in/services/home-tutor-gurugram
+- Newborn Baby Care in Gurugram (Gurgaon): https://vaziro.in/services/newborn-baby-care-gurugram
+- Fitness Trainer at Home in Gurugram (Gurgaon): https://vaziro.in/services/fitness-trainer-at-home-gurugram
+- Yoga Instructor at Home in Gurugram (Gurgaon): https://vaziro.in/services/yoga-instructor-at-home-gurugram
+### Ghaziabad
+- Home Nurse in Ghaziabad: https://vaziro.in/services/home-nurse-ghaziabad
+- Physiotherapist at Home in Ghaziabad: https://vaziro.in/services/physiotherapist-at-home-ghaziabad
+- Elderly Caregiver in Ghaziabad: https://vaziro.in/services/elderly-caregiver-ghaziabad
+- Home Cook in Ghaziabad: https://vaziro.in/services/home-cook-ghaziabad
+- Home Tutor in Ghaziabad: https://vaziro.in/services/home-tutor-ghaziabad
+- Newborn Baby Care in Ghaziabad: https://vaziro.in/services/newborn-baby-care-ghaziabad
+- Fitness Trainer at Home in Ghaziabad: https://vaziro.in/services/fitness-trainer-at-home-ghaziabad
+- Yoga Instructor at Home in Ghaziabad: https://vaziro.in/services/yoga-instructor-at-home-ghaziabad
