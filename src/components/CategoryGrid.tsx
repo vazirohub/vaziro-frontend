@@ -10,16 +10,16 @@ import {
 } from 'lucide-react';
 
 const categoryPhotos: Record<string, string> = {
-  'elderly-caregiver': '/assets/categories/elderly-caregiver.jpg',
-  'physiotherapist': '/assets/categories/physiotherapist.jpg',
-  'home-nurse': '/assets/categories/home-nurse.jpg',
-  'home-cook-chef': '/assets/categories/home-cook-chef.jpg',
-  'home-tutor': '/assets/categories/home-tutor.jpg',
-  'fitness-trainer': '/assets/categories/fitness-trainer.jpg',
-  'yoga-trainer': '/assets/categories/yoga-trainer.jpg',
-  'yoga-instructor': '/assets/categories/yoga-instructor.jpg',
-  'baby-caregiver-japa-maid': '/assets/categories/baby-caregiver-japa-maid.jpg',
-  'nanny-baby-care': '/assets/categories/nanny-baby-care.jpg',
+  'elderly-caregiver': '/assets/categories/elderly-caregiver.webp',
+  'physiotherapist': '/assets/categories/physiotherapist.webp',
+  'home-nurse': '/assets/categories/home-nurse.webp',
+  'home-cook-chef': '/assets/categories/home-cook-chef.webp',
+  'home-tutor': '/assets/categories/home-tutor.webp',
+  'fitness-trainer': '/assets/categories/fitness-trainer.webp',
+  'yoga-trainer': '/assets/categories/yoga-trainer.webp',
+  'yoga-instructor': '/assets/categories/yoga-instructor.webp',
+  'baby-caregiver-japa-maid': '/assets/categories/baby-caregiver-japa-maid.webp',
+  'nanny-baby-care': '/assets/categories/nanny-baby-care.webp',
 };
 
 export const CategoryGrid: React.FC = () => {
@@ -88,7 +88,7 @@ export const CategoryGrid: React.FC = () => {
           /* Cards Grid */
           <div className="grid grid-cols-2 gap-3.5 sm:gap-6 lg:grid-cols-4">
             {categories.map((cat) => {
-              const photo = categoryPhotos[cat.slug] || '/videos/hero-poster.jpg';
+              const photo = categoryPhotos[cat.slug] || '/videos/hero-poster.webp';
 
               return (
                 <div
@@ -108,9 +108,12 @@ export const CategoryGrid: React.FC = () => {
                   <div className="relative h-36 sm:h-48 w-full overflow-hidden bg-neutral-200">
                     <img
                       src={photo}
-                      alt={`${cat.name} in Delhi NCR — hire on Vaziro`}
+                      alt={`${cat.name} professional at home in Delhi NCR`}
                       loading="lazy"
-                      onError={(e) => { if (!e.currentTarget.src.endsWith('/videos/hero-poster.jpg')) e.currentTarget.src = '/videos/hero-poster.jpg'; }}
+                      decoding="async"
+                      width={900}
+                      height={675}
+                      onError={(e) => { if (!e.currentTarget.src.endsWith('/videos/hero-poster.webp')) e.currentTarget.src = '/videos/hero-poster.webp'; }}
                       className="h-full w-full object-cover object-center group-hover:scale-108 transition-transform duration-500 ease-out"
                     />
                     

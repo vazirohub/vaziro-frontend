@@ -34,16 +34,16 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 const categoryThumbnails: Record<string, string> = {
-  'elderly-caregiver': '/assets/categories/elderly-caregiver.jpg',
-  'fitness-trainer': '/assets/categories/fitness-trainer.jpg',
-  'home-cook-chef': '/assets/categories/home-cook-chef.jpg',
-  'home-nurse': '/assets/categories/home-nurse.jpg',
-  'home-tutor': '/assets/categories/home-tutor.jpg',
-  'nanny-baby-care': '/assets/categories/nanny-baby-care.jpg',
-  'baby-caregiver-japa-maid': '/assets/categories/baby-caregiver-japa-maid.jpg',
-  'physiotherapist': '/assets/categories/physiotherapist.jpg',
-  'yoga-instructor': '/assets/categories/yoga-instructor.jpg',
-  'yoga-trainer': '/assets/categories/yoga-trainer.jpg',
+  'elderly-caregiver': '/assets/categories/elderly-caregiver.webp',
+  'fitness-trainer': '/assets/categories/fitness-trainer.webp',
+  'home-cook-chef': '/assets/categories/home-cook-chef.webp',
+  'home-nurse': '/assets/categories/home-nurse.webp',
+  'home-tutor': '/assets/categories/home-tutor.webp',
+  'nanny-baby-care': '/assets/categories/nanny-baby-care.webp',
+  'baby-caregiver-japa-maid': '/assets/categories/baby-caregiver-japa-maid.webp',
+  'physiotherapist': '/assets/categories/physiotherapist.webp',
+  'yoga-instructor': '/assets/categories/yoga-instructor.webp',
+  'yoga-trainer': '/assets/categories/yoga-trainer.webp',
 };
 
 // Match a ?category= value (slug, id or display name) to a category.
@@ -800,7 +800,7 @@ export const PostRequirementPage: React.FC = () => {
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {categories.map((cat) => {
                 const isSelected = selectedCategory?.id === cat.id;
-                const photo = categoryThumbnails[cat.slug] || '/videos/hero-poster.jpg';
+                const photo = categoryThumbnails[cat.slug] || '/videos/hero-poster.webp';
 
                 return (
                   <button
@@ -818,10 +818,13 @@ export const PostRequirementPage: React.FC = () => {
                     <div className="relative h-24 w-full overflow-hidden bg-[#f1f2e9]">
                       <img
                         src={photo}
-                        alt={cat.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        alt={`${cat.name} professional at home in Delhi NCR`}
                         loading="lazy"
-                        onError={(e) => { if (!e.currentTarget.src.endsWith('/videos/hero-poster.jpg')) e.currentTarget.src = '/videos/hero-poster.jpg'; }}
+                        decoding="async"
+                        width={900}
+                        height={675}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        onError={(e) => { if (!e.currentTarget.src.endsWith('/videos/hero-poster.webp')) e.currentTarget.src = '/videos/hero-poster.webp'; }}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
                       
