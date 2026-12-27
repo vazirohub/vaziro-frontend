@@ -42,6 +42,36 @@ const AppShell: React.FC = () => {
     initNativeApp(navigate);
   }, [navigate]);
 
+  // Route title fallback so SPA navigation never leaves a stale title.
+  // Pages that set their own title (SEOHead / professional profile) win.
+  useEffect(() => {
+    if (document.documentElement.dataset.pageTitlePath === pathname) return;
+    const titles: Record<string, string> = {
+      '/': 'Vaziro™ — Verified Home Care, Nurses, Physio, Tutors & Cooks in Delhi NCR',
+      '/professionals': 'Verified Professionals in Delhi NCR | Vaziro',
+      '/requirements': 'Customer Requirements | Vaziro',
+      '/post-requirement': 'Post a Requirement | Vaziro',
+      '/login': 'Login | Vaziro',
+      '/signup': 'Sign Up | Vaziro',
+      '/dashboard': 'Dashboard | Vaziro',
+      '/profile': 'My Profile | Vaziro',
+      '/about': 'About Us | Vaziro',
+      '/terms': 'Terms & Conditions | Vaziro',
+      '/privacy': 'Privacy Policy | Vaziro',
+      '/refund-policy': 'Refund Policy | Vaziro',
+      '/disclaimer': 'Disclaimer | Vaziro',
+      '/credits': 'Credits Wallet | Vaziro',
+      '/chat': 'Chat | Vaziro',
+      '/admin': 'Admin | Vaziro',
+      '/workflow-preview': 'How Vaziro Works | Vaziro',
+    };
+    if (titles[pathname]) document.title = titles[pathname];
+    else if (pathname.startsWith('/professionals/') || pathname.startsWith('/professional/')) document.title = 'Professional Profile | Vaziro';
+    else if (pathname.startsWith('/requirements/')) document.title = 'Requirement Details | Vaziro';
+    else if (pathname.startsWith('/jobs/')) document.title = 'Job Tracker | Vaziro';
+    else document.title = 'Page Not Found | Vaziro';
+  }, [pathname]);
+
   const hasMobileNavigation = !pathname.startsWith('/admin') && !['/login', '/signup'].includes(pathname) && !pathname.startsWith('/verify/callback');
 
   return (

@@ -67,7 +67,7 @@ export const HomeFaq: React.FC = () => {
   };
 
   return (
-    <section className="py-16 sm:py-20 bg-[#f7f8f3] border-b border-neutral-200/90" aria-labelledby="home-faq-title">
+    <section id="faq" className="scroll-mt-24 py-16 sm:py-20 bg-[#f7f8f3] border-b border-neutral-200/90" aria-labelledby="home-faq-title">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Grid: Left Title / Right Accordions */}

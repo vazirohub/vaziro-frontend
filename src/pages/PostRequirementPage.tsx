@@ -39,14 +39,25 @@ const iconMap: Record<string, React.ReactNode> = {
 };
 
 const categoryThumbnails: Record<string, string> = {
-  'elderly-caregiver': 'https://images.unsplash.com/photo-1582750433449-648ed127bb54?auto=format&fit=crop&w=400&q=80',
-  'fitness-trainer': 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=400&q=80',
-  'home-cook-chef': 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=400&q=80',
-  'home-nurse': 'https://images.unsplash.com/photo-1607613009820-a29f7bb81c04?auto=format&fit=crop&w=400&q=80',
-  'home-tutor': 'https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=400&q=80',
-  'nanny-baby-care': 'https://images.unsplash.com/photo-1544126592-807ade215a0b?auto=format&fit=crop&w=400&q=80',
-  'physiotherapist': 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=400&q=80',
-  'yoga-instructor': 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=400&q=80',
+  'elderly-caregiver': '/assets/categories/elderly-caregiver.jpg',
+  'fitness-trainer': '/assets/categories/fitness-trainer.jpg',
+  'home-cook-chef': '/assets/categories/home-cook-chef.jpg',
+  'home-nurse': '/assets/categories/home-nurse.jpg',
+  'home-tutor': '/assets/categories/home-tutor.jpg',
+  'nanny-baby-care': '/assets/categories/nanny-baby-care.jpg',
+  'baby-caregiver-japa-maid': '/assets/categories/baby-caregiver-japa-maid.jpg',
+  'physiotherapist': '/assets/categories/physiotherapist.jpg',
+  'yoga-instructor': '/assets/categories/yoga-instructor.jpg',
+  'yoga-trainer': '/assets/categories/yoga-trainer.jpg',
+};
+
+// Match a ?category= value (slug, id or display name) to a category.
+const findCategory = (cats: Category[], wanted: string | null) => {
+  if (!wanted) return undefined;
+  const w = wanted.trim().toLowerCase();
+  const slugified = w.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return cats.find((c) => c.slug?.toLowerCase() === w || c.slug?.toLowerCase() === slugified
+    || c.id === wanted || c.name?.toLowerCase() === w);
 };
 
 // Complete offline-ready fallback catalog so page never displays an error even before backend wakes up
@@ -224,8 +235,10 @@ export const PostRequirementPage: React.FC = () => {
   const isInitialMount = useRef(true);
 
   // Form State
-  const [selectedCategory, setSelectedCategory] = useState<Category>(defaultMasterCategories[0]);
-  const [selectedSubcategory, setSelectedSubcategory] = useState<Subcategory>(defaultMasterCategories[0].subcategories[0]);
+  const queryCategory = searchParams.get('category');
+  const initialCategory = findCategory(defaultMasterCategories, queryCategory) || defaultMasterCategories[0];
+  const [selectedCategory, setSelectedCategory] = useState<Category>(initialCategory);
+  const [selectedSubcategory, setSelectedSubcategory] = useState<Subcategory>(initialCategory.subcategories[0]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [budgetType, setBudgetType] = useState<'FIXED' | 'RANGE'>('FIXED');
@@ -288,6 +301,13 @@ export const PostRequirementPage: React.FC = () => {
         if (catRes.data?.data && catRes.data.data.length > 0) {
           const loadedCats = catRes.data.data;
           setCategories(loadedCats);
+
+          const queryCat = findCategory(loadedCats, new URLSearchParams(window.location.search).get('category'));
+          if (queryCat) {
+            setSelectedCategory(queryCat);
+            if (queryCat.subcategories?.length > 0) setSelectedSubcategory(queryCat.subcategories[0]);
+            return;
+          }
 
           if (draftCatId) {
             const foundCat = loadedCats.find((c: any) => c.id === draftCatId || c.slug === draftCatId);
@@ -785,7 +805,7 @@ export const PostRequirementPage: React.FC = () => {
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {categories.map((cat) => {
                 const isSelected = selectedCategory?.id === cat.id;
-                const photo = categoryThumbnails[cat.slug] || 'https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&w=400&q=80';
+                const photo = categoryThumbnails[cat.slug] || '/videos/hero-poster.jpg';
 
                 return (
                   <button
@@ -806,8 +826,9 @@ export const PostRequirementPage: React.FC = () => {
                         alt={cat.name}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         loading="lazy"
+                        onError={(e) => { if (!e.currentTarget.src.endsWith('/videos/hero-poster.jpg')) e.currentTarget.src = '/videos/hero-poster.jpg'; }}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
                       
                       <div className="absolute bottom-2 left-2.5 right-2 flex items-center justify-between text-white">
                         <div className="w-7 h-7 rounded-lg bg-white/90 backdrop-blur-sm flex items-center justify-center">
@@ -902,7 +923,7 @@ export const PostRequirementPage: React.FC = () => {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="For example: Home physiotherapist for post-surgery recovery"
-                className="w-full min-h-12 rounded-md border border-[#dfe2d9] bg-white px-3 text-base font-medium text-[#2e3930] placeholder:text-[#8b928c] outline-none transition focus:border-[#78935f] focus:ring-2 focus:ring-[#7a945f]/20"
+                className="w-full min-w-0 max-w-full box-border min-h-12 rounded-md border border-[#dfe2d9] bg-white px-3 text-base font-medium text-[#2e3930] placeholder:text-[#8b928c] outline-none transition focus:border-[#78935f] focus:ring-2 focus:ring-[#7a945f]/20"
                 required
               />
             </div>
@@ -933,7 +954,7 @@ export const PostRequirementPage: React.FC = () => {
                   id="requirement-city"
                   value={selectedCityId}
                   onChange={(e) => setSelectedCityId(e.target.value)}
-                  className="w-full min-h-12 rounded-md border border-[#dfe2d9] bg-white px-3 text-base font-medium text-[#2e3930] outline-none transition focus:border-[#78935f] focus:ring-2 focus:ring-[#7a945f]/20"
+                  className="w-full min-w-0 max-w-full box-border min-h-12 rounded-md border border-[#dfe2d9] bg-white px-3 text-base font-medium text-[#2e3930] outline-none transition focus:border-[#78935f] focus:ring-2 focus:ring-[#7a945f]/20"
                   required
                 >
                   {cities.map((city) => (
@@ -958,7 +979,7 @@ export const PostRequirementPage: React.FC = () => {
                   value={pincode}
                   onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
                   placeholder="560038"
-                  className="w-full min-h-12 rounded-md border border-[#dfe2d9] bg-white px-3 text-base font-medium text-[#2e3930] outline-none transition focus:border-[#78935f] focus:ring-2 focus:ring-[#7a945f]/20"
+                  className="w-full min-w-0 max-w-full box-border min-h-12 rounded-md border border-[#dfe2d9] bg-white px-3 text-base font-medium text-[#2e3930] outline-none transition focus:border-[#78935f] focus:ring-2 focus:ring-[#7a945f]/20"
                   required
                 />
               </div>
@@ -1088,8 +1109,8 @@ export const PostRequirementPage: React.FC = () => {
             )}
 
             {/* Preferred Date & Timing */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 min-w-0">
+              <div className="min-w-0">
                 <label className="block text-xs font-bold text-black uppercase tracking-wider mb-1.5">
                   Expected Start Date
                 </label>
@@ -1097,7 +1118,7 @@ export const PostRequirementPage: React.FC = () => {
                   type="date"
                   value={preferredDate}
                   onChange={(e) => setPreferredDate(e.target.value)}
-                  className="w-full min-h-12 rounded-md border border-[#dfe2d9] bg-white px-3 text-base font-medium text-[#2e3930] outline-none transition focus:border-[#78935f] focus:ring-2 focus:ring-[#7a945f]/20"
+                  className="w-full min-w-0 max-w-full box-border min-h-12 rounded-md border border-[#dfe2d9] bg-white px-3 text-base font-medium text-[#2e3930] outline-none transition focus:border-[#78935f] focus:ring-2 focus:ring-[#7a945f]/20"
                 />
               </div>
 
@@ -1108,7 +1129,7 @@ export const PostRequirementPage: React.FC = () => {
                 <select
                   value={preferredTime}
                   onChange={(e) => setPreferredTime(e.target.value)}
-                  className="w-full min-h-12 rounded-md border border-[#dfe2d9] bg-white px-3 text-base font-medium text-[#2e3930] outline-none transition focus:border-[#78935f] focus:ring-2 focus:ring-[#7a945f]/20"
+                  className="w-full min-w-0 max-w-full box-border min-h-12 rounded-md border border-[#dfe2d9] bg-white px-3 text-base font-medium text-[#2e3930] outline-none transition focus:border-[#78935f] focus:ring-2 focus:ring-[#7a945f]/20"
                 >
                   <option value="Morning (8 AM - 12 PM)">Morning (8 AM - 12 PM)</option>
                   <option value="Afternoon (12 PM - 4 PM)">Afternoon (12 PM - 4 PM)</option>

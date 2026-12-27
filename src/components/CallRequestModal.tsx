@@ -119,7 +119,7 @@ export const CallRequestModal: React.FC<CallRequestModalProps> = ({
               value={requestedDate}
               min={new Date().toISOString().split('T')[0]}
               onChange={(e) => setRequestedDate(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-neutral-300 text-sm font-semibold text-neutral-900 focus:outline-none focus:ring-2 focus:ring-black"
+              className="w-full min-w-0 max-w-full box-border px-4 py-3 rounded-xl border border-neutral-300 text-sm font-semibold text-neutral-900 focus:outline-none focus:ring-2 focus:ring-black"
               required
             />
           </div>
@@ -161,7 +161,7 @@ export const CallRequestModal: React.FC<CallRequestModalProps> = ({
               placeholder="e.g. Would like to discuss elderly mobility routine and service timing..."
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-neutral-300 text-xs font-medium text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black"
+              className="w-full min-w-0 max-w-full box-border px-4 py-3 rounded-xl border border-neutral-300 text-xs font-medium text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black"
             />
           </div>
 

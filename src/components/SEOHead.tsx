@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 
 interface SEOProps {
   title?: string;
@@ -19,9 +20,11 @@ export const SEOHead: React.FC<SEOProps> = ({
   ogImage = 'https://vaziro.in/logo.png',
   schema,
 }) => {
+  const { pathname } = useLocation();
   useEffect(() => {
-    // 1. Update Document Title
+    // 1. Update Document Title (mark it so AppShell's route-title fallback doesn't override)
     document.title = title;
+    document.documentElement.dataset.pageTitlePath = pathname;
 
     // Helper to create or update meta tags
     const updateMetaTag = (attribute: string, value: string, content: string) => {
@@ -75,7 +78,7 @@ export const SEOHead: React.FC<SEOProps> = ({
         scriptElement.parentNode.removeChild(scriptElement);
       }
     };
-  }, [title, description, keywords, canonical, ogType, ogImage, schema]);
+  }, [title, description, keywords, canonical, ogType, ogImage, schema, pathname]);
 
   return null;
 };
