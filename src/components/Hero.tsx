@@ -77,10 +77,13 @@ export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
       <div className="w-full max-w-[1480px] mx-auto px-0 sm:px-6 lg:px-8">
         
         {/* ================= HERO VIDEO BANNER CARD ================= */}
-        <div className="relative rounded-none sm:rounded-[2.25rem] lg:rounded-[2.5rem] overflow-hidden bg-neutral-800 shadow-none sm:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] min-h-[540px] h-[calc(100svh-65px)] max-h-[640px] lg:h-auto lg:min-h-[540px] flex flex-col justify-end lg:justify-center">
+        <div className="relative rounded-none sm:rounded-[2.25rem] lg:rounded-[2.5rem] overflow-hidden bg-[#10241e] lg:bg-[#f3efe6] shadow-none sm:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] min-h-[540px] h-[calc(100svh-65px)] max-h-[640px] lg:h-auto lg:min-h-[540px] flex flex-col justify-end lg:justify-center">
           
           {/* Poster behind video so the hero is never a black box while/if video loads */}
-          <img src={service ? service.image : "/videos/hero-poster.webp"} alt={service ? service.imageAlt : ""} aria-hidden={service ? undefined : true} loading="eager" decoding="async" className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none" />
+          <picture className="absolute inset-x-0 top-0 h-[54%] lg:inset-0 lg:h-full pointer-events-none">
+            {!service && <source media="(max-width: 767px)" srcSet="/videos/hero-poster-mobile.webp" />}
+            <img src={service ? service.image : "/videos/hero-poster.webp"} alt={service ? service.imageAlt : ""} aria-hidden={service ? undefined : true} loading="eager" decoding="async" className="absolute inset-0 w-full h-full object-cover object-[50%_30%] lg:object-center" />
+          </picture>
           {/* Autoplay Looping Background Video */}
           <video
             autoPlay
@@ -91,17 +94,18 @@ export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
             preload="metadata"
             aria-hidden="true"
             tabIndex={-1}
-            className="absolute inset-0 w-full h-full object-cover object-center scale-105 pointer-events-none"
+            className="absolute inset-x-0 top-0 w-full h-[54%] lg:inset-0 lg:h-full object-cover object-[50%_25%] lg:object-[50%_38%] pointer-events-none"
           >
+            {!service && <source media="(max-width: 767px)" src="/videos/hero-care-mobile.mp4" type="video/mp4" />}
             <source src={service?.video || "/videos/hero-care.mp4"} type="video/mp4" />
           </video>
 
           {/* Gradients */}
           {/* Mobile: Fades from transparent at top (showing video) to deep black at bottom */}
-          <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/80 via-neutral-950/45 via-55% to-transparent lg:hidden pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#10241e] via-[#10241e]/35 via-50% to-transparent lg:hidden pointer-events-none" />
           
           {/* Desktop: Left-to-right cinematic dark gradient */}
-          <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-neutral-950/85 via-neutral-950/55 via-50% to-transparent pointer-events-none" />
+          <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-neutral-950/80 via-neutral-950/40 via-55% to-transparent pointer-events-none" />
           <div className="hidden lg:block absolute inset-0 bg-gradient-to-t from-neutral-950/40 via-transparent to-neutral-950/10 pointer-events-none" />
 
           {/* Website Grid Aligned Container (Matches max-w-7xl px-4 sm:px-6 lg:px-8 of the website) */}
