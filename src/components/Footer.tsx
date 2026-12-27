@@ -1,132 +1,268 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Mail, MapPin } from 'lucide-react';
+import {
+  ArrowRight,
+  IndianRupee,
+  Mail,
+  MapPin,
+  MessageCircle,
+  ShieldCheck,
+  Wallet,
+} from 'lucide-react';
 
-const footerGroups = [
+const trustItems = [
   {
-    title: 'Explore services',
-    links: [
-      { label: 'Elderly caregiver in Delhi NCR', href: '/services/elderly-caregiver-delhi-ncr' },
-      { label: 'Home nurse in Delhi NCR', href: '/services/home-nurse-delhi-ncr' },
-      { label: 'Physiotherapist at home in Delhi NCR', href: '/services/physiotherapist-at-home-delhi-ncr' },
-      { label: 'Home cook in Delhi NCR', href: '/services/home-cook-delhi-ncr' },
-      { label: 'Home tutor in Delhi NCR', href: '/services/home-tutor-delhi-ncr' },
-      { label: 'Fitness trainer at home in Delhi NCR', href: '/services/fitness-trainer-at-home-delhi-ncr' },
-      { label: 'Newborn baby care in Delhi NCR', href: '/services/newborn-baby-care-delhi-ncr' },
-      { label: 'Yoga instructor at home in Delhi NCR', href: '/services/yoga-instructor-at-home-delhi-ncr' },
-      { label: 'Browse all requests', href: '/requirements' },
-    ],
+    icon: ShieldCheck,
+    title: 'DigiLocker-verified badge',
+    text: 'Shown on profiles that complete identity verification.',
   },
   {
-    title: 'For customers',
-    links: [
-      { label: 'Post a service request', href: '/post-requirement' },
-      { label: 'Compare proposals', href: '/dashboard' },
-      { label: 'Track a service', href: '/dashboard' },
-      { label: 'How Vaziro works', href: '/workflow-preview' },
-    ],
+    icon: MessageCircle,
+    title: 'Chat directly',
+    text: 'Talk to the professional before you decide to hire.',
   },
   {
-    title: 'For professionals',
-    links: [
-      { label: 'Find customer requests', href: '/requirements' },
-      { label: 'Join as a professional', href: '/signup?role=professional' },
-      { label: 'Manage your profile', href: '/profile' },
-      { label: 'Credit plans', href: '/credits' },
-    ],
+    icon: Wallet,
+    title: 'Milestone payment',
+    text: 'Pay in parts as the work progresses, not all upfront.',
   },
   {
-    title: 'Vaziro',
-    links: [
-      { label: 'About us', href: '/about' },
-      { label: 'Blog — home care guides', href: '/blog' },
-      { label: 'FAQs', href: '/#faq' },
-      { label: 'Terms & conditions', href: '/terms' },
-      { label: 'Privacy policy', href: '/privacy' },
-      { label: 'Refund policy', href: '/refund-policy' },
-      { label: 'Disclaimer', href: '/disclaimer' },
-    ],
+    icon: IndianRupee,
+    title: '₹0 to post',
+    text: 'Posting your requirement on Vaziro is free.',
   },
 ];
 
-const serviceAreas = ['Delhi', 'Noida', 'Gurugram', 'Ghaziabad', 'Greater Noida'];
+const serviceLinks = [
+  { label: 'Home nurse in Delhi NCR', href: '/services/home-nurse-delhi-ncr' },
+  { label: 'Elderly caregiver in Delhi NCR', href: '/services/elderly-caregiver-delhi-ncr' },
+  { label: 'Physiotherapist at home in Delhi NCR', href: '/services/physiotherapist-at-home-delhi-ncr' },
+  { label: 'Newborn baby care & japa maid in Delhi NCR', href: '/services/newborn-baby-care-delhi-ncr' },
+  { label: 'Home cook in Delhi NCR', href: '/services/home-cook-delhi-ncr' },
+  { label: 'Home tutor in Delhi NCR', href: '/services/home-tutor-delhi-ncr' },
+  { label: 'Fitness trainer at home in Delhi NCR', href: '/services/fitness-trainer-at-home-delhi-ncr' },
+  { label: 'Yoga instructor at home in Delhi NCR', href: '/services/yoga-instructor-at-home-delhi-ncr' },
+];
+
+// Service + city searches people actually type, linking to the city-wise
+// service pages (e.g. /services/home-nurse-noida).
+const popularSearches = [
+  { label: 'Home nurse in Noida', href: '/services/home-nurse-noida' },
+  { label: 'Home nurse in Delhi', href: '/services/home-nurse-delhi' },
+  { label: 'Home nurse in Gurugram', href: '/services/home-nurse-gurugram' },
+  { label: 'Home nurse in Ghaziabad', href: '/services/home-nurse-ghaziabad' },
+  { label: 'Elderly caregiver in Noida', href: '/services/elderly-caregiver-noida' },
+  { label: 'Elderly caregiver in Delhi', href: '/services/elderly-caregiver-delhi' },
+  { label: 'Physiotherapist at home in Gurugram', href: '/services/physiotherapist-at-home-gurugram' },
+  { label: 'Physiotherapist at home in Noida', href: '/services/physiotherapist-at-home-noida' },
+  { label: 'Home cook in Gurugram', href: '/services/home-cook-gurugram' },
+  { label: 'Home tutor in Ghaziabad', href: '/services/home-tutor-ghaziabad' },
+  { label: 'Newborn baby care in Noida', href: '/services/newborn-baby-care-noida' },
+  { label: 'Yoga instructor at home in Delhi', href: '/services/yoga-instructor-at-home-delhi' },
+];
+
+const familyLinks = [
+  { label: 'Post a requirement — free', href: '/post-requirement' },
+  { label: 'Find professionals', href: '/professionals' },
+  { label: 'How Vaziro works', href: '/workflow-preview' },
+  { label: 'My dashboard', href: '/dashboard' },
+  { label: 'FAQs', href: '/#faq' },
+];
+
+const professionalLinks = [
+  { label: 'Join as a professional', href: '/signup?role=professional' },
+  { label: 'Find customer requests', href: '/requirements' },
+  { label: 'Credit plans', href: '/credits' },
+  { label: 'Manage your profile', href: '/profile' },
+  { label: 'Sign in', href: '/login' },
+];
+
+const companyLinks = [
+  { label: 'About Vaziro', href: '/about' },
+  { label: 'Blog — home care guides', href: '/blog' },
+  { label: 'How to hire a home nurse', href: '/blog/how-to-hire-home-nurse-delhi-ncr' },
+  { label: 'Elderly caregiver hiring guide', href: '/blog/elderly-caregiver-hiring-guide' },
+  { label: 'Japa maid hiring guide', href: '/blog/japa-maid-hiring-guide' },
+  { label: 'Home cook hiring guide', href: '/blog/hire-home-cook-delhi-ncr-guide' },
+];
+
+const policyLinks = [
+  { label: 'Terms & conditions', href: '/terms' },
+  { label: 'Privacy policy', href: '/privacy' },
+  { label: 'Refund policy', href: '/refund-policy' },
+  { label: 'Disclaimer', href: '/disclaimer' },
+];
+
+const cities = ['Delhi', 'Noida', 'Gurugram', 'Ghaziabad', 'Greater Noida'];
+
+const linkClass =
+  'inline-flex min-h-9 items-center text-sm leading-5 text-[#c0d0c2] underline-offset-4 transition hover:text-white hover:underline hover:decoration-[#c9f27d] focus-visible:outline-white';
+const headingClass = 'text-xs font-bold uppercase tracking-[0.16em] text-[#c9f27d]';
+
+const LinkColumn: React.FC<{
+  title: string;
+  links: { label: string; href: string }[];
+  className?: string;
+  listClassName?: string;
+}> = ({ title, links, className = '', listClassName = '' }) => (
+  <section className={className}>
+    <h3 className={headingClass}>{title}</h3>
+    <ul className={`mt-3 space-y-0.5 ${listClassName}`}>
+      {links.map((link) => (
+        <li key={link.label}>
+          <Link to={link.href} className={linkClass}>
+            {link.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </section>
+);
 
 export const Footer: React.FC = () => (
-  <footer className="border-t border-white/10 bg-[#183e33] pb-[calc(5rem+env(safe-area-inset-bottom))] text-[#dce5da] lg:pb-10">
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div className="grid gap-8 border-b border-white/15 py-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-12 lg:py-14">
-        <div className="max-w-xl">
-          <Link to="/" className="inline-flex rounded-sm focus-visible:outline-white">
-            <img src="/logo-white.png" alt="Vaziro" loading="lazy" decoding="async" className="h-9 w-auto object-contain" />
-          </Link>
-          <p className="mt-4 max-w-lg text-sm leading-6 text-[#c0d0c2]">
-            A local marketplace helping families and independent professionals find the right fit for home and personal care.
-          </p>
-          <Link to="/blog" className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full border border-white/25 px-4 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-white">
-            Read the Vaziro blog <ArrowRight className="h-4 w-4 text-[#c9f27d]" />
-          </Link>
-          <div className="mt-5 flex flex-wrap items-center gap-2" aria-label="Current service areas">
-            <span className="mr-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#c0d0c2]"><MapPin className="h-3.5 w-3.5 text-[#c9f27d]" /> Delhi NCR</span>
-            {serviceAreas.map((area) => <span key={area} className="rounded-full border border-white/15 px-2.5 py-1 text-[11px] text-[#dce5da]">{area}</span>)}
+  <footer className="relative overflow-hidden bg-gradient-to-b from-[#1a4536] via-[#183e33] to-[#0f2a20] pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-[#dce5da] lg:pb-0">
+    {/* Accent line + soft glows */}
+    <div aria-hidden="true" className="h-1 bg-gradient-to-r from-[#c9f27d] via-[#7fb069] to-[#183e33]" />
+    <div aria-hidden="true" className="pointer-events-none absolute -top-32 right-[-10%] h-72 w-72 rounded-full bg-[#c9f27d]/10 blur-3xl" />
+    <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-[-8%] h-64 w-64 rounded-full bg-[#7fb069]/10 blur-3xl" />
+
+    <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      {/* CTA band */}
+      <div className="mt-10 rounded-3xl border border-white/10 bg-white/[0.04] px-5 py-8 shadow-[0_20px_50px_rgba(0,0,0,0.25)] sm:px-8 sm:py-10 lg:mt-14 lg:px-10">
+        <div className="grid items-center gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#c9f27d]">Vaziro · Delhi NCR</p>
+            <h2 className="mt-3 font-[Georgia,serif] text-3xl font-semibold leading-tight text-white sm:text-4xl">
+              Trusted care at home, without the running around.
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-[#c0d0c2] sm:text-base sm:leading-7">
+              Tell us what your family needs — a home nurse, caregiver, cook, tutor or therapist —
+              and connect directly with local professionals near you.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row lg:min-w-[320px] lg:flex-col xl:flex-row">
+            <Link
+              to="/post-requirement"
+              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#c9f27d] px-6 text-sm font-bold text-[#203c32] shadow-[0_10px_30px_rgba(201,242,125,0.25)] transition hover:bg-[#d7f8a0] focus-visible:outline-white"
+            >
+              Post a request — free <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              to="/professionals"
+              className="inline-flex min-h-12 flex-1 items-center justify-center whitespace-nowrap rounded-full border border-white/25 px-6 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-white"
+            >
+              Find professionals
+            </Link>
           </div>
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row lg:min-w-[340px] lg:justify-end">
-          <Link to="/post-requirement" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-[#c9f27d] px-5 text-sm font-semibold text-[#203c32] transition hover:bg-[#d7f8a0] focus-visible:outline-white">
-            Post a request <ArrowRight className="h-4 w-4" />
-          </Link>
-          <Link to="/workflow-preview" className="inline-flex min-h-12 items-center justify-center rounded-md border border-white/25 px-5 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-white">
-            How it works
-          </Link>
-        </div>
+        {/* Trust row */}
+        <ul className="mt-8 grid grid-cols-1 gap-4 border-t border-white/10 pt-7 min-[480px]:grid-cols-2 lg:grid-cols-4">
+          {trustItems.map((item) => (
+            <li key={item.title} className="flex gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#c9f27d]/15">
+                <item.icon className="h-5 w-5 text-[#c9f27d]" aria-hidden="true" />
+              </span>
+              <span>
+                <span className="block text-sm font-semibold text-white">{item.title}</span>
+                <span className="mt-0.5 block text-xs leading-5 text-[#b4c5b6]">{item.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      <nav aria-label="Footer navigation" className="grid grid-cols-2 items-start gap-x-6 gap-y-9 border-b border-white/15 py-9 sm:gap-x-8 sm:py-10 lg:grid-cols-4">
-        {footerGroups.map((group) => (
-          <section key={group.title}>
-            <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[#c9f27d]">{group.title}</h2>
-            <ul className="mt-3 space-y-1">
-              {group.links.map((link) => (
-                <li key={link.label}>
-                  <Link to={link.href} className="inline-flex min-h-9 items-center text-sm text-[#c0d0c2] transition hover:text-white focus-visible:outline-white">
-                    {link.label}
+      {/* Main link grid */}
+      <nav
+        aria-label="Footer navigation"
+        className="grid grid-cols-2 items-start gap-x-6 gap-y-10 py-11 sm:gap-x-8 md:grid-cols-4 lg:grid-cols-12 lg:gap-x-10 lg:py-14"
+      >
+        {/* Brand */}
+        <section className="col-span-2 md:col-span-4 lg:col-span-3">
+          <Link to="/" aria-label="Vaziro — home" className="inline-flex rounded-sm focus-visible:outline-white">
+            <img src="/logo-white.png" alt="Vaziro" loading="lazy" decoding="async" className="h-10 w-auto object-contain" />
+          </Link>
+          <p className="mt-4 max-w-sm text-sm leading-6 text-[#c0d0c2]">
+            Vaziro helps families in Delhi NCR hire local home-care and personal-service
+            professionals — and helps professionals find genuine work near home.
+          </p>
+          <a
+            href="mailto:support@vaziro.in"
+            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-white transition hover:border-[#c9f27d]/60 hover:bg-white/5 focus-visible:outline-white"
+          >
+            <Mail className="h-4 w-4 text-[#c9f27d]" aria-hidden="true" /> support@vaziro.in
+          </a>
+          <div className="mt-6">
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#b4c5b6]">
+              <MapPin className="h-3.5 w-3.5 text-[#c9f27d]" aria-hidden="true" /> Serving
+            </p>
+            <ul className="mt-2.5 flex flex-wrap gap-2" aria-label="Cities Vaziro serves">
+              {cities.map((city) => (
+                <li key={city}>
+                  <Link
+                    to={`/professionals?city=${encodeURIComponent(city)}`}
+                    aria-label={`Professionals in ${city}`}
+                    className="inline-flex min-h-8 items-center rounded-full border border-white/15 px-3 text-xs font-medium text-[#dce5da] transition hover:border-[#c9f27d]/60 hover:text-white focus-visible:outline-white"
+                  >
+                    {city}
                   </Link>
                 </li>
               ))}
             </ul>
-          </section>
-        ))}
+          </div>
+        </section>
+
+        <LinkColumn
+          title="Services"
+          links={serviceLinks}
+          className="col-span-2 md:col-span-2 lg:col-span-3"
+          listClassName="grid grid-cols-1 min-[480px]:grid-cols-2 min-[480px]:gap-x-6 lg:grid-cols-1"
+        />
+        <LinkColumn title="For families" links={familyLinks} className="md:col-span-1 lg:col-span-2" />
+        <LinkColumn title="For professionals" links={professionalLinks} className="md:col-span-1 lg:col-span-2" />
+        <LinkColumn
+          title="Company & guides"
+          links={companyLinks}
+          className="col-span-2 md:col-span-4 lg:col-span-2"
+          listClassName="grid grid-cols-1 min-[480px]:grid-cols-2 min-[480px]:gap-x-6 lg:grid-cols-1"
+        />
       </nav>
 
-      <nav aria-label="Popular city services" className="border-b border-white/15 py-7">
-        <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[#c9f27d]">Popular in your city</h2>
+      {/* Popular service + city searches */}
+      <div className="border-t border-white/10 py-7">
+        <h3 className={headingClass}>Popular in your city</h3>
         <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
-          {[
-            ['Home nurse in Noida', '/services/home-nurse-noida'],
-            ['Home nurse in Delhi', '/services/home-nurse-delhi'],
-            ['Home nurse in Gurugram', '/services/home-nurse-gurugram'],
-            ['Home nurse in Ghaziabad', '/services/home-nurse-ghaziabad'],
-            ['Elderly caregiver in Noida', '/services/elderly-caregiver-noida'],
-            ['Elderly caregiver in Delhi', '/services/elderly-caregiver-delhi'],
-            ['Physiotherapist at home in Gurugram', '/services/physiotherapist-at-home-gurugram'],
-            ['Physiotherapist at home in Noida', '/services/physiotherapist-at-home-noida'],
-            ['Home cook in Gurugram', '/services/home-cook-gurugram'],
-            ['Home tutor in Ghaziabad', '/services/home-tutor-ghaziabad'],
-            ['Newborn baby care in Noida', '/services/newborn-baby-care-noida'],
-            ['Yoga instructor at home in Delhi', '/services/yoga-instructor-at-home-delhi'],
-          ].map(([label, href]) => (
-            <li key={href}>
-              <Link to={href} className="inline-flex min-h-9 items-center text-sm text-[#c0d0c2] transition hover:text-white focus-visible:outline-white">{label}</Link>
+          {popularSearches.map((search) => (
+            <li key={search.label}>
+              <Link to={search.href} className={linkClass}>
+                {search.label}
+              </Link>
             </li>
           ))}
         </ul>
-      </nav>
+      </div>
 
-      <div className="flex flex-col gap-4 py-6 text-xs text-[#b4c5b6] sm:flex-row sm:items-center sm:justify-between">
-        <p className="leading-5">© {new Date().getFullYear()} Proanta Technologies Private Limited. All rights reserved.</p>
-        <a href="mailto:support@vaziro.in" className="inline-flex min-h-10 items-center gap-2 self-start font-semibold text-[#dce5da] transition hover:text-[#c9f27d] sm:self-auto">
-          <Mail className="h-4 w-4 text-[#c9f27d]" /> support@vaziro.in
-        </a>
+      {/* Bottom bar */}
+      {/* Right padding on lg keeps policy links clear of the fixed Ask Isha button */}
+      <div className="flex flex-col gap-4 border-t border-white/10 py-6 text-xs leading-5 text-[#b4c5b6] lg:flex-row lg:items-center lg:justify-between lg:pr-40 2xl:pr-0">
+        <p>
+          © {new Date().getFullYear()} Proanta Technologies Private Limited. All rights reserved.
+          <span className="mt-0.5 block sm:mt-0 sm:inline"> Vaziro is a brand of Proanta Technologies Private Limited.</span>
+        </p>
+        <nav aria-label="Policies">
+          <ul className="flex flex-wrap gap-x-5 gap-y-1">
+            {policyLinks.map((link) => (
+              <li key={link.label}>
+                <Link
+                  to={link.href}
+                  className="inline-flex min-h-8 items-center font-medium text-[#c0d0c2] underline-offset-4 transition hover:text-white hover:underline hover:decoration-[#c9f27d] focus-visible:outline-white"
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </div>
   </footer>
