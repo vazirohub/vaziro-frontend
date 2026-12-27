@@ -79,6 +79,16 @@ const ROUTE_META = {
   "image": "https://vaziro.in/assets/categories/yoga-instructor.jpg"
  }
 };
+// Blog routes from the same data the SPA renders (meta + sitemap + prerender).
+try {
+  const blogs = require('./src/data/blogs.json');
+  ROUTE_META['/blog'] = { title: 'Home Care Blog | Guides for Delhi NCR Families — Vaziro',
+    description: 'Practical guides on hiring home nurses, caregivers, physiotherapists, cooks, tutors, japa maids, fitness trainers and yoga instructors in Delhi NCR.',
+    image: blogs[0] ? 'https://vaziro.in/assets/blog/' + blogs[0].slug + '.webp' : undefined };
+  for (const b of blogs) ROUTE_META['/blog/' + b.slug] = {
+    title: b.title + ' | Vaziro', description: b.description,
+    image: 'https://vaziro.in/assets/blog/' + b.slug + '.webp' };
+} catch (e) { /* blog data optional at build time */ }
 const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function applyMeta(html, meta, canonical) {
   if (!meta) return html;
