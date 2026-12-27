@@ -81,8 +81,8 @@ export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
           
           {/* Poster behind video so the hero is never a black box while/if video loads */}
           <picture className="absolute inset-x-0 top-0 h-[54%] lg:inset-0 lg:h-full pointer-events-none">
-            {!service && <source media="(max-width: 767px)" srcSet="/videos/hero-poster-mobile-polo.webp" />}
-            <img src={service ? service.image : "/videos/hero-poster-polo.webp"} alt={service ? service.imageAlt : ""} aria-hidden={service ? undefined : true} loading="eager" decoding="async" className="absolute inset-0 w-full h-full object-cover object-[50%_30%] lg:object-center" />
+            {!service && <source media="(max-width: 767px)" srcSet="/videos/hero-poster-mobile-polo-natural.webp" />}
+            <img src={service ? service.image : "/videos/hero-poster-polo-natural.webp"} alt={service ? service.imageAlt : ""} aria-hidden={service ? undefined : true} loading="eager" decoding="async" className="absolute inset-0 w-full h-full object-cover object-[50%_30%] lg:object-center" />
           </picture>
           {/* Autoplay Looping Background Video */}
           <video
@@ -90,7 +90,7 @@ export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
             loop
             muted
             playsInline
-            poster={service ? service.image : "/videos/hero-poster-polo.webp"}
+            poster={service ? service.image : "/videos/hero-poster-polo-natural.webp"}
             preload="metadata"
             aria-hidden="true"
             tabIndex={-1}
