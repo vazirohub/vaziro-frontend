@@ -79,20 +79,20 @@ export const Hero: React.FC = () => {
         <div className="relative rounded-none sm:rounded-[2.25rem] lg:rounded-[2.5rem] overflow-hidden bg-neutral-800 shadow-none sm:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] min-h-[540px] h-[calc(100svh-65px)] max-h-[640px] lg:h-auto lg:min-h-[540px] flex flex-col justify-end lg:justify-center">
           
           {/* Poster behind video so the hero is never a black box while/if video loads */}
-          <img src="/videos/hero-poster.jpg" alt="" aria-hidden="true" loading="eager" decoding="async" className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none" />
+          <img src="/videos/hero-poster.webp" alt="" aria-hidden="true" loading="eager" decoding="async" className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none" />
           {/* Autoplay Looping Background Video */}
           <video
             autoPlay
             loop
             muted
             playsInline
-            poster="/videos/hero-poster.jpg"
+            poster="/videos/hero-poster.webp"
+            preload="metadata"
             aria-hidden="true"
             tabIndex={-1}
             className="absolute inset-0 w-full h-full object-cover object-center scale-105 pointer-events-none"
           >
             <source src="/videos/hero-care.mp4" type="video/mp4" />
-            <source src="https://assets.mixkit.co/videos/5414/5414-720.mp4" type="video/mp4" />
           </video>
 
           {/* Gradients */}
