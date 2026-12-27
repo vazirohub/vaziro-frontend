@@ -546,7 +546,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
             : 'Find Verified Home Care, Nurses, Physio, Tutors & Cooks — Delhi NCR | Vaziro'
         }
         description="Browse pre-verified independent home care attendants, nurses, physiotherapists, home tutors, and cooks in Delhi, Noida, and Gurugram. Compare ratings, rates, and hire with 100% Escrow protection."
-        canonical="https://vaziro.com/professionals"
+        canonical="https://vaziro.in/professionals"
         keywords="verified professionals Delhi NCR, hire caregiver, home nurse, physiotherapist, home tutor, home cook, Vaziro"
       />
       {/* ================= TOP UPWORK-STYLE HERO SEARCH HEADER ================= */}
@@ -856,11 +856,18 @@ export const BrowseProfessionalsPage: React.FC = () => {
                       {/* Avatar with Online Status Indicator */}
                       <div className="relative shrink-0">
                         {pro.avatarUrl ? (
-                          <img
-                            src={pro.avatarUrl}
-                            alt={pro.name}
-                            className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border border-neutral-200 shadow-xs"
-                          />
+                          <>
+                            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-100 text-emerald-800 font-black text-lg flex items-center justify-center border border-emerald-200">
+                              {pro.name.charAt(0)}
+                            </div>
+                            <img
+                              src={pro.avatarUrl}
+                              alt=""
+                              loading="lazy"
+                              onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                              className="absolute inset-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border border-neutral-200 shadow-xs"
+                            />
+                          </>
                         ) : (
                           <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emerald-100 text-emerald-800 font-black text-lg flex items-center justify-center border border-emerald-200">
                             {pro.name.charAt(0)}

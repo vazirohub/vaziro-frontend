@@ -48,4 +48,4 @@ User-agent: CCBot
 Allow: /
 
 # Sitemap reference
-Sitemap: https://vaziro.com/sitemap.xml
+Sitemap: https://vaziro.in/sitemap.xml

@@ -11,3 +11,7 @@ npm-debug.log*
 .ideavo/project
 *.apk
 android/local.properties
+
+# Build output (regenerated on deploy)
+dist/
+build/

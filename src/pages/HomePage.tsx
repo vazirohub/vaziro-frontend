@@ -35,22 +35,22 @@ export const HomePage: React.FC = () => {
     '@graph': [
       {
         '@type': 'WebSite',
-        '@id': 'https://vaziro.com/#website',
-        'url': 'https://vaziro.com/',
+        '@id': 'https://vaziro.in/#website',
+        'url': 'https://vaziro.in/',
         'name': 'Vaziro',
         'description': 'India’s premier marketplace for verified personal care, nurses, tutors, and home professionals.',
         'potentialAction': {
           '@type': 'SearchAction',
-          'target': 'https://vaziro.com/professionals?q={search_term_string}',
+          'target': 'https://vaziro.in/professionals?q={search_term_string}',
           'query-input': 'required name=search_term_string',
         },
       },
       {
         '@type': 'Organization',
-        '@id': 'https://vaziro.com/#organization',
+        '@id': 'https://vaziro.in/#organization',
         'name': 'Vaziro',
-        'url': 'https://vaziro.com/',
-        'logo': 'https://vaziro.com/logo.png',
+        'url': 'https://vaziro.in/',
+        'logo': 'https://vaziro.in/logo.png',
         'sameAs': [
           'https://www.linkedin.com/company/vaziro',
           'https://twitter.com/vazirohub',
@@ -58,10 +58,10 @@ export const HomePage: React.FC = () => {
       },
       {
         '@type': 'ProfessionalService',
-        '@id': 'https://vaziro.com/#localbusiness',
+        '@id': 'https://vaziro.in/#localbusiness',
         'name': 'Vaziro Verified Home Services',
-        'url': 'https://vaziro.com/',
-        'image': 'https://vaziro.com/logo.png',
+        'url': 'https://vaziro.in/',
+        'image': 'https://vaziro.in/logo.png',
         'priceRange': '₹₹',
         'areaServed': [
           'Delhi',
@@ -81,7 +81,7 @@ export const HomePage: React.FC = () => {
         title="Vaziro™ — Verified Home Care, Nurses, Physio, Tutors & Cooks in Delhi NCR"
         description="Hire pre-verified independent home caregivers, nurses, physiotherapists, home tutors, and cooks in Delhi, Noida, Gurugram. 100% Escrow milestone protection and DigiLocker ID checks."
         keywords="home care Delhi, elderly caregiver Noida, home nurse Gurugram, physiotherapist at home Delhi NCR, home tutor Delhi, home cook, fitness trainer, yoga instructor, verified professionals India, Vaziro"
-        canonical="https://vaziro.com/"
+        canonical="https://vaziro.in/"
         schema={homeSchema}
       />
 
