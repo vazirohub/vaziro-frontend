@@ -1,66 +1,163 @@
 import React from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, CheckCircle2, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BadgeCheck, CheckCircle2, ClipboardList, Lock, MessagesSquare, Route, ShieldCheck, UserRoundCheck } from 'lucide-react';
 import { SEOHead } from '../components/SEOHead';
+import { Hero } from '../components/Hero';
+import { TrustBadges } from '../components/TrustBadges';
+import { CategoryGrid } from '../components/CategoryGrid';
+import { FeaturedProfessionals } from '../components/FeaturedProfessionals';
+import { WhyChooseVaziro } from '../components/WhyChooseVaziro';
+import { HomeTestimonials } from '../components/HomeTestimonials';
 import { SEO_SERVICES, seoServiceByPath } from '../data/seoServices';
 import { NotFoundPage } from './NotFoundPage';
 
-const CITIES=['Delhi','Noida','Gurugram','Ghaziabad','Greater Noida'];
-export const ServiceLandingPage:React.FC=()=>{
- const {servicePath}=useParams(); const s=servicePath?seoServiceByPath(servicePath):undefined;
- if(!s) return <NotFoundPage/>;
- const url=`https://vaziro.in/services/${s.path}`;
- const schema={'@context':'https://schema.org','@graph':[
-  {'@type':'Service','@id':`${url}#service`,name:s.name,serviceType:s.name,url,description:s.description,
-   provider:{'@type':'Organization',name:'Vaziro',url:'https://vaziro.in/'},
-   areaServed:CITIES.map(c=>({'@type':'City',name:c}))},
-  {'@type':'BreadcrumbList',itemListElement:[
-   {'@type':'ListItem',position:1,name:'Home',item:'https://vaziro.in/'},
-   {'@type':'ListItem',position:2,name:'Professionals',item:'https://vaziro.in/professionals'},
-   {'@type':'ListItem',position:3,name:s.name,item:url}]},
-  {'@type':'FAQPage',mainEntity:s.faqs.map(f=>({'@type':'Question',name:f.q,acceptedAnswer:{'@type':'Answer',text:f.a}}))},
- ]};
- return(<div className="bg-[#fcfbf8] text-[#1e2824]">
-  <SEOHead title={s.title} description={s.description} keywords={`${s.keyword}, ${s.name.toLowerCase()} near me, hire ${s.name.toLowerCase()} Delhi, ${s.name.toLowerCase()} Noida, ${s.name.toLowerCase()} Gurugram, Vaziro`} canonical={url} ogImage={`https://vaziro.in${s.image}`} schema={schema}/>
-  <nav aria-label="Breadcrumb" className="mx-auto max-w-7xl px-4 pt-6 text-sm text-slate-600 sm:px-6 lg:px-8">
-   <ol className="flex flex-wrap gap-1"><li><Link className="hover:underline" to="/">Home</Link> /</li>
-   <li><Link className="hover:underline" to="/professionals">Professionals</Link> /</li>
-   <li aria-current="page" className="font-semibold text-emerald-900">{s.name}</li></ol></nav>
-  <section className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:px-8 lg:py-16">
-   <div>
-    <p className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-emerald-800"><MapPin className="h-3.5 w-3.5"/> Delhi · Noida · Gurugram · Ghaziabad</p>
-    <h1 className="mt-4 text-3xl font-extrabold leading-tight sm:text-4xl lg:text-5xl">{s.h1}</h1>
-    <p className="mt-4 text-base leading-7 text-slate-700 sm:text-lg">{s.intro}</p>
-    <div className="mt-6 flex flex-wrap gap-3">
-     <Link to={`/post-requirement?category=${s.category}`} className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-6 py-3 font-bold text-white hover:bg-emerald-800">Post your requirement free <ArrowRight className="h-4 w-4"/></Link>
-     <Link to={`/professionals?category=${s.category}`} className="inline-flex items-center gap-2 rounded-full border border-emerald-700 px-6 py-3 font-bold text-emerald-800 hover:bg-emerald-50">Browse {s.name.toLowerCase()} profiles</Link>
+const CITIES = ['Delhi', 'Noida', 'Gurugram', 'Ghaziabad', 'Greater Noida'];
+
+/* SEO landing pages mirror the homepage: same hero card, trust badges,
+   category photo cards, real professionals, why-choose, how-it-works,
+   trust section, FAQ and final CTA — keyword H1/intro/FAQ/schema kept. */
+export const ServiceLandingPage: React.FC = () => {
+  const { servicePath } = useParams();
+  const s = servicePath ? seoServiceByPath(servicePath) : undefined;
+  if (!s) return <NotFoundPage />;
+  const url = `https://vaziro.in/services/${s.path}`;
+  const schema = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'Service', '@id': `${url}#service`, name: s.name, serviceType: s.name, url, description: s.description,
+        provider: { '@type': 'Organization', name: 'Vaziro', url: 'https://vaziro.in/' },
+        areaServed: CITIES.map((c) => ({ '@type': 'City', name: c })) },
+      { '@type': 'BreadcrumbList', itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://vaziro.in/' },
+        { '@type': 'ListItem', position: 2, name: 'Professionals', item: 'https://vaziro.in/professionals' },
+        { '@type': 'ListItem', position: 3, name: s.name, item: url } ] },
+      { '@type': 'FAQPage', mainEntity: s.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+    ],
+  };
+  return (
+    <div className="bg-[#fcfbf8] text-[#1e2824]">
+      <SEOHead title={s.title} description={s.description}
+        keywords={`${s.keyword}, ${s.name.toLowerCase()} near me, hire ${s.name.toLowerCase()} Delhi, ${s.name.toLowerCase()} Noida, ${s.name.toLowerCase()} Gurugram, Vaziro`}
+        canonical={url} ogImage={`https://vaziro.in${s.image}`} schema={schema} />
+      <Hero service={{ h1: s.h1, intro: s.intro, image: s.image, imageAlt: s.imageAlt, category: s.category, name: s.name, video: `/videos/services/${s.category}.mp4` }} />
+      <TrustBadges />
+      <section className="border-b border-[#dce6df] bg-[#fcfbf8] py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/90 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-900">
+            <BadgeCheck className="h-3.5 w-3.5 text-[#108a00]" /> {s.keyword}
+          </span>
+          <h2 className="mt-3.5 text-2xl font-extrabold leading-tight tracking-tight text-[#10241e] sm:text-3xl lg:text-4xl">
+            What a {s.name.toLowerCase()} on Vaziro can help with
+          </h2>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+            {s.includes.map((i) => (
+              <li key={i} className="flex gap-3 rounded-2xl border border-[#e7e8df] bg-[#fffefa] p-5 transition hover:-translate-y-0.5 hover:border-[#c5d5a8] hover:shadow-lg">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#108a00]" />
+                <span className="text-sm leading-relaxed text-[#37473f] sm:text-base">{i}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link to={`/post-requirement?category=${s.category}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#108a00] px-7 text-sm font-bold text-white shadow-lg transition hover:bg-[#14a800]">
+              Post your requirement free <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link to={`/professionals?category=${s.category}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#cad9ce] bg-white px-7 text-sm font-bold text-[#29463a] transition hover:border-emerald-700 hover:text-emerald-900">
+              Browse {s.name.toLowerCase()} profiles
+            </Link>
+          </div>
+        </div>
+      </section>
+      <CategoryGrid />
+      <FeaturedProfessionals category={s.category} serviceName={s.name} />
+      <WhyChooseVaziro />
+      <section className="relative overflow-hidden border-b border-[#dce6df] bg-[#f0f5f0] py-16 sm:py-20">
+        <div className="pointer-events-none absolute -left-32 top-20 h-72 w-72 rounded-full border-[42px] border-emerald-900/[0.035]" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/90 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-900">
+            <Route className="h-3.5 w-3.5 text-[#108a00]" /> How hiring works
+          </span>
+          <h2 className="mt-3.5 text-2xl font-extrabold leading-tight tracking-tight text-[#10241e] sm:text-3xl lg:text-4xl">
+            Hire a {s.name.toLowerCase()} in three simple steps.
+          </h2>
+          <div className="relative mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+            {[
+              { title: '1. Post free', body: `Describe your ${s.name.toLowerCase()} need, city in Delhi NCR and timings. Posting a requirement on Vaziro is free.`, action: 'Post a request for free', href: `/post-requirement?category=${s.category}`, icon: ClipboardList },
+              { title: '2. Compare verified quotations', body: 'Independent professionals respond with profiles and quotations. Chat directly and check DigiLocker verification badges.', action: `Browse ${s.name.toLowerCase()} profiles`, href: `/professionals?category=${s.category}`, icon: MessagesSquare },
+              { title: '3. Hire directly', body: 'Agree the rate and schedule with the professional. Vaziro charges no placement commission.', action: 'See how it works', href: '/workflow-preview', icon: UserRoundCheck },
+            ].map((step, index) => {
+              const Icon = step.icon;
+              return (
+                <article key={step.title} className="relative flex flex-col justify-between rounded-2xl border border-[#e7e8df] bg-[#fffefa] p-6 transition hover:-translate-y-1 hover:border-[#c5d5a8] hover:shadow-xl">
+                  <div>
+                    <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-xl bg-[#e9efdd] text-[#668044]">
+                      <Icon className="h-6 w-6" aria-hidden="true" />
+                      <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#d5edaf] text-[10px] font-black text-[#344e2d]">{String(index + 1).padStart(2, '0')}</span>
+                    </div>
+                    <h3 className="mt-5 text-base font-bold tracking-tight text-[#303b32] sm:text-lg">{step.title}</h3>
+                    <p className="mt-2 text-xs leading-relaxed text-[#737c73] sm:text-sm">{step.body}</p>
+                  </div>
+                  <Link to={step.href} className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-[#506e40] transition hover:text-[#355e3e]">
+                    {step.action} <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+      <HomeTestimonials />
+      <section className="border-b border-[#dce6df] bg-[#fcfbf8] py-16 sm:py-20">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-extrabold tracking-tight text-[#10241e] sm:text-3xl">{s.name} in Delhi NCR — common questions</h2>
+          <div className="mt-8 space-y-3">
+            {s.faqs.map((f) => (
+              <details key={f.q} className="rounded-2xl border border-[#e7e8df] bg-[#fffefa] p-5 shadow-sm open:border-[#c5d5a8]">
+                <summary className="cursor-pointer list-none font-bold text-[#10241e]">{f.q}</summary>
+                <p className="mt-2 text-sm leading-relaxed text-[#52665d]">{f.a}</p>
+              </details>
+            ))}
+          </div>
+          <h2 className="mt-14 text-2xl font-extrabold tracking-tight text-[#10241e] sm:text-3xl">More home services in Delhi NCR</h2>
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {SEO_SERVICES.filter((x) => x.path !== s.path).map((x) => (
+              <li key={x.path}>
+                <Link to={`/services/${x.path}`} className="group block overflow-hidden rounded-2xl border border-[#e7e8df] bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
+                  <img src={x.image} alt={x.imageAlt} width={600} height={400} loading="lazy" decoding="async" className="aspect-[3/2] w-full object-cover transition duration-500 group-hover:scale-105" />
+                  <span className="block px-3.5 py-3 text-sm font-bold text-[#10241e]">{x.keyword.replace(' in Delhi NCR', '')} in Delhi NCR</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#123128] to-[#183e33] px-4 py-14 text-white sm:px-6 sm:py-20">
+        <div className="pointer-events-none absolute right-0 top-0 h-96 w-96 rounded-full bg-emerald-400/10 blur-3xl" />
+        <div className="relative z-10 mx-auto max-w-4xl text-center">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#c9f27d]">
+            <BadgeCheck className="h-4 w-4" /> Ready to get started?
+          </span>
+          <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+            Find your {s.name.toLowerCase()} in Delhi NCR.<br />
+            <span className="text-[#c9f27d]">Free to post, no commission.</span>
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#c0d0c2] sm:text-base">
+            Connect with independent, identity-checked professionals across Delhi, Noida, Gurugram and Ghaziabad today.
+          </p>
+          <div className="mt-8 flex flex-col justify-center gap-3.5 sm:flex-row">
+            <Link to={`/post-requirement?category=${s.category}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#108a00] px-7 text-sm font-bold text-white shadow-lg transition hover:bg-[#14a800]">
+              Post a Requirement (Free) <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link to={`/professionals?category=${s.category}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/30 bg-white/10 px-7 text-sm font-bold text-white transition hover:bg-white/20">
+              <UserRoundCheck className="h-4 w-4" /> Browse {s.name} Profiles
+            </Link>
+          </div>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-neutral-300">
+            <span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-[#c9f27d]" /> DigiLocker Identity Verified</span>
+            <span className="flex items-center gap-1.5"><Lock className="h-4 w-4 text-[#c9f27d]" /> Escrow Milestone Holding</span>
+            <span className="flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-[#c9f27d]" /> Zero Placement Commission</span>
+          </div>
+        </div>
+      </section>
     </div>
-    <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
-     <span className="inline-flex items-center gap-1"><BadgeCheck className="h-4 w-4 text-emerald-700"/> Identity-checked profiles</span>
-     <span className="inline-flex items-center gap-1"><ShieldCheck className="h-4 w-4 text-emerald-700"/> No placement commission</span></p>
-   </div>
-   <img src={s.image} alt={s.imageAlt} width={1200} height={800} loading="eager" fetchPriority="high" decoding="async" className="aspect-[3/2] w-full rounded-3xl object-cover shadow-lg"/>
-  </section>
-  <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
-   <h2 className="text-2xl font-extrabold">What a {s.name.toLowerCase()} on Vaziro can help with</h2>
-   <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-    {s.includes.map(i=><li key={i} className="flex gap-2 rounded-2xl bg-white p-4 shadow-sm"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700"/><span>{i}</span></li>)}
-   </ul>
-   <h2 className="mt-12 text-2xl font-extrabold">How hiring works on Vaziro</h2>
-   <ol className="mt-5 grid gap-3 md:grid-cols-3">
-    {[['1. Post free','Describe your need, city and timings. Posting a requirement on Vaziro is free.'],
-      ['2. Compare quotes','Independent professionals respond with profiles and quotations. Chat directly and check verification badges.'],
-      ['3. Hire directly','Agree the rate and schedule with the professional. Vaziro charges no placement commission.']]
-     .map(([t,d])=><li key={t} className="rounded-2xl bg-white p-5 shadow-sm"><h3 className="font-bold">{t}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{d}</p></li>)}
-   </ol>
-   <h2 className="mt-12 text-2xl font-extrabold">{s.name} in Delhi NCR — common questions</h2>
-   <div className="mt-5 space-y-3">{s.faqs.map(f=>(
-    <details key={f.q} className="rounded-2xl bg-white p-5 shadow-sm"><summary className="cursor-pointer font-bold">{f.q}</summary>
-    <p className="mt-2 text-sm leading-6 text-slate-600">{f.a}</p></details>))}</div>
-   <h2 className="mt-12 text-2xl font-extrabold">More home services in Delhi NCR</h2>
-   <ul className="mt-5 flex flex-wrap gap-2">
-    {SEO_SERVICES.filter(x=>x.path!==s.path).map(x=>(
-     <li key={x.path}><Link to={`/services/${x.path}`} className="inline-block rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold text-emerald-900 hover:bg-emerald-50">{x.keyword.replace(' in Delhi NCR','')} in Delhi NCR</Link></li>))}
-   </ul>
-  </section></div>);
+  );
 };
