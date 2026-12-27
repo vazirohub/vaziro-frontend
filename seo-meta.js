@@ -79,6 +79,28 @@ const ROUTE_META = {
   "image": "https://vaziro.in/assets/categories/yoga-instructor.jpg"
  }
 };
+// City-wise service pages (8 services x Noida/Delhi/Gurugram/Ghaziabad = 32),
+// generated from the Delhi NCR hub entries above so meta, prerender and
+// sitemap stay in sync with src/data/seoCityPages.ts.
+const SEO_CITIES_META = [
+  { slug: 'noida', name: 'Noida', label: 'Noida', areas: 'Sector 18, Sector 26, Sector 50, Sector 62, Sector 76, Sector 78' },
+  { slug: 'delhi', name: 'Delhi', label: 'Delhi', areas: 'Rohini, Pitampura, Paschim Vihar, Rajouri Garden, Karol Bagh, Lajpat Nagar' },
+  { slug: 'gurugram', name: 'Gurugram', label: 'Gurugram (Gurgaon)', areas: 'DLF Phase 1–5, Cyber City, Golf Course Road, Golf Course Extension Road, Sushant Lok, South City' },
+  { slug: 'ghaziabad', name: 'Ghaziabad', label: 'Ghaziabad', areas: 'Indirapuram, Vaishali, Vasundhara, Kaushambi, Raj Nagar, Raj Nagar Extension' },
+];
+for (const [route, meta] of Object.entries(ROUTE_META)) {
+  if (!route.startsWith('/services/') || !route.endsWith('-delhi-ncr') || !meta) continue;
+  const base = route.replace(/-delhi-ncr$/, '');
+  const SERVICE_NAMES = { 'home-nurse': 'Home Nurse', 'physiotherapist-at-home': 'Physiotherapist at Home', 'elderly-caregiver': 'Elderly Caregiver', 'home-cook': 'Home Cook', 'home-tutor': 'Home Tutor', 'newborn-baby-care': 'Newborn Baby Care', 'fitness-trainer-at-home': 'Fitness Trainer at Home', 'yoga-instructor-at-home': 'Yoga Instructor at Home' };
+  const serviceName = SERVICE_NAMES[base.replace('/services/', '')] || meta.title.split(' in Delhi NCR')[0];
+  for (const city of SEO_CITIES_META) {
+    ROUTE_META[`${base}-${city.slug}`] = {
+      title: `${serviceName} in ${city.label} | Hire at Home — Vaziro`,
+      description: `Hire a ${serviceName.toLowerCase()} in ${city.name} — ${city.areas} and nearby areas. Compare independent profiles, check verification badges and get quotations free on Vaziro, with no placement commission.`,
+      image: meta.image,
+    };
+  }
+}
 // Blog routes from the same data the SPA renders (meta + sitemap + prerender).
 try {
   const blogs = require('./src/data/blogs.json');
