@@ -1,15 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- Only canonical, indexable URLs. Query-string variants (category/city)
-       canonicalise to /professionals, so they are intentionally excluded. -->
-  <url><loc>https://vaziro.in/</loc><lastmod>2026-12-27</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>https://vaziro.in/professionals</loc><lastmod>2026-12-27</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
-  <url><loc>https://vaziro.in/requirements</loc><lastmod>2026-12-27</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
-  <url><loc>https://vaziro.in/post-requirement</loc><lastmod>2026-12-27</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://vaziro.in/workflow-preview</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://vaziro.in/about</loc><lastmod>2026-12-27</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://vaziro.in/terms</loc><lastmod>2026-12-27</lastmod><changefreq>yearly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://vaziro.in/privacy</loc><lastmod>2026-12-27</lastmod><changefreq>yearly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://vaziro.in/refund-policy</loc><lastmod>2026-12-27</lastmod><changefreq>yearly</changefreq><priority>0.4</priority></url>
-  <url><loc>https://vaziro.in/disclaimer</loc><lastmod>2026-12-27</lastmod><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://vaziro.in/</loc><lastmod>2026-12-27</lastmod><priority>1.0</priority></url>
+  <url><loc>https://vaziro.in/professionals</loc><lastmod>2026-12-27</lastmod><priority>0.9</priority></url>
+  <url><loc>https://vaziro.in/requirements</loc><lastmod>2026-12-27</lastmod><priority>0.9</priority></url>
+  <url><loc>https://vaziro.in/post-requirement</loc><lastmod>2026-12-27</lastmod><priority>0.9</priority></url>
+  <url><loc>https://vaziro.in/services/home-nurse-delhi-ncr</loc><lastmod>2026-12-27</lastmod><priority>0.9</priority></url>
+  <url><loc>https://vaziro.in/services/physiotherapist-at-home-delhi-ncr</loc><lastmod>2026-12-27</lastmod><priority>0.9</priority></url>
+  <url><loc>https://vaziro.in/services/elderly-caregiver-delhi-ncr</loc><lastmod>2026-12-27</lastmod><priority>0.9</priority></url>
+  <url><loc>https://vaziro.in/services/home-cook-delhi-ncr</loc><lastmod>2026-12-27</lastmod><priority>0.9</priority></url>
+  <url><loc>https://vaziro.in/services/home-tutor-delhi-ncr</loc><lastmod>2026-12-27</lastmod><priority>0.9</priority></url>
+  <url><loc>https://vaziro.in/services/newborn-baby-care-delhi-ncr</loc><lastmod>2026-12-27</lastmod><priority>0.9</priority></url>
+  <url><loc>https://vaziro.in/services/fitness-trainer-at-home-delhi-ncr</loc><lastmod>2026-12-27</lastmod><priority>0.9</priority></url>
+  <url><loc>https://vaziro.in/services/yoga-instructor-at-home-delhi-ncr</loc><lastmod>2026-12-27</lastmod><priority>0.9</priority></url>
+  <url><loc>https://vaziro.in/workflow-preview</loc><lastmod>2026-12-27</lastmod><priority>0.8</priority></url>
+  <url><loc>https://vaziro.in/about</loc><lastmod>2026-12-27</lastmod><priority>0.7</priority></url>
+  <url><loc>https://vaziro.in/terms</loc><lastmod>2026-12-27</lastmod><priority>0.4</priority></url>
+  <url><loc>https://vaziro.in/privacy</loc><lastmod>2026-12-27</lastmod><priority>0.4</priority></url>
+  <url><loc>https://vaziro.in/refund-policy</loc><lastmod>2026-12-27</lastmod><priority>0.4</priority></url>
+  <url><loc>https://vaziro.in/disclaimer</loc><lastmod>2026-12-27</lastmod><priority>0.4</priority></url>
 </urlset>

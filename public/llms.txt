@@ -34,3 +34,13 @@ Vaziro is a verified two-sided online marketplace in India (operating across Del
 - Browse Service Requests: https://vaziro.in/requirements
 - How It Works (Workflow): https://vaziro.in/workflow-preview
 - About Vaziro: https://vaziro.in/about
+
+## Service pages (Delhi NCR)
+- Home Nurse: https://vaziro.in/services/home-nurse-delhi-ncr
+- Physiotherapist at Home: https://vaziro.in/services/physiotherapist-at-home-delhi-ncr
+- Elderly Caregiver: https://vaziro.in/services/elderly-caregiver-delhi-ncr
+- Home Cook: https://vaziro.in/services/home-cook-delhi-ncr
+- Home Tutor: https://vaziro.in/services/home-tutor-delhi-ncr
+- Newborn Baby Care: https://vaziro.in/services/newborn-baby-care-delhi-ncr
+- Fitness Trainer at Home: https://vaziro.in/services/fitness-trainer-at-home-delhi-ncr
+- Yoga Instructor at Home: https://vaziro.in/services/yoga-instructor-at-home-delhi-ncr

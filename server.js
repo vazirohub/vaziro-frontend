@@ -1,6 +1,7 @@
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
+const { ROUTE_META, applyMeta, esc } = require('./seo-meta');
 
 const app = express();
 app.disable('x-powered-by');
@@ -27,6 +28,34 @@ app.use((req, res, next) => {
   next();
 });
 
+
+// Dynamic sitemap: static + service landing pages + live professional profiles.
+let sitemapCache = { at: 0, xml: '' };
+app.get('/sitemap.xml', async (req, res) => {
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  if (Date.now() - sitemapCache.at < 3600e3 && sitemapCache.xml) return res.send(sitemapCache.xml);
+  const today = new Date().toISOString().slice(0, 10);
+  const urls = Object.keys(ROUTE_META).map((u) => ({ loc: 'https://vaziro.in' + u, pri: u === '/' ? '1.0' : u.startsWith('/services/') ? '0.9' : '0.7' }));
+  try {
+    const r = await fetch('https://api.vaziro.in/api/professionals', { signal: AbortSignal.timeout(5000) });
+    const j = await r.json();
+    const pros = (j && j.data && j.data.professionals) || [];
+    const seen = new Set();
+    for (const pro of pros) {
+      const slug = pro.slug || pro.id;
+      if (!slug || seen.has(slug)) continue;
+      seen.add(slug);
+      urls.push({ loc: 'https://vaziro.in/professionals/' + slug, pri: '0.8' });
+    }
+  } catch (e) { /* sitemap still valid without profiles */ }
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    urls.map((u) => `  <url><loc>${esc(u.loc)}</loc><lastmod>${today}</lastmod><priority>${u.pri}</priority></url>`).join('\n') +
+    '\n</urlset>\n';
+  sitemapCache = { at: Date.now(), xml };
+  res.send(xml);
+});
+
 // Serve static assets from dist. Only content-hashed build assets get
 // long-term immutable caching; unhashed files (robots.txt, sitemap.xml,
 // logos, videos) must stay refreshable.
@@ -47,7 +76,7 @@ app.use(
 
 // Fallback for client-side routing with no-cache on HTML so users always get the latest release.
 // API paths and file-like paths get a real 404 instead of the SPA shell (soft-404).
-app.get('*', (req, res) => {
+app.get('*', async (req, res) => {
   if (req.path.startsWith('/api/') || /\.[A-Za-z0-9]{1,10}$/.test(req.path)) {
     return res.status(404).send('Not found');
   }
@@ -56,7 +85,29 @@ app.get('*', (req, res) => {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
-    res.sendFile(indexPath);
+    let html = fs.readFileSync(indexPath, 'utf8');
+    const canonical = 'https://vaziro.in' + (req.path === '/' ? '/' : req.path);
+    let meta = ROUTE_META[req.path];
+    const proMatch = req.path.match(/^\/professionals\/([^/]+)$/);
+    if (!meta && proMatch) {
+      try {
+        const r = await fetch('https://api.vaziro.in/api/professionals/' + encodeURIComponent(proMatch[1]), { signal: AbortSignal.timeout(4000) });
+        const j = await r.json();
+        const pro = j && (j.data && (j.data.professional || j.data));
+        if (pro && pro.name) {
+          const role = (pro.category && pro.category.name) || pro.title || 'Professional';
+          meta = {
+            title: `${pro.name} — ${role} in Delhi NCR | Vaziro`,
+            description: (pro.bio || `Hire ${pro.name}, ${role} in Delhi NCR, through Vaziro. Compare profile, experience and rates, and request a quote free.`).slice(0, 300),
+            image: pro.avatarUrl || undefined,
+          };
+        }
+      } catch (e) { /* fall back to default meta */ }
+    }
+    if (/^\/(admin|dashboard|chat|credits|profile|login|signup|payment|verify|jobs)/.test(req.path)) {
+      html = html.replace(/(<meta name="robots" content=")[^"]*(")/, '$1noindex, nofollow$2');
+    }
+    res.type('html').send(applyMeta(html, meta, canonical));
   } else {
     res.status(503).send('Site is updating, please refresh in a moment.');
   }

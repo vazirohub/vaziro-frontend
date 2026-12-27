@@ -469,8 +469,8 @@ export const BrowseProfessionalsPage: React.FC = () => {
                             </div>
                             <img
                               src={pro.avatarUrl}
-                              alt=""
-                              loading="lazy"
+                              alt={pro.name}
+                              loading="lazy" decoding="async"
                               onError={(e) => { e.currentTarget.style.display = 'none'; }}
                               className="absolute inset-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border border-neutral-200 shadow-xs"
                             />

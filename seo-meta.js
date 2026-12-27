@@ -1,0 +1,100 @@
+// Per-route SEO meta injected server-side so crawlers and link previews
+// see the right title/description/canonical for every page (SPA shell).
+const ROUTE_META = {
+ "/": null,
+ "/professionals": {
+  "title": "Verified Home Care Professionals in Delhi NCR | Vaziro",
+  "description": "Browse independent home nurses, elderly caregivers, physiotherapists, home cooks and home tutors in Delhi, Noida and Gurugram. Compare profiles and quotes free on Vaziro."
+ },
+ "/requirements": {
+  "title": "Home Care Jobs & Customer Requirements in Delhi NCR | Vaziro",
+  "description": "Independent professionals: find home care, nursing, physiotherapy, cooking and tutoring requirements from families across Delhi NCR on Vaziro."
+ },
+ "/post-requirement": {
+  "title": "Post a Home Care Requirement Free in Delhi NCR | Vaziro",
+  "description": "Post your home nurse, caregiver, physiotherapist, cook or tutor requirement free and compare quotations from independent professionals in Delhi NCR."
+ },
+ "/about": {
+  "title": "About Vaziro | Verified Home Care Marketplace in Delhi NCR",
+  "description": "Vaziro by Proanta Technologies connects Delhi NCR families directly with independent home care professionals — no placement commission."
+ },
+ "/workflow-preview": {
+  "title": "How Vaziro Works | Hire Home Care Professionals in Delhi NCR",
+  "description": "Post a requirement free, compare quotations, chat directly and hire independent home care professionals across Delhi NCR on Vaziro."
+ },
+ "/terms": {
+  "title": "Terms & Conditions | Vaziro",
+  "description": "Terms and conditions for using Vaziro, the home care professionals marketplace in Delhi NCR."
+ },
+ "/privacy": {
+  "title": "Privacy Policy | Vaziro",
+  "description": "How Vaziro collects, uses and protects your personal data."
+ },
+ "/refund-policy": {
+  "title": "Refund Policy | Vaziro",
+  "description": "Refund policy for payments made through Vaziro."
+ },
+ "/disclaimer": {
+  "title": "Disclaimer | Vaziro",
+  "description": "Important disclaimer for home care services booked through Vaziro."
+ },
+ "/services/home-nurse-delhi-ncr": {
+  "title": "Home Nurse in Delhi NCR | Hire Verified Nurses at Home — Vaziro",
+  "description": "Hire a home nurse in Delhi, Noida or Gurugram for injections, dressing, vitals and post-hospital care. Compare independent nurse profiles and quotes free on Vaziro.",
+  "image": "https://vaziro.in/assets/categories/home-nurse.jpg"
+ },
+ "/services/physiotherapist-at-home-delhi-ncr": {
+  "title": "Physiotherapist at Home in Delhi NCR | Home Physio — Vaziro",
+  "description": "Book a physiotherapist at home in Delhi, Noida or Gurugram for back pain, stroke rehab, post-surgery recovery and elderly mobility. Compare physio profiles free on Vaziro.",
+  "image": "https://vaziro.in/assets/categories/physiotherapist.jpg"
+ },
+ "/services/elderly-caregiver-delhi-ncr": {
+  "title": "Elderly Caregiver in Delhi NCR | Senior Care at Home — Vaziro",
+  "description": "Hire an elderly caregiver in Delhi, Noida or Gurugram for companionship, daily assistance, dementia care and post-hospital senior care at home. Compare profiles free on Vaziro.",
+  "image": "https://vaziro.in/assets/categories/elderly-caregiver.jpg"
+ },
+ "/services/home-cook-delhi-ncr": {
+  "title": "Home Cook in Delhi NCR | Hire a Cook at Home — Vaziro",
+  "description": "Hire a home cook in Delhi, Noida or Gurugram for daily meals, North Indian, South Indian and diet-specific cooking. Compare independent cook profiles and quotes free on Vaziro.",
+  "image": "https://vaziro.in/assets/categories/home-cook-chef.jpg"
+ },
+ "/services/home-tutor-delhi-ncr": {
+  "title": "Home Tutor in Delhi NCR | Tuition at Home for All Classes — Vaziro",
+  "description": "Hire a home tutor in Delhi, Noida or Gurugram for school subjects, boards, spoken English and competitive exams. Compare independent tutor profiles and fees free on Vaziro.",
+  "image": "https://vaziro.in/assets/categories/home-tutor.jpg"
+ },
+ "/services/newborn-baby-care-delhi-ncr": {
+  "title": "Newborn Baby Care & Japa Maid in Delhi NCR — Vaziro",
+  "description": "Hire newborn baby care help and experienced japa maids in Delhi, Noida or Gurugram for mother and baby care after delivery. Compare independent profiles free on Vaziro.",
+  "image": "https://vaziro.in/assets/categories/baby-caregiver-japa-maid.jpg"
+ },
+ "/services/fitness-trainer-at-home-delhi-ncr": {
+  "title": "Personal Fitness Trainer at Home in Delhi NCR — Vaziro",
+  "description": "Hire a personal fitness trainer at home in Delhi, Noida or Gurugram for weight loss, strength training and senior fitness. Compare independent trainer profiles free on Vaziro.",
+  "image": "https://vaziro.in/assets/categories/fitness-trainer.jpg"
+ },
+ "/services/yoga-instructor-at-home-delhi-ncr": {
+  "title": "Yoga Instructor at Home in Delhi NCR | Home Yoga Classes — Vaziro",
+  "description": "Hire a yoga instructor at home in Delhi, Noida or Gurugram for beginner yoga, therapeutic yoga, prenatal yoga and senior yoga. Compare independent instructors free on Vaziro.",
+  "image": "https://vaziro.in/assets/categories/yoga-instructor.jpg"
+ }
+};
+const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function applyMeta(html, meta, canonical) {
+  if (!meta) return html;
+  const img = meta.image || 'https://vaziro.in/logo.png';
+  return html
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(meta.title)}</title>`)
+    .replace(/(<meta name="title" content=")[^"]*(")/, `$1${esc(meta.title)}$2`)
+    .replace(/(<meta name="description" content=")[^"]*(")/, `$1${esc(meta.description)}$2`)
+    .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${esc(canonical)}$2`)
+    .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${esc(canonical)}$2`)
+    .replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${esc(meta.title)}$2`)
+    .replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${esc(meta.description)}$2`)
+    .replace(/(<meta property="og:image" content=")[^"]*(")/, `$1${esc(img)}$2`)
+    .replace(/(<meta name="twitter:url" content=")[^"]*(")/, `$1${esc(canonical)}$2`)
+    .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${esc(meta.title)}$2`)
+    .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${esc(meta.description)}$2`)
+    .replace(/(<meta name="twitter:image" content=")[^"]*(")/, `$1${esc(img)}$2`);
+}
+module.exports = { ROUTE_META, applyMeta, esc };

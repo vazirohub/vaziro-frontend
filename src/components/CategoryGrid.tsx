@@ -108,7 +108,7 @@ export const CategoryGrid: React.FC = () => {
                   <div className="relative h-36 sm:h-48 w-full overflow-hidden bg-neutral-200">
                     <img
                       src={photo}
-                      alt={cat.name}
+                      alt={`${cat.name} in Delhi NCR — hire on Vaziro`}
                       loading="lazy"
                       onError={(e) => { if (!e.currentTarget.src.endsWith('/videos/hero-poster.jpg')) e.currentTarget.src = '/videos/hero-poster.jpg'; }}
                       className="h-full w-full object-cover object-center group-hover:scale-108 transition-transform duration-500 ease-out"
