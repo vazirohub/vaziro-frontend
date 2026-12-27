@@ -104,7 +104,7 @@ export const Hero: React.FC = () => {
           <div className="hidden lg:block absolute inset-0 bg-gradient-to-t from-neutral-950/40 via-transparent to-neutral-950/10 pointer-events-none" />
 
           {/* Website Grid Aligned Container (Matches max-w-7xl px-4 sm:px-6 lg:px-8 of the website) */}
-          <div className="relative z-10 w-full max-w-7xl mx-auto px-5 pb-24 pt-4 sm:px-8 sm:pb-24 lg:px-8 lg:py-12">
+          <div className="relative z-10 w-full max-w-7xl mx-auto px-5 pb-20 pt-4 sm:px-8 sm:pb-24 lg:px-8 lg:py-12">
             <div className="max-w-2xl text-left space-y-4 sm:space-y-4.5 lg:space-y-5">
               
               {/* Hire / Work Capsule Pill Switcher */}
@@ -173,6 +173,11 @@ export const Hero: React.FC = () => {
                 </button>
               </div>
 
+              <div className="flex lg:hidden flex-wrap gap-x-4 gap-y-1 text-[11px] font-semibold text-neutral-200">
+                <span className="inline-flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-[#c9f27d]" />DigiLocker verified</span>
+                <span className="inline-flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5 text-[#c9f27d]" />Free to post</span>
+                <span className="inline-flex items-center gap-1"><CheckCircle2 className="w-3.5 h-3.5 text-[#c9f27d]" />Direct chat</span>
+              </div>
               {/* DESKTOP SEARCH BAR (Integrated search with city selector) */}
               <div className="hidden lg:block pt-1 space-y-3.5">
                 <form onSubmit={handleSearchSubmit}>
