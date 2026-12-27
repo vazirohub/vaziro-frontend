@@ -81,8 +81,8 @@ export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
           
           {/* Poster behind video so the hero is never a black box while/if video loads */}
           <picture className="absolute inset-x-0 top-0 h-[54%] lg:inset-0 lg:h-full pointer-events-none">
-            {!service && <source media="(max-width: 767px)" srcSet="/videos/hero-poster-mobile.webp" />}
-            <img src={service ? service.image : "/videos/hero-poster.webp"} alt={service ? service.imageAlt : ""} aria-hidden={service ? undefined : true} loading="eager" decoding="async" className="absolute inset-0 w-full h-full object-cover object-[50%_30%] lg:object-center" />
+            {!service && <source media="(max-width: 767px)" srcSet="/videos/hero-poster-mobile-polo.webp" />}
+            <img src={service ? service.image : "/videos/hero-poster-polo.webp"} alt={service ? service.imageAlt : ""} aria-hidden={service ? undefined : true} loading="eager" decoding="async" className="absolute inset-0 w-full h-full object-cover object-[50%_30%] lg:object-center" />
           </picture>
           {/* Autoplay Looping Background Video */}
           <video
@@ -90,14 +90,14 @@ export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
             loop
             muted
             playsInline
-            poster={service ? service.image : "/videos/hero-poster.webp"}
+            poster={service ? service.image : "/videos/hero-poster-polo.webp"}
             preload="metadata"
             aria-hidden="true"
             tabIndex={-1}
             className="absolute inset-x-0 top-0 w-full h-[54%] lg:inset-0 lg:h-full object-cover object-[50%_25%] lg:object-[50%_38%] pointer-events-none"
           >
-            {!service && <source media="(max-width: 767px)" src="/videos/hero-care-mobile.mp4" type="video/mp4" />}
-            <source src={service?.video || "/videos/hero-care.mp4"} type="video/mp4" />
+            {!service && <source media="(max-width: 767px)" src="/videos/hero-care-mobile-polo.mp4" type="video/mp4" />}
+            <source src={service?.video || "/videos/hero-care-polo.mp4"} type="video/mp4" />
           </video>
 
           {/* Gradients */}

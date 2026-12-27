@@ -41,42 +41,42 @@ const ROUTE_META = {
  "/services/home-nurse-delhi-ncr": {
   "title": "Home Nurse in Delhi NCR | Hire Verified Nurses at Home — Vaziro",
   "description": "Hire a home nurse in Delhi, Noida or Gurugram for injections, dressing, vitals and post-hospital care. Compare independent nurse profiles and quotes free on Vaziro.",
-  "image": "https://vaziro.in/assets/categories/home-nurse.jpg"
+  "image": "https://vaziro.in/assets/categories/home-nurse-polo.webp"
  },
  "/services/physiotherapist-at-home-delhi-ncr": {
   "title": "Physiotherapist at Home in Delhi NCR | Home Physio — Vaziro",
   "description": "Book a physiotherapist at home in Delhi, Noida or Gurugram for back pain, stroke rehab, post-surgery recovery and elderly mobility. Compare physio profiles free on Vaziro.",
-  "image": "https://vaziro.in/assets/categories/physiotherapist.jpg"
+  "image": "https://vaziro.in/assets/categories/physiotherapist-polo.webp"
  },
  "/services/elderly-caregiver-delhi-ncr": {
   "title": "Elderly Caregiver in Delhi NCR | Senior Care at Home — Vaziro",
   "description": "Hire an elderly caregiver in Delhi, Noida or Gurugram for companionship, daily assistance, dementia care and post-hospital senior care at home. Compare profiles free on Vaziro.",
-  "image": "https://vaziro.in/assets/categories/elderly-caregiver.jpg"
+  "image": "https://vaziro.in/assets/categories/elderly-caregiver-polo.webp"
  },
  "/services/home-cook-delhi-ncr": {
   "title": "Home Cook in Delhi NCR | Hire a Cook at Home — Vaziro",
   "description": "Hire a home cook in Delhi, Noida or Gurugram for daily meals, North Indian, South Indian and diet-specific cooking. Compare independent cook profiles and quotes free on Vaziro.",
-  "image": "https://vaziro.in/assets/categories/home-cook-chef.jpg"
+  "image": "https://vaziro.in/assets/categories/home-cook-chef-polo.webp"
  },
  "/services/home-tutor-delhi-ncr": {
   "title": "Home Tutor in Delhi NCR | Tuition at Home for All Classes — Vaziro",
   "description": "Hire a home tutor in Delhi, Noida or Gurugram for school subjects, boards, spoken English and competitive exams. Compare independent tutor profiles and fees free on Vaziro.",
-  "image": "https://vaziro.in/assets/categories/home-tutor.jpg"
+  "image": "https://vaziro.in/assets/categories/home-tutor-polo.webp"
  },
  "/services/newborn-baby-care-delhi-ncr": {
   "title": "Newborn Baby Care & Japa Maid in Delhi NCR — Vaziro",
   "description": "Hire newborn baby care help and experienced japa maids in Delhi, Noida or Gurugram for mother and baby care after delivery. Compare independent profiles free on Vaziro.",
-  "image": "https://vaziro.in/assets/categories/baby-caregiver-japa-maid.jpg"
+  "image": "https://vaziro.in/assets/categories/baby-caregiver-japa-maid-polo.webp"
  },
  "/services/fitness-trainer-at-home-delhi-ncr": {
   "title": "Personal Fitness Trainer at Home in Delhi NCR — Vaziro",
   "description": "Hire a personal fitness trainer at home in Delhi, Noida or Gurugram for weight loss, strength training and senior fitness. Compare independent trainer profiles free on Vaziro.",
-  "image": "https://vaziro.in/assets/categories/fitness-trainer.jpg"
+  "image": "https://vaziro.in/assets/categories/fitness-trainer-polo.webp"
  },
  "/services/yoga-instructor-at-home-delhi-ncr": {
   "title": "Yoga Instructor at Home in Delhi NCR | Home Yoga Classes — Vaziro",
   "description": "Hire a yoga instructor at home in Delhi, Noida or Gurugram for beginner yoga, therapeutic yoga, prenatal yoga and senior yoga. Compare independent instructors free on Vaziro.",
-  "image": "https://vaziro.in/assets/categories/yoga-instructor.jpg"
+  "image": "https://vaziro.in/assets/categories/yoga-instructor-polo.webp"
  }
 };
 // City-wise service pages (8 services x Noida/Delhi/Gurugram/Ghaziabad = 32),
@@ -106,10 +106,10 @@ try {
   const blogs = require('./src/data/blogs.json');
   ROUTE_META['/blog'] = { title: 'Home Care Blog | Guides for Delhi NCR Families — Vaziro',
     description: 'Practical guides on hiring home nurses, caregivers, physiotherapists, cooks, tutors, japa maids, fitness trainers and yoga instructors in Delhi NCR.',
-    image: blogs[0] ? 'https://vaziro.in/assets/blog/' + blogs[0].slug + '.webp' : undefined };
+    image: blogs[0] ? 'https://vaziro.in/assets/blog/' + blogs[0].slug + '-polo.webp' : undefined };
   for (const b of blogs) ROUTE_META['/blog/' + b.slug] = {
     title: b.title + ' | Vaziro', description: b.description,
-    image: 'https://vaziro.in/assets/blog/' + b.slug + '.webp', imageAlt: b.imageAlt, imageWidth: 1200, imageHeight: 675 };
+    image: 'https://vaziro.in/assets/blog/' + b.slug + '-polo.webp', imageAlt: b.imageAlt, imageWidth: 1200, imageHeight: 675 };
 } catch (e) { /* blog data optional at build time */ }
 const esc = (s) => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 function applyMeta(html, meta, canonical) {
