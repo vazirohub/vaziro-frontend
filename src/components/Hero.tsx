@@ -9,7 +9,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-export const Hero: React.FC = () => {
+export interface HeroService { h1: string; intro: string; image: string; imageAlt: string; category: string; name: string; video?: string; }
+export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const isProfessional = user?.roles?.includes('PROFESSIONAL');
@@ -20,7 +21,7 @@ export const Hero: React.FC = () => {
     isProfessional && !isAdmin ? 'WORK' : 'HIRE'
   );
   const [selectedCity, setSelectedCity] = useState('Delhi');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(service ? service.name : '');
 
   // Strictly Delhi NCR Cities as requested
   const ncrCities = ['Delhi', 'Noida', 'Gurugram', 'Ghaziabad', 'Greater Noida'];
@@ -45,17 +46,17 @@ export const Hero: React.FC = () => {
         }`
       );
     } else {
-      navigate(
-        `/professionals?city=${encodeURIComponent(selectedCity)}${
-          searchQuery.trim() ? `&q=${encodeURIComponent(searchQuery.trim())}` : ''
-        }`
-      );
+      navigate(service
+        ? `/professionals?category=${encodeURIComponent(service.category)}&city=${encodeURIComponent(selectedCity)}`
+        : `/professionals?city=${encodeURIComponent(selectedCity)}${searchQuery.trim() ? `&q=${encodeURIComponent(searchQuery.trim())}` : ''}`);
     }
   };
 
   const handleMobileCta = () => {
     if (searchMode === 'WORK') {
       navigate(`/requirements?city=${encodeURIComponent(selectedCity)}`);
+    } else if (service) {
+      navigate(`/post-requirement?category=${encodeURIComponent(service.category)}`);
     } else {
       navigate(`/professionals?city=${encodeURIComponent(selectedCity)}`);
     }
@@ -79,20 +80,20 @@ export const Hero: React.FC = () => {
         <div className="relative rounded-none sm:rounded-[2.25rem] lg:rounded-[2.5rem] overflow-hidden bg-neutral-800 shadow-none sm:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] min-h-[540px] h-[calc(100svh-65px)] max-h-[640px] lg:h-auto lg:min-h-[540px] flex flex-col justify-end lg:justify-center">
           
           {/* Poster behind video so the hero is never a black box while/if video loads */}
-          <img src="/videos/hero-poster.webp" alt="" aria-hidden="true" loading="eager" decoding="async" className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none" />
+          <img src={service ? service.image : "/videos/hero-poster.webp"} alt={service ? service.imageAlt : ""} aria-hidden={service ? undefined : true} loading="eager" decoding="async" className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none" />
           {/* Autoplay Looping Background Video */}
           <video
             autoPlay
             loop
             muted
             playsInline
-            poster="/videos/hero-poster.webp"
+            poster={service ? service.image : "/videos/hero-poster.webp"}
             preload="metadata"
             aria-hidden="true"
             tabIndex={-1}
             className="absolute inset-0 w-full h-full object-cover object-center scale-105 pointer-events-none"
           >
-            <source src="/videos/hero-care.mp4" type="video/mp4" />
+            <source src={service?.video || "/videos/hero-care.mp4"} type="video/mp4" />
           </video>
 
           {/* Gradients */}
@@ -140,23 +141,17 @@ export const Hero: React.FC = () => {
               </div>
 
               {/* Editorial Headline with Serif Italic Accent (Clean line-height to prevent overlap) */}
+              {service ? (
+                <h1 className="text-[2.1rem] sm:text-4xl lg:text-[3.4rem] font-bold text-white tracking-[-0.02em]" style={{lineHeight:1.12}}>{service.h1}</h1>
+              ) : (
               <h1 className="text-[2.1rem] sm:text-4xl lg:text-[3.75rem] xl:text-[4.15rem] font-bold text-white tracking-[-0.035em] leading-[1.14] sm:leading-[1.14] lg:leading-[1.14]">
                 Find the right help.<br />
-                <span
-                  className="font-normal text-[#c9f27d]"
-                  style={{
-                    fontFamily: "Georgia, 'Times New Roman', serif",
-                    fontStyle: 'italic',
-                    letterSpacing: '-0.03em',
-                  }}
-                >
-                  Feel good about it.
-                </span>
-              </h1>
+                <span className="font-normal text-[#c9f27d]" style={{fontFamily:"Georgia, 'Times New Roman', serif",fontStyle:'italic',letterSpacing:'-0.03em'}}>Feel good about it.</span>
+              </h1>)}
 
               {/* Subtitle */}
               <p className="text-sm sm:text-base lg:text-lg text-neutral-200 font-normal leading-relaxed max-w-xl">
-                {searchMode === 'HIRE'
+                {service ? service.intro : searchMode === 'HIRE'
                   ? 'Connect directly with independent, DigiLocker-verified caregivers, nurses, tutors, cooks, and trainers across Delhi NCR. Compare transparent quotes and hire on your terms.'
                   : 'Find verified client requirements across Delhi NCR, send quotations directly with zero commission cuts, and get hired on your own schedule.'}
               </p>
@@ -168,7 +163,7 @@ export const Hero: React.FC = () => {
                   onClick={handleMobileCta}
                   className="w-full bg-[#108a00] hover:bg-[#14a800] active:scale-[0.99] text-white text-base font-bold py-3.5 px-6 rounded-full flex items-center justify-center gap-2 shadow-[0_0_26px_rgba(16,138,0,0.6)] transition-all cursor-pointer"
                 >
-                  <span>{searchMode === 'HIRE' ? 'Get started' : 'Browse jobs'}</span>
+                  <span>{service ? 'Post your requirement free' : searchMode === 'HIRE' ? 'Get started' : 'Browse jobs'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>

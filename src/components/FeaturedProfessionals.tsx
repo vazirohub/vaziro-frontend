@@ -5,7 +5,7 @@ import { api } from '../services/api';
 import { PublicProfessionalProfile } from '../types';
 import { dedupeProfessionals, initials, quoteLink } from '../utils/professionals';
 
-export const FeaturedProfessionals: React.FC = () => {
+export const FeaturedProfessionals: React.FC<{ category?: string; serviceName?: string }> = ({ category, serviceName }) => {
   const [pros, setPros] = useState<PublicProfessionalProfile[]>([]);
   const [total, setTotal] = useState(0);
   const [failed, setFailed] = useState(false);
@@ -13,7 +13,7 @@ export const FeaturedProfessionals: React.FC = () => {
 
   useEffect(() => {
     let alive = true;
-    api.getProfessionals({ limit: 30, sortBy: 'rating' })
+    api.getProfessionals({ limit: 30, sortBy: 'rating', ...(category ? { category } : {}) })
       .then((res) => {
         if (!alive) return;
         const list = dedupeProfessionals(res.data?.data?.professionals || []);
@@ -25,7 +25,7 @@ export const FeaturedProfessionals: React.FC = () => {
       })
       .catch(() => { if (alive) setFailed(true); });
     return () => { alive = false; };
-  }, []);
+  }, [category]);
 
   if (failed || pros.length === 0) return null;
 
@@ -39,13 +39,13 @@ export const FeaturedProfessionals: React.FC = () => {
               <span>Independent Verified Network</span>
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-900 tracking-tight">
-              Featured professionals in Delhi NCR.
+              {serviceName ? `${serviceName} professionals in Delhi NCR.` : 'Featured professionals in Delhi NCR.'}
             </h2>
             <p className="mt-2 text-sm sm:text-base text-neutral-600 max-w-2xl font-normal">
               Review transparent profiles and hire with 100% Escrow milestone security.
             </p>
           </div>
-          <Link to="/professionals" className="text-xs sm:text-sm font-bold text-[#108a00] hover:text-[#14a800] hover:underline flex items-center gap-1.5 shrink-0 self-start md:self-end">
+          <Link to={category ? `/professionals?category=${category}` : "/professionals"} className="text-xs sm:text-sm font-bold text-[#108a00] hover:text-[#14a800] hover:underline flex items-center gap-1.5 shrink-0 self-start md:self-end">
             <span>Browse all {total} professionals</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
