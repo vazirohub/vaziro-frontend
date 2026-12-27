@@ -838,7 +838,7 @@ export const RequirementDetailPage: React.FC = () => {
                     value={estimatedTimeline}
                     onChange={(e) => setEstimatedTimeline(e.target.value)}
                     placeholder="e.g. 3 days / 2 hours daily"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs"
+                    className="w-full min-w-0 max-w-full box-border px-3 py-2 border border-gray-300 rounded-lg text-xs"
                     required
                   />
                 </div>
@@ -852,7 +852,7 @@ export const RequirementDetailPage: React.FC = () => {
                   type="date"
                   value={proposedStartDate}
                   onChange={(e) => setProposedStartDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs"
+                  className="w-full min-w-0 max-w-full box-border px-3 py-2 border border-gray-300 rounded-lg text-xs"
                 />
               </div>
 
@@ -865,7 +865,7 @@ export const RequirementDetailPage: React.FC = () => {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Introduce yourself, your credentials, and why you are the best fit..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs"
+                  className="w-full min-w-0 max-w-full box-border px-3 py-2 border border-gray-300 rounded-lg text-xs"
                   required
                 />
               </div>
@@ -879,7 +879,7 @@ export const RequirementDetailPage: React.FC = () => {
                   value={scopeSummary}
                   onChange={(e) => setScopeSummary(e.target.value)}
                   placeholder="Specific tasks, hygiene standards, equipment provided..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs"
+                  className="w-full min-w-0 max-w-full box-border px-3 py-2 border border-gray-300 rounded-lg text-xs"
                 />
               </div>
 

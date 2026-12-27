@@ -27,330 +27,8 @@ import { api } from '../services/api';
 import { PublicProfessionalProfile } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { SEOHead } from '../components/SEOHead';
+import { dedupeProfessionals, quoteLink } from '../utils/professionals';
 
-// Curated Fallback Verified Professionals in Delhi NCR
-const FALLBACK_PROFESSIONALS: PublicProfessionalProfile[] = [
-  {
-    id: 'pro-priya-physio',
-    slug: 'priya-nair-physiotherapy-delhi',
-    name: 'Priya Nair',
-    displayName: 'Priya N.',
-    title: 'Senior Certified Physiotherapist & Neuro Rehabilitation Specialist',
-    bio: 'BPT, MPT with 8+ years specializing in stroke recovery, geriatric mobility, ortho rehabilitation, and post-operative physical therapy at home across South Delhi and Gurugram.',
-    avatarUrl: 'https://images.unsplash.com/photo-1594824813525-4c605d3c8c76?auto=format&fit=crop&w=400&q=80',
-    yearsOfExperience: 8,
-    hourlyRate: 850,
-    currency: 'INR',
-    category: { id: 'cat-physio', name: 'Physiotherapist', slug: 'physiotherapist' },
-    subcategory: { id: 'sub-physio-rehab', name: 'Neuro & Ortho Rehab', slug: 'neuro-ortho-rehab' },
-    availabilityStatus: 'AVAILABLE',
-    rating: 4.96,
-    reviewsCount: 38,
-    completedJobsCount: 47,
-    responseRatePercentage: 99,
-    isVerified: true,
-    verificationBadge: '✓ Verified via DigiLocker',
-    skills: ['Neuro Rehab', 'Ortho Physical Therapy', 'Geriatric Care', 'Post-Surgery Rehab', 'Dry Needling', 'Pain Management'],
-    serviceAreas: ['South Delhi', 'Hauz Khas', 'Saket', 'DLF Phase 5 Gurugram'],
-    languages: 'English, Hindi, Malayalam',
-    trustSummary: {
-      digilockerVerified: true,
-      mobileVerified: true,
-      emailVerified: true,
-      rating: 4.96,
-      reviewsCount: 38,
-      completedJobsCount: 47,
-      yearsOfExperience: 8,
-      badgeText: '✓ Verified via DigiLocker',
-      trustLevel: 'HIGH_TRUST',
-      trustBadgeText: 'Top Rated Pro',
-      trustDescription: 'Government ID verified via DigiLocker with high completion rate',
-      isNewProfessional: false,
-      tooltipText: 'All background checks passed',
-    },
-    reviews: [],
-  },
-  {
-    id: 'pro-sunita-caregiver',
-    slug: 'sunita-devi-elderly-care-ncr',
-    name: 'Sunita Devi',
-    displayName: 'Sunita D.',
-    title: 'Certified Elderly Caregiver & Senior Companion Specialist',
-    bio: 'Dedicated patient care attendant with 7 years of compassionate experience. Expert in vitals monitoring, dementia care, mobility assistance, medication management, and daily living support.',
-    avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80',
-    yearsOfExperience: 7,
-    hourlyRate: 450,
-    currency: 'INR',
-    category: { id: 'cat-caregiver', name: 'Elderly Caregiver', slug: 'elderly-caregiver' },
-    subcategory: { id: 'sub-caregiver-full', name: 'Full-Time Elderly Care', slug: 'elderly-caregiver-full-time-caregiver' },
-    availabilityStatus: 'AVAILABLE',
-    rating: 4.92,
-    reviewsCount: 29,
-    completedJobsCount: 36,
-    responseRatePercentage: 100,
-    isVerified: true,
-    verificationBadge: '✓ Verified via DigiLocker',
-    skills: ['Dementia Care', 'Vitals Monitoring', 'Mobility Support', 'Bedridden Patient Care', 'Compassionate Companion'],
-    serviceAreas: ['Noida Sector 62', 'Indirapuram Ghaziabad', 'East Delhi'],
-    languages: 'Hindi, Bhojpuri',
-    trustSummary: {
-      digilockerVerified: true,
-      mobileVerified: true,
-      emailVerified: true,
-      rating: 4.92,
-      reviewsCount: 29,
-      completedJobsCount: 36,
-      yearsOfExperience: 7,
-      badgeText: '✓ Verified via DigiLocker',
-      trustLevel: 'HIGH_TRUST',
-      trustBadgeText: 'Top Rated Pro',
-      trustDescription: 'Aadhaar Verified through DigiLocker with spotless reviews',
-      isNewProfessional: false,
-      tooltipText: 'Verified Caregiver',
-    },
-    reviews: [],
-  },
-  {
-    id: 'pro-vikram-nurse',
-    slug: 'vikram-singh-home-nurse-delhi',
-    name: 'Vikram Singh',
-    displayName: 'Vikram S.',
-    title: 'GNM Certified Senior Home Critical Care Nurse',
-    bio: 'Registered nurse with 6+ years hospital and home ICU experience. Proficient in IV infusions, catheterization, tracheostomy care, wound dressing, and post-CABG care.',
-    avatarUrl: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=400&q=80',
-    yearsOfExperience: 6,
-    hourlyRate: 900,
-    currency: 'INR',
-    category: { id: 'cat-nurse', name: 'Home Nurse', slug: 'home-nurse' },
-    subcategory: { id: 'sub-nurse-icu', name: 'Critical Home Care', slug: 'critical-home-care' },
-    availabilityStatus: 'AVAILABLE',
-    rating: 4.98,
-    reviewsCount: 42,
-    completedJobsCount: 51,
-    responseRatePercentage: 98,
-    isVerified: true,
-    verificationBadge: '✓ Verified via DigiLocker',
-    skills: ['IV Cannulation', 'Catheter Care', 'ICU Setup At Home', 'Wound Debridement', 'Post-Op Monitoring'],
-    serviceAreas: ['South Extension Delhi', 'Vasant Kunj', 'Gurugram Sector 56'],
-    languages: 'English, Hindi, Punjabi',
-    trustSummary: {
-      digilockerVerified: true,
-      mobileVerified: true,
-      emailVerified: true,
-      rating: 4.98,
-      reviewsCount: 42,
-      completedJobsCount: 51,
-      yearsOfExperience: 6,
-      badgeText: '✓ Verified via DigiLocker',
-      trustLevel: 'HIGH_TRUST',
-      trustBadgeText: 'Top Rated Pro',
-      trustDescription: 'DigiLocker Verified Healthcare Partner',
-      isNewProfessional: false,
-      tooltipText: 'Certified Nurse',
-    },
-    reviews: [],
-  },
-  {
-    id: 'pro-anand-chef',
-    slug: 'chef-anand-kumar-continental-delhi',
-    name: 'Chef Anand Kumar',
-    displayName: 'Chef Anand K.',
-    title: 'Executive Continental & Pan-Asian Private Chef',
-    bio: 'Former 5-star hotel sous chef with 10 years experience. Offers bespoke weekly healthy meal prep, dinner parties, European, Pan-Asian, and diabetic-friendly keto meal plans.',
-    avatarUrl: 'https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=400&q=80',
-    yearsOfExperience: 10,
-    hourlyRate: 1200,
-    currency: 'INR',
-    category: { id: 'cat-cook', name: 'Home Cook / Chef', slug: 'home-cook-chef' },
-    subcategory: { id: 'sub-chef-private', name: 'Gourmet Private Chef', slug: 'gourmet-private-chef' },
-    availabilityStatus: 'AVAILABLE',
-    rating: 4.94,
-    reviewsCount: 31,
-    completedJobsCount: 39,
-    responseRatePercentage: 97,
-    isVerified: true,
-    verificationBadge: '✓ Verified via DigiLocker',
-    skills: ['Continental Cuisine', 'Pan-Asian', 'Keto & Diabetic Meal Plans', 'Dinner Parties', 'Hygienic Prep'],
-    serviceAreas: ['Golf Course Road Gurugram', 'Chanakyapuri', 'Defence Colony'],
-    languages: 'English, Hindi',
-    trustSummary: {
-      digilockerVerified: true,
-      mobileVerified: true,
-      emailVerified: true,
-      rating: 4.94,
-      reviewsCount: 31,
-      completedJobsCount: 39,
-      yearsOfExperience: 10,
-      badgeText: '✓ Verified via DigiLocker',
-      trustLevel: 'HIGH_TRUST',
-      trustBadgeText: 'Top Rated Pro',
-      trustDescription: 'Verified Culinary Master',
-      isNewProfessional: false,
-      tooltipText: 'Executive Chef',
-    },
-    reviews: [],
-  },
-  {
-    id: 'pro-rohit-tutor',
-    slug: 'rohit-sharma-iit-maths-tutor',
-    name: 'Rohit Sharma',
-    displayName: 'Rohit S.',
-    title: 'IIT Alum Senior Mathematics & Physics Home Tutor',
-    bio: 'B.Tech from IIT Delhi with 6 years experience mentoring students for CBSE Class 9-12, JEE Mains, and Olympiads. 92% of students achieved 90%+ in board exams.',
-    avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
-    yearsOfExperience: 6,
-    hourlyRate: 800,
-    currency: 'INR',
-    category: { id: 'cat-tutor', name: 'Home Tutor', slug: 'home-tutor' },
-    subcategory: { id: 'sub-tutor-stem', name: 'STEM & JEE Prep', slug: 'stem-jee-prep' },
-    availabilityStatus: 'AVAILABLE',
-    rating: 4.97,
-    reviewsCount: 35,
-    completedJobsCount: 44,
-    responseRatePercentage: 100,
-    isVerified: true,
-    verificationBadge: '✓ Verified via DigiLocker',
-    skills: ['CBSE Maths Class 10-12', 'JEE Mains Prep', 'AP Calculus', 'Physics Concepts', 'Doubt Clearing'],
-    serviceAreas: ['Noida Sector 50', 'Greater Noida Knowledge Park', 'Mayur Vihar Delhi'],
-    languages: 'English, Hindi',
-    trustSummary: {
-      digilockerVerified: true,
-      mobileVerified: true,
-      emailVerified: true,
-      rating: 4.97,
-      reviewsCount: 35,
-      completedJobsCount: 44,
-      yearsOfExperience: 6,
-      badgeText: '✓ Verified via DigiLocker',
-      trustLevel: 'HIGH_TRUST',
-      trustBadgeText: 'Top Rated Pro',
-      trustDescription: 'Verified Academic Mentor',
-      isNewProfessional: false,
-      tooltipText: 'IIT Graduate Tutor',
-    },
-    reviews: [],
-  },
-  {
-    id: 'pro-ananya-yoga',
-    slug: 'ananya-mishra-yoga-instructor-ncr',
-    name: 'Ananya Mishra',
-    displayName: 'Ananya M.',
-    title: 'Certified Hatha & Ashtanga Yoga Instructor (RYT 500)',
-    bio: 'Certified by Yoga Alliance with 5+ years instructing personalized home sessions for flexibility, prenatal yoga, stress relief, weight management, and pranayama.',
-    avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80',
-    yearsOfExperience: 5,
-    hourlyRate: 700,
-    currency: 'INR',
-    category: { id: 'cat-yoga', name: 'Yoga Instructor', slug: 'yoga-instructor' },
-    subcategory: { id: 'sub-yoga-hatha', name: 'Hatha & Prenatal Yoga', slug: 'hatha-prenatal-yoga' },
-    availabilityStatus: 'AVAILABLE',
-    rating: 4.93,
-    reviewsCount: 27,
-    completedJobsCount: 33,
-    responseRatePercentage: 100,
-    isVerified: true,
-    verificationBadge: '✓ Verified via DigiLocker',
-    skills: ['Hatha Yoga', 'Prenatal Yoga', 'Pranayama & Meditation', 'Flexibility Training', 'Spine Health'],
-    serviceAreas: ['GK 1 & 2 Delhi', 'Sushant Lok Gurugram', 'Cyber City'],
-    languages: 'English, Hindi',
-    trustSummary: {
-      digilockerVerified: true,
-      mobileVerified: true,
-      emailVerified: true,
-      rating: 4.93,
-      reviewsCount: 27,
-      completedJobsCount: 33,
-      yearsOfExperience: 5,
-      badgeText: '✓ Verified via DigiLocker',
-      trustLevel: 'HIGH_TRUST',
-      trustBadgeText: 'Top Rated Pro',
-      trustDescription: 'Yoga Alliance & DigiLocker Verified',
-      isNewProfessional: false,
-      tooltipText: 'Certified Instructor',
-    },
-    reviews: [],
-  },
-  {
-    id: 'pro-rajesh-trainer',
-    slug: 'rajesh-yadav-fitness-trainer-delhi',
-    name: 'Rajesh Yadav',
-    displayName: 'Rajesh Y.',
-    title: 'ACE Certified Personal Fitness & Strength Conditioning Coach',
-    bio: 'Professional trainer with 9 years experience coaching busy executives and families. Specializes in functional fitness, fat loss, kettlebell training, and corrective posture workouts.',
-    avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
-    yearsOfExperience: 9,
-    hourlyRate: 750,
-    currency: 'INR',
-    category: { id: 'cat-fitness', name: 'Fitness Trainer', slug: 'fitness-trainer' },
-    subcategory: { id: 'sub-fitness-personal', name: 'Home Personal Training', slug: 'home-personal-training' },
-    availabilityStatus: 'AVAILABLE',
-    rating: 4.91,
-    reviewsCount: 34,
-    completedJobsCount: 40,
-    responseRatePercentage: 99,
-    isVerified: true,
-    verificationBadge: '✓ Verified via DigiLocker',
-    skills: ['Functional Training', 'Fat Loss Programs', 'Strength Conditioning', 'Posture Correction', 'Diet Guidance'],
-    serviceAreas: ['Dwarka Delhi', 'Janakpuri', 'DLF Cyber City Gurugram'],
-    languages: 'Hindi, English',
-    trustSummary: {
-      digilockerVerified: true,
-      mobileVerified: true,
-      emailVerified: true,
-      rating: 4.91,
-      reviewsCount: 34,
-      completedJobsCount: 40,
-      yearsOfExperience: 9,
-      badgeText: '✓ Verified via DigiLocker',
-      trustLevel: 'HIGH_TRUST',
-      trustBadgeText: 'Top Rated Pro',
-      trustDescription: 'ACE Certified & DigiLocker Verified',
-      isNewProfessional: false,
-      tooltipText: 'Personal Coach',
-    },
-    reviews: [],
-  },
-  {
-    id: 'pro-geeta-nanny',
-    slug: 'geeta-kumari-newborn-japa-maid-ncr',
-    name: 'Geeta Kumari',
-    displayName: 'Geeta K.',
-    title: 'Certified Newborn Care Specialist & Postpartum Japa Nurse',
-    bio: 'Experienced newborn attendant with 11 years caring for premature infants, mother postpartum recovery, gentle baby massage, sterilization routines, and sleep training.',
-    avatarUrl: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=400&q=80',
-    yearsOfExperience: 11,
-    hourlyRate: 500,
-    currency: 'INR',
-    category: { id: 'cat-nanny', name: 'Nanny & Baby Care', slug: 'nanny-baby-care' },
-    subcategory: { id: 'sub-nanny-japa', name: 'Japa Maid & Newborn Care', slug: 'japa-maid-newborn-care' },
-    availabilityStatus: 'AVAILABLE',
-    rating: 4.97,
-    reviewsCount: 45,
-    completedJobsCount: 52,
-    responseRatePercentage: 100,
-    isVerified: true,
-    verificationBadge: '✓ Verified via DigiLocker',
-    skills: ['Infant Massage', 'Postpartum Recovery', 'Sterilization Protocol', 'Sleep Training', 'Colic Relief'],
-    serviceAreas: ['Noida Sector 128', 'Vaishali Ghaziabad', 'Jasola Delhi'],
-    languages: 'Hindi',
-    trustSummary: {
-      digilockerVerified: true,
-      mobileVerified: true,
-      emailVerified: true,
-      rating: 4.97,
-      reviewsCount: 45,
-      completedJobsCount: 52,
-      yearsOfExperience: 11,
-      badgeText: '✓ Verified via DigiLocker',
-      trustLevel: 'HIGH_TRUST',
-      trustBadgeText: 'Top Rated Pro',
-      trustDescription: '11+ Years Background Checked Newborn Specialist',
-      isNewProfessional: false,
-      tooltipText: 'Newborn Specialist',
-    },
-    reviews: [],
-  },
-];
 
 const CATEGORIES = [
   { label: 'All Domains', slug: '' },
@@ -420,84 +98,21 @@ export const BrowseProfessionalsPage: React.FC = () => {
         });
 
         if (isMounted) {
-          if (res.data?.data?.professionals && res.data.data.professionals.length > 0) {
-            setProfessionals(res.data.data.professionals);
-            setTotalCount(res.data.data.total);
-          } else {
-            // Apply client-side filter on FALLBACK_PROFESSIONALS
-            applyFallbackFiltering();
-          }
+          const list = dedupeProfessionals(res.data?.data?.professionals || []);
+          setProfessionals(list);
+          const removed = (res.data?.data?.professionals?.length || 0) - list.length;
+          setTotalCount(Math.max(list.length, (res.data?.data?.total ?? list.length) - removed));
         }
       } catch (err) {
         if (isMounted) {
-          applyFallbackFiltering();
+          setProfessionals([]);
+          setTotalCount(0);
         }
       } finally {
         if (isMounted) setLoading(false);
       }
     };
 
-    const applyFallbackFiltering = () => {
-      let filtered = [...FALLBACK_PROFESSIONALS];
-
-      if (queryParam) {
-        const q = queryParam.toLowerCase();
-        filtered = filtered.filter(
-          (p) =>
-            p.name.toLowerCase().includes(q) ||
-            p.title.toLowerCase().includes(q) ||
-            p.bio?.toLowerCase().includes(q) ||
-            p.skills.some((s) => s.toLowerCase().includes(q))
-        );
-      }
-
-      if (categoryParam) {
-        filtered = filtered.filter(
-          (p) => p.category?.slug === categoryParam || p.category?.name.toLowerCase().includes(categoryParam.toLowerCase())
-        );
-      }
-
-      if (cityParam && cityParam !== 'All Delhi NCR') {
-        filtered = filtered.filter((p) =>
-          p.serviceAreas.some((a) => a.toLowerCase().includes(cityParam.toLowerCase()))
-        );
-      }
-
-      if (verifiedOnlyParam) {
-        filtered = filtered.filter((p) => p.isVerified);
-      }
-
-      if (rateRangeParam === 'under500') {
-        filtered = filtered.filter((p) => p.hourlyRate < 500);
-      } else if (rateRangeParam === '500to1000') {
-        filtered = filtered.filter((p) => p.hourlyRate >= 500 && p.hourlyRate <= 1000);
-      } else if (rateRangeParam === 'above1000') {
-        filtered = filtered.filter((p) => p.hourlyRate > 1000);
-      }
-
-      if (expParam === '3plus') {
-        filtered = filtered.filter((p) => p.yearsOfExperience >= 3);
-      } else if (expParam === '5plus') {
-        filtered = filtered.filter((p) => p.yearsOfExperience >= 5);
-      } else if (expParam === '10plus') {
-        filtered = filtered.filter((p) => p.yearsOfExperience >= 10);
-      }
-
-      if (sortParam === 'rate_asc') {
-        filtered.sort((a, b) => a.hourlyRate - b.hourlyRate);
-      } else if (sortParam === 'rate_desc') {
-        filtered.sort((a, b) => b.hourlyRate - a.hourlyRate);
-      } else if (sortParam === 'experience') {
-        filtered.sort((a, b) => b.yearsOfExperience - a.yearsOfExperience);
-      } else if (sortParam === 'jobs') {
-        filtered.sort((a, b) => b.completedJobsCount - a.completedJobsCount);
-      } else {
-        filtered.sort((a, b) => b.rating - a.rating);
-      }
-
-      setProfessionals(filtered);
-      setTotalCount(filtered.length);
-    };
 
     fetchPros();
 
@@ -926,27 +541,24 @@ export const BrowseProfessionalsPage: React.FC = () => {
                     
                     {/* Hourly Rate */}
                     <div className="text-neutral-900 font-black text-sm">
-                      ₹{pro.hourlyRate > 0 ? pro.hourlyRate.toLocaleString('en-IN') : '500'} / hr
+                      {pro.hourlyRate > 0 ? `₹${pro.hourlyRate.toLocaleString('en-IN')} / hr` : 'Rate on request'}
                     </div>
 
                     {/* Job Success / Rating */}
                     <div className="flex items-center gap-1.5 text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/80">
                       <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />
-                      <span className="font-extrabold text-neutral-900">
-                        {pro.rating > 0 ? pro.rating.toFixed(1) : '4.9'}
-                      </span>
-                      <span className="text-neutral-500 font-medium">
-                        ({pro.reviewsCount > 0 ? pro.reviewsCount : '24'} reviews)
-                      </span>
+                      {pro.reviewsCount > 0 ? (<>
+                      <span className="font-extrabold text-neutral-900">{pro.rating > 0 ? pro.rating.toFixed(1) : '—'}</span>
+                      <span className="text-neutral-500 font-medium">({pro.reviewsCount} reviews)</span>
+                      </>) : <span className="font-bold text-emerald-800">New on Vaziro</span>}
                     </div>
 
                     {/* Completed Jobs */}
+                    {pro.completedJobsCount > 0 && (
                     <div className="text-neutral-600">
-                      <span className="font-bold text-neutral-900">
-                        {pro.completedJobsCount > 0 ? pro.completedJobsCount : '30'}
-                      </span>{' '}
-                      completed jobs
+                      <span className="font-bold text-neutral-900">{pro.completedJobsCount}</span>{' '}completed jobs
                     </div>
+                    )}
 
                     {/* Top Rated Pill */}
                     <div className="flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200/80">
@@ -956,7 +568,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
 
                     {/* Years of Experience */}
                     <div className="text-neutral-500 font-medium">
-                      {pro.yearsOfExperience > 0 ? `${pro.yearsOfExperience}+ yrs exp` : '5+ yrs exp'}
+                      {pro.yearsOfExperience > 0 ? `${pro.yearsOfExperience}+ yrs exp` : ''}
                     </div>
 
                   </div>
@@ -1017,7 +629,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
                           </span>
                         </div>
                         <Link
-                          to={`/post-requirement?prefProfessional=${pro.id}&category=${pro.category?.name || ''}`}
+                          to={quoteLink(pro)}
                           className="text-[11px] font-bold text-[#108a00] hover:text-[#14a800] hover:underline shrink-0"
                         >
                           Hire to Unlock &rarr;
@@ -1032,7 +644,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
                       Zero platform commission · 100% Escrow protected
                     </span>
                     <Link
-                      to={`/post-requirement?prefProfessional=${pro.id}&category=${pro.category?.name || ''}`}
+                      to={quoteLink(pro)}
                       className="font-bold text-neutral-900 hover:text-emerald-700 flex items-center gap-1 transition"
                     >
                       <span>Request Quote / Hire</span>

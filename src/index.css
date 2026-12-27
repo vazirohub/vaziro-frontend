@@ -34,6 +34,13 @@ body {
 
 button, input, select, textarea { font: inherit; }
 
+/* Native date/time inputs overflow narrow mobile containers without this. */
+input[type="date"], input[type="time"], input[type="datetime-local"] {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
 h1, h2, h3, h4, h5, h6 {
   font-family: 'Geist', 'Plus Jakarta Sans', system-ui, sans-serif;
   text-wrap: balance;

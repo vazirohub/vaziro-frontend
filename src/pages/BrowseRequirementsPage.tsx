@@ -6,6 +6,7 @@ import { Search, MapPin, ShieldCheck, Coins, Send, X, Clock, Calendar, AlertCirc
 import { Link, useSearchParams } from 'react-router-dom';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { AddCreditsModal } from '../components/AddCreditsModal';
+import { dedupeRequirements } from '../utils/professionals';
 
 export const BrowseRequirementsPage: React.FC = () => {
   const { user, isAuthenticated, openAuthModal } = useAuth();
@@ -67,7 +68,7 @@ export const BrowseRequirementsPage: React.FC = () => {
       ]);
 
       if (reqRes.data?.data) {
-        setRequirements(reqRes.data.data);
+        setRequirements(dedupeRequirements(reqRes.data.data));
       }
       if (catRes.data?.data) {
         setCategories(catRes.data.data);
@@ -555,7 +556,7 @@ export const BrowseRequirementsPage: React.FC = () => {
                     value={estimatedTimeline}
                     onChange={(e) => setEstimatedTimeline(e.target.value)}
                     placeholder="e.g. 3 days / 2 hours daily"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs"
+                    className="w-full min-w-0 max-w-full box-border px-3 py-2 border border-gray-300 rounded-lg text-xs"
                     required
                   />
                 </div>
@@ -569,7 +570,7 @@ export const BrowseRequirementsPage: React.FC = () => {
                   type="date"
                   value={proposedStartDate}
                   onChange={(e) => setProposedStartDate(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs"
+                  className="w-full min-w-0 max-w-full box-border px-3 py-2 border border-gray-300 rounded-lg text-xs"
                 />
               </div>
 
@@ -582,7 +583,7 @@ export const BrowseRequirementsPage: React.FC = () => {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Introduce yourself, your credentials, and why you are the best fit..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs"
+                  className="w-full min-w-0 max-w-full box-border px-3 py-2 border border-gray-300 rounded-lg text-xs"
                   required
                 />
               </div>
@@ -596,7 +597,7 @@ export const BrowseRequirementsPage: React.FC = () => {
                   value={scopeSummary}
                   onChange={(e) => setScopeSummary(e.target.value)}
                   placeholder="Specific tasks, hygiene standards, equipment provided..."
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs"
+                  className="w-full min-w-0 max-w-full box-border px-3 py-2 border border-gray-300 rounded-lg text-xs"
                 />
               </div>
 

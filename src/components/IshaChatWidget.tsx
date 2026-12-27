@@ -254,7 +254,7 @@ export const IshaChatWidget: React.FC = () => {
     <>
       {/* Floating Launcher Button */}
       {!isOpen && (
-        <div className="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-40">
+        <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-6 right-4 md:right-6 z-40">
           <button
             type="button"
             onClick={() => setIsOpen(true)}
@@ -275,7 +275,7 @@ export const IshaChatWidget: React.FC = () => {
 
       {/* Floating Chat Modal Window */}
       {isOpen && (
-        <div className="fixed bottom-20 md:bottom-6 right-2 sm:right-6 z-50 w-[calc(100vw-1rem)] sm:w-[420px] max-w-[420px] h-[580px] max-h-[calc(100vh-120px)] bg-white rounded-3xl shadow-2xl border border-neutral-200 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-6 duration-200">
+        <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] lg:bottom-6 right-2 sm:right-6 z-50 w-[calc(100vw-1rem)] sm:w-[420px] max-w-[420px] h-[580px] max-h-[calc(100vh-120px)] bg-white rounded-3xl shadow-2xl border border-neutral-200 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-6 duration-200">
           {/* Header */}
           <div className="bg-neutral-900 text-white p-3.5 sm:p-4 flex items-center justify-between border-b border-neutral-800 shrink-0">
             <div className="flex items-center gap-2.5">

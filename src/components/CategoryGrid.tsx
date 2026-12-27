@@ -6,63 +6,20 @@ import { useAuth } from '../context/AuthContext';
 import {
   ArrowRight,
   Sparkles,
-  Star,
-  Users,
   ShieldCheck,
 } from 'lucide-react';
 
-const categoryMeta: Record<
-  string,
-  { photo: string; prosCount: string; rateHint: string; rating: string }
-> = {
-  'elderly-caregiver': {
-    photo: 'https://images.unsplash.com/photo-1582750433449-648ed127bb54?auto=format&fit=crop&w=800&q=80',
-    prosCount: '160+ Pros',
-    rateHint: 'From ₹15,000/mo',
-    rating: '4.9',
-  },
-  'physiotherapist': {
-    photo: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=800&q=80',
-    prosCount: '90+ Pros',
-    rateHint: 'From ₹600/session',
-    rating: '5.0',
-  },
-  'home-nurse': {
-    photo: 'https://images.unsplash.com/photo-1607613009820-a29f7bb81c04?auto=format&fit=crop&w=800&q=80',
-    prosCount: '110+ Pros',
-    rateHint: 'From ₹18,000/mo',
-    rating: '4.9',
-  },
-  'home-cook-chef': {
-    photo: 'https://images.unsplash.com/photo-1589302168068-964664d93dc0?auto=format&fit=crop&w=800&q=80',
-    prosCount: '140+ Pros',
-    rateHint: 'From ₹7,000/mo',
-    rating: '4.8',
-  },
-  'home-tutor': {
-    photo: 'https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&w=800&q=80',
-    prosCount: '200+ Pros',
-    rateHint: 'From ₹400/hr',
-    rating: '4.9',
-  },
-  'fitness-trainer': {
-    photo: 'https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=800&q=80',
-    prosCount: '75+ Pros',
-    rateHint: 'From ₹500/session',
-    rating: '4.9',
-  },
-  'yoga-trainer': {
-    photo: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80',
-    prosCount: '80+ Pros',
-    rateHint: 'From ₹450/session',
-    rating: '5.0',
-  },
-  'baby-caregiver-japa-maid': {
-    photo: 'https://images.unsplash.com/photo-1544126592-807ade215a0b?auto=format&fit=crop&w=800&q=80',
-    prosCount: '65+ Pros',
-    rateHint: 'From ₹20,000/mo',
-    rating: '4.9',
-  },
+const categoryPhotos: Record<string, string> = {
+  'elderly-caregiver': '/assets/categories/elderly-caregiver.jpg',
+  'physiotherapist': '/assets/categories/physiotherapist.jpg',
+  'home-nurse': '/assets/categories/home-nurse.jpg',
+  'home-cook-chef': '/assets/categories/home-cook-chef.jpg',
+  'home-tutor': '/assets/categories/home-tutor.jpg',
+  'fitness-trainer': '/assets/categories/fitness-trainer.jpg',
+  'yoga-trainer': '/assets/categories/yoga-trainer.jpg',
+  'yoga-instructor': '/assets/categories/yoga-instructor.jpg',
+  'baby-caregiver-japa-maid': '/assets/categories/baby-caregiver-japa-maid.jpg',
+  'nanny-baby-care': '/assets/categories/nanny-baby-care.jpg',
 };
 
 export const CategoryGrid: React.FC = () => {
@@ -131,12 +88,7 @@ export const CategoryGrid: React.FC = () => {
           /* Cards Grid */
           <div className="grid grid-cols-2 gap-3.5 sm:gap-6 lg:grid-cols-4">
             {categories.map((cat) => {
-              const meta = categoryMeta[cat.slug] || {
-                photo: 'https://images.unsplash.com/photo-1582750433449-648ed127bb54?auto=format&fit=crop&w=800&q=80',
-                prosCount: '50+ Pros',
-                rateHint: 'Transparent Rates',
-                rating: '4.9',
-              };
+              const photo = categoryPhotos[cat.slug] || '/videos/hero-poster.jpg';
 
               return (
                 <div
@@ -153,23 +105,20 @@ export const CategoryGrid: React.FC = () => {
                   className="group cursor-pointer bg-white rounded-2xl overflow-hidden border border-neutral-200 hover:border-emerald-400 shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
                 >
                   {/* Photo Container */}
-                  <div className="relative h-36 sm:h-48 w-full overflow-hidden bg-neutral-900">
+                  <div className="relative h-36 sm:h-48 w-full overflow-hidden bg-neutral-200">
                     <img
-                      src={meta.photo}
+                      src={photo}
                       alt={cat.name}
                       loading="lazy"
+                      onError={(e) => { if (!e.currentTarget.src.endsWith('/videos/hero-poster.jpg')) e.currentTarget.src = '/videos/hero-poster.jpg'; }}
                       className="h-full w-full object-cover object-center group-hover:scale-108 transition-transform duration-500 ease-out"
                     />
                     
                     {/* Dark gradient for text legibility */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/80 via-neutral-950/20 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/45 via-transparent to-transparent" />
 
                     {/* Top Badges */}
-                    <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1 bg-white/90 backdrop-blur-md text-neutral-900 font-extrabold text-[10px] px-2 py-0.5 rounded-full shadow-xs">
-                        <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                        <span>{meta.rating}</span>
-                      </span>
+                    <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-end">
 
                       <span className="inline-flex items-center gap-1 bg-neutral-950/70 backdrop-blur-md text-emerald-400 font-bold text-[10px] px-2 py-0.5 rounded-full">
                         <ShieldCheck className="w-3 h-3" />
@@ -177,15 +126,6 @@ export const CategoryGrid: React.FC = () => {
                       </span>
                     </div>
 
-                    {/* Bottom Photo Overlay Info */}
-                    <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between text-white">
-                      <span className="text-[10px] font-bold text-white/90 bg-neutral-950/60 backdrop-blur-xs px-2 py-0.5 rounded-md">
-                        {meta.prosCount}
-                      </span>
-                      <span className="text-[10px] font-bold text-[#c9f27d] bg-neutral-950/60 backdrop-blur-xs px-2 py-0.5 rounded-md">
-                        {meta.rateHint}
-                      </span>
-                    </div>
                   </div>
 
                   {/* Card Content Footer */}

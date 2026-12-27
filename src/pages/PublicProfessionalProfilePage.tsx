@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { PublicProfessionalProfile } from '../types';
+import { quoteLink } from '../utils/professionals';
 import {
   ShieldCheck,
   Star,
@@ -132,6 +133,10 @@ export const PublicProfessionalProfilePage: React.FC = () => {
     reviews,
   } = profile;
 
+  const loadedReviews = reviews || [];
+  const displayedReviewsCount = loadedReviews.length;
+  const hasReviews = displayedReviewsCount > 0;
+
   // Availability badge
   const getAvailabilityBadge = () => {
     if (availabilityStatus === 'AVAILABLE') {
@@ -165,7 +170,7 @@ export const PublicProfessionalProfilePage: React.FC = () => {
         <nav className="flex items-center gap-2 text-xs font-medium text-slate-500">
           <Link to="/" className="hover:text-slate-900 transition">Home</Link>
           <ChevronRight className="w-3.5 h-3.5" />
-          <Link to="/requirements" className="hover:text-slate-900 transition">Professionals</Link>
+          <Link to="/professionals" className="hover:text-slate-900 transition">Professionals</Link>
           <ChevronRight className="w-3.5 h-3.5" />
           <span className="text-slate-900 font-bold truncate">{name}</span>
         </nav>
@@ -265,7 +270,7 @@ export const PublicProfessionalProfilePage: React.FC = () => {
                 </button>
 
                 <Link
-                  to={`/post-requirement?prefProfessional=${profile.id}&category=${category?.name || ''}`}
+                  to={quoteLink(profile)}
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition cursor-pointer"
                 >
                   <span>Request Quote</span>
@@ -283,8 +288,8 @@ export const PublicProfessionalProfilePage: React.FC = () => {
               <div className="text-xs text-slate-500 font-medium">Customer Rating</div>
               <div className="text-base font-black text-slate-900 flex items-center justify-center gap-1 mt-0.5">
                 <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                {rating > 0 ? rating.toFixed(1) : 'New'}
-                <span className="text-xs text-slate-400 font-normal">({reviewsCount})</span>
+                {hasReviews && rating > 0 ? rating.toFixed(1) : 'New'}
+                {hasReviews && <span className="text-xs text-slate-400 font-normal">({displayedReviewsCount})</span>}
               </div>
             </div>
 
@@ -402,22 +407,22 @@ export const PublicProfessionalProfilePage: React.FC = () => {
               <div className="flex items-center justify-between">
                 <h2 className="text-base font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
                   <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                  Client Reviews ({reviewsCount})
+                  {hasReviews ? `Client Reviews (${displayedReviewsCount})` : 'Client Reviews — No reviews yet'}
                 </h2>
-                {rating > 0 && (
+                {hasReviews && rating > 0 && (
                   <span className="text-xs font-bold text-slate-600">
                     Average: <span className="text-slate-900 font-black">{rating.toFixed(1)} / 5.0</span>
                   </span>
                 )}
               </div>
 
-              {reviews.length === 0 ? (
+              {loadedReviews.length === 0 ? (
                 <div className="p-6 text-center rounded-2xl bg-slate-50 border border-slate-100 text-xs text-slate-500 font-medium">
                   No client reviews yet. Be the first to hire and leave a review for {name}!
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {reviews.map((rev) => (
+                  {loadedReviews.map((rev) => (
                     <div
                       key={rev.id}
                       className="p-4 rounded-2xl bg-slate-50/80 border border-slate-100 space-y-1.5"
@@ -513,7 +518,7 @@ export const PublicProfessionalProfilePage: React.FC = () => {
                   Phone and email are hidden to prevent spam and maintain Vaziro Payment Protection. Details unlock automatically once you hire {name}.
                 </p>
                 <Link
-                  to={`/post-requirement?prefProfessional=${profile.id}&category=${category?.name || ''}`}
+                  to={quoteLink(profile)}
                   className="inline-flex items-center justify-center w-full bg-[#108a00] hover:bg-[#14a800] text-white font-bold text-xs py-2.5 rounded-xl shadow-xs transition cursor-pointer"
                 >
                   Hire to Unlock Contact
@@ -607,7 +612,7 @@ export const PublicProfessionalProfilePage: React.FC = () => {
                 Post your requirement and receive direct quotes with Vaziro Payment Protection.
               </p>
               <Link
-                to={`/post-requirement?prefProfessional=${profile.id}&category=${category?.name || ''}`}
+                to={quoteLink(profile)}
                 className="inline-flex items-center justify-center w-full bg-white hover:bg-emerald-50 text-emerald-950 font-bold text-xs uppercase tracking-wider py-3 rounded-2xl shadow transition cursor-pointer"
               >
                 Hire / Request Quote

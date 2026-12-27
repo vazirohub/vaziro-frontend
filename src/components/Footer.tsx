@@ -6,11 +6,12 @@ const footerGroups = [
   {
     title: 'Explore services',
     links: [
-      { label: 'Care & companionship', href: '/requirements' },
-      { label: 'Home nursing', href: '/requirements' },
-      { label: 'Physiotherapy', href: '/requirements' },
-      { label: 'Cooking & household', href: '/requirements' },
-      { label: 'Tutoring & fitness', href: '/requirements' },
+      { label: 'Care & companionship', href: '/professionals?category=elderly-caregiver' },
+      { label: 'Home nursing', href: '/professionals?category=home-nurse' },
+      { label: 'Physiotherapy', href: '/professionals?category=physiotherapist' },
+      { label: 'Cooking & household', href: '/professionals?category=home-cook-chef' },
+      { label: 'Home tutoring', href: '/professionals?category=home-tutor' },
+      { label: 'Fitness training', href: '/professionals?category=fitness-trainer' },
       { label: 'Browse all requests', href: '/requirements' },
     ],
   },
@@ -36,6 +37,7 @@ const footerGroups = [
     title: 'Vaziro',
     links: [
       { label: 'About us', href: '/about' },
+      { label: 'FAQs', href: '/#faq' },
       { label: 'Terms & conditions', href: '/terms' },
       { label: 'Privacy policy', href: '/privacy' },
       { label: 'Refund policy', href: '/refund-policy' },

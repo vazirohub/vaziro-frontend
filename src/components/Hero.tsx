@@ -76,8 +76,10 @@ export const Hero: React.FC = () => {
       <div className="w-full max-w-[1480px] mx-auto px-0 sm:px-6 lg:px-8">
         
         {/* ================= HERO VIDEO BANNER CARD ================= */}
-        <div className="relative rounded-none sm:rounded-[2.25rem] lg:rounded-[2.5rem] overflow-hidden bg-neutral-950 shadow-none sm:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] min-h-[540px] h-[calc(100svh-65px)] max-h-[640px] lg:h-auto lg:min-h-[540px] flex flex-col justify-end lg:justify-center">
+        <div className="relative rounded-none sm:rounded-[2.25rem] lg:rounded-[2.5rem] overflow-hidden bg-neutral-800 shadow-none sm:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] min-h-[540px] h-[calc(100svh-65px)] max-h-[640px] lg:h-auto lg:min-h-[540px] flex flex-col justify-end lg:justify-center">
           
+          {/* Poster behind video so the hero is never a black box while/if video loads */}
+          <img src="/videos/hero-poster.jpg" alt="" aria-hidden="true" className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none" />
           {/* Autoplay Looping Background Video */}
           <video
             autoPlay
@@ -93,11 +95,11 @@ export const Hero: React.FC = () => {
 
           {/* Gradients */}
           {/* Mobile: Fades from transparent at top (showing video) to deep black at bottom */}
-          <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/85 via-55% to-transparent lg:hidden pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/80 via-neutral-950/45 via-55% to-transparent lg:hidden pointer-events-none" />
           
           {/* Desktop: Left-to-right cinematic dark gradient */}
-          <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-neutral-950 via-neutral-950/85 via-50% to-transparent pointer-events-none" />
-          <div className="hidden lg:block absolute inset-0 bg-gradient-to-t from-neutral-950/70 via-transparent to-neutral-950/30 pointer-events-none" />
+          <div className="hidden lg:block absolute inset-0 bg-gradient-to-r from-neutral-950/85 via-neutral-950/55 via-50% to-transparent pointer-events-none" />
+          <div className="hidden lg:block absolute inset-0 bg-gradient-to-t from-neutral-950/40 via-transparent to-neutral-950/10 pointer-events-none" />
 
           {/* Website Grid Aligned Container (Matches max-w-7xl px-4 sm:px-6 lg:px-8 of the website) */}
           <div className="relative z-10 w-full max-w-7xl mx-auto px-5 pb-24 pt-4 sm:px-8 sm:pb-24 lg:px-8 lg:py-12">
