@@ -12,15 +12,15 @@ export const TrustBadges: React.FC = () => {
   const trustPillars = [
     {
       icon: Lock,
-      title: '100% Escrow Protection',
+      title: 'Escrow milestone protection',
       desc: 'Your payment is safely held in escrow. Funds are only released to the professional after you approve milestone completion.',
-      badge: 'Zero Risk Guarantee',
+      badge: 'Pay on approval',
     },
     {
       icon: ShieldCheck,
       title: 'DigiLocker Verified Pros',
-      desc: 'All independent professionals undergo Aadhaar, government ID verification, and qualification credentials screening.',
-      badge: '100% ID Checked',
+      desc: 'Professionals can verify identity through DigiLocker; verified profiles carry a clear badge so you can check before you hire.',
+      badge: 'ID badge shown',
     },
     {
       icon: Award,
@@ -37,10 +37,10 @@ export const TrustBadges: React.FC = () => {
   ];
 
   const liveStats = [
-    { value: '12,500+', label: 'Verified Service Hours Delivered' },
-    { value: '4.9 / 5', label: 'Average Client Satisfaction' },
-    { value: '100%', label: 'DigiLocker ID Checked' },
-    { value: '₹0 Fee', label: 'To Post & Compare Quotes' },
+    { value: '₹0', label: 'To post a request and compare quotes' },
+    { value: 'Direct', label: 'Chat with professionals, no broker in between' },
+    { value: 'Badge', label: 'DigiLocker-verified profiles are clearly marked' },
+    { value: 'Milestone', label: 'Payment released after you approve the work' },
   ];
 
   return (
@@ -67,13 +67,13 @@ export const TrustBadges: React.FC = () => {
         </div>
 
         {/* 4 Pillars Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+        <div className="vz-grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
           {trustPillars.map((pillar) => {
             const Icon = pillar.icon;
             return (
               <div
                 key={pillar.title}
-                className="group relative bg-[#fcfbf8] hover:bg-white rounded-2xl p-6 border border-neutral-200/80 hover:border-emerald-300 transition-all duration-200 hover:shadow-xl hover:-translate-y-0.5 flex flex-col justify-between"
+                className="vz-card vz-card-hover group relative bg-[#fcfbf8] p-6 hover:bg-white"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
@@ -93,7 +93,7 @@ export const TrustBadges: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-neutral-200/50 flex items-center gap-1.5 text-[11px] font-bold text-[#108a00]">
+                <div className="mt-auto flex items-center gap-1.5 border-t border-neutral-200/50 pt-3 text-[11px] font-bold text-[#108a00]">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Guaranteed on every contract</span>
                 </div>
@@ -103,9 +103,9 @@ export const TrustBadges: React.FC = () => {
         </div>
 
         {/* Live Marketplace Stats Strip */}
-        <div className="mt-12 pt-8 border-t border-neutral-200/80 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+        <div className="mt-12 grid grid-cols-2 gap-4 border-t border-neutral-200/80 pt-8 text-center sm:gap-6 lg:grid-cols-4">
           {liveStats.map((stat) => (
-            <div key={stat.label} className="p-3">
+            <div key={stat.label} className="rounded-[20px] border border-[#e3e8dd] bg-[#fcfbf8] px-3 py-5">
               <div className="text-2xl sm:text-3xl font-black text-neutral-900 tracking-tight">
                 {stat.value}
               </div>

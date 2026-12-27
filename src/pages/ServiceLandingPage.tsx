@@ -52,7 +52,7 @@ export const ServiceLandingPage: React.FC = () => {
             <h3 className="mt-8 text-lg font-extrabold text-[#10241e]">Areas served across Delhi NCR</h3>
             <p className="mt-2 text-sm leading-7 text-[#42564c] sm:text-base">{c.areas}</p>
           </article>
-          <aside className="h-fit rounded-3xl border border-[#e7e8df] bg-[#f7faf3] p-6">
+          <aside className="vz-card h-fit bg-[#f7faf3] p-6">
             <h3 className="text-lg font-extrabold text-[#10241e]">Who usually hires a {s.name.toLowerCase()}?</h3>
             <ul className="mt-4 space-y-3">
               {c.whoNeeds.map((w) => <li key={w} className="flex gap-2.5 text-sm leading-relaxed text-[#37473f]"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#108a00]" />{w}</li>)}
@@ -68,9 +68,9 @@ export const ServiceLandingPage: React.FC = () => {
           <h2 className="mt-3.5 text-2xl font-extrabold leading-tight tracking-tight text-[#10241e] sm:text-3xl lg:text-4xl">
             What a {s.name.toLowerCase()} on Vaziro can help with
           </h2>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+          <ul className="vz-grid mt-8 sm:grid-cols-2">
             {(c?.includesDetailed ?? s.includes.map((i) => ({ title: i, desc: '' }))).map((i) => (
-              <li key={i.title} className="flex gap-3 rounded-2xl border border-[#e7e8df] bg-[#fffefa] p-5 transition hover:-translate-y-0.5 hover:border-[#c5d5a8] hover:shadow-lg">
+              <li key={i.title} className="vz-card vz-card-hover flex-row gap-3 bg-[#fffefa] p-5">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#108a00]" />
                 <span><span className="block text-sm font-bold text-[#10241e] sm:text-base">{i.title}</span>{i.desc && <span className="mt-1 block text-sm leading-relaxed text-[#52665d]">{i.desc}</span>}</span>
               </li>
@@ -98,7 +98,7 @@ export const ServiceLandingPage: React.FC = () => {
           <h2 className="mt-3.5 text-2xl font-extrabold leading-tight tracking-tight text-[#10241e] sm:text-3xl lg:text-4xl">
             Hire a {s.name.toLowerCase()} in three simple steps.
           </h2>
-          <div className="relative mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+          <div className="vz-grid relative mt-10 grid-cols-1 md:grid-cols-3">
             {[
               { title: '1. Post free', body: `Describe your ${s.name.toLowerCase()} need, city in Delhi NCR and timings. Posting a requirement on Vaziro is free.`, action: 'Post a request for free', href: `/post-requirement?category=${s.category}`, icon: ClipboardList },
               { title: '2. Compare verified quotations', body: 'Independent professionals respond with profiles and quotations. Chat directly and check DigiLocker verification badges.', action: `Browse ${s.name.toLowerCase()} profiles`, href: `/professionals?category=${s.category}`, icon: MessagesSquare },
@@ -106,7 +106,7 @@ export const ServiceLandingPage: React.FC = () => {
             ].map((step, index) => {
               const Icon = step.icon;
               return (
-                <article key={step.title} className="relative flex flex-col justify-between rounded-2xl border border-[#e7e8df] bg-[#fffefa] p-6 transition hover:-translate-y-1 hover:border-[#c5d5a8] hover:shadow-xl">
+                <article key={step.title} className="vz-card vz-card-hover relative justify-between bg-[#fffefa] p-6">
                   <div>
                     <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-xl bg-[#e9efdd] text-[#668044]">
                       <Icon className="h-6 w-6" aria-hidden="true" />
@@ -128,12 +128,12 @@ export const ServiceLandingPage: React.FC = () => {
       {c && (
       <section className="border-b border-[#dce6df] bg-[#f7faf3] py-14 sm:py-16">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:px-6 md:grid-cols-2 lg:px-8">
-          <article className="rounded-3xl border border-[#e7e8df] bg-white p-6 sm:p-8">
+          <article className="vz-card p-6 sm:p-8">
             <h2 className="text-xl font-extrabold text-[#10241e] sm:text-2xl">What affects the price of a {s.name.toLowerCase()}?</h2>
             <p className="mt-3 text-sm leading-7 text-[#52665d]">Every professional on Vaziro sets their own rate and there is no placement commission, so compare quotations for your exact requirement. These factors usually decide the final quote:</p>
             <ul className="mt-4 space-y-3">{c.priceFactors.map((f) => <li key={f} className="flex gap-2.5 text-sm leading-relaxed text-[#37473f]"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#108a00]" />{f}</li>)}</ul>
           </article>
-          <article className="rounded-3xl border border-[#e7e8df] bg-white p-6 sm:p-8">
+          <article className="vz-card p-6 sm:p-8">
             <h2 className="text-xl font-extrabold text-[#10241e] sm:text-2xl">Safety and verification before you hire</h2>
             <p className="mt-3 text-sm leading-7 text-[#52665d]">Vaziro profiles show the verification badges each professional has completed, including DigiLocker identity verification where available. Before confirming anyone at home:</p>
             <ul className="mt-4 space-y-3">{c.safety.map((f) => <li key={f} className="flex gap-2.5 text-sm leading-relaxed text-[#37473f]"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#108a00]" />{f}</li>)}</ul>
@@ -145,19 +145,19 @@ export const ServiceLandingPage: React.FC = () => {
           <h2 className="text-2xl font-extrabold tracking-tight text-[#10241e] sm:text-3xl">{s.name} in Delhi NCR — common questions</h2>
           <div className="mt-8 space-y-3">
             {(c?.faqs ?? s.faqs).map((f) => (
-              <details key={f.q} className="rounded-2xl border border-[#e7e8df] bg-[#fffefa] p-5 shadow-sm open:border-[#c5d5a8]">
+              <details key={f.q} className="rounded-[20px] border border-[#e3e8dd] bg-[#fffefa] p-5 shadow-sm open:border-[#c5d5a8]">
                 <summary className="cursor-pointer list-none font-bold text-[#10241e]">{f.q}</summary>
                 <p className="mt-2 text-sm leading-relaxed text-[#52665d]">{f.a}</p>
               </details>
             ))}
           </div>
           <h2 className="mt-14 text-2xl font-extrabold tracking-tight text-[#10241e] sm:text-3xl">More home services in Delhi NCR</h2>
-          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+          <ul className="vz-grid mt-6 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
             {SEO_SERVICES.filter((x) => x.path !== s.path).map((x) => (
               <li key={x.path}>
-                <Link to={`/services/${x.path}`} className="group block overflow-hidden rounded-2xl border border-[#e7e8df] bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg">
-                  <img src={x.image} alt={x.imageAlt} width={600} height={400} loading="lazy" decoding="async" className="aspect-[3/2] w-full object-cover transition duration-500 group-hover:scale-105" />
-                  <span className="block px-3.5 py-3 text-sm font-bold text-[#10241e]">{x.keyword.replace(' in Delhi NCR', '')} in Delhi NCR</span>
+                <Link to={`/services/${x.path}`} className="vz-card vz-card-hover group">
+                  <img src={x.image} alt={x.imageAlt} width={600} height={400} loading="lazy" decoding="async" className="vz-card-img transition duration-500 group-hover:scale-105" />
+                  <span className="vz-card-body justify-center p-4 text-sm font-bold text-[#10241e]">{x.keyword.replace(' in Delhi NCR', '')} in Delhi NCR</span>
                 </Link>
               </li>
             ))}

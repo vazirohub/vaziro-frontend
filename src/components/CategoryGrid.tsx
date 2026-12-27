@@ -22,6 +22,19 @@ const categoryPhotos: Record<string, string> = {
   'nanny-baby-care': '/assets/categories/nanny-baby-care.webp',
 };
 
+// Shown if the categories API is slow or unavailable, so the section
+// never renders as an empty gap. Slugs match the live categories.
+const fallbackCategories = [
+  { id: 'fb-elderly', slug: 'elderly-caregiver', name: 'Elderly Caregiver', description: 'Daily support, companionship and mobility help for senior parents at home.' },
+  { id: 'fb-nurse', slug: 'home-nurse', name: 'Home Nurse', description: 'Injections, dressing, vitals and post-discharge nursing care at home.' },
+  { id: 'fb-physio', slug: 'physiotherapist', name: 'Physiotherapist', description: 'Rehabilitation and pain-relief physiotherapy sessions at home.' },
+  { id: 'fb-cook', slug: 'home-cook-chef', name: 'Home Cook / Chef', description: 'Fresh daily meals cooked in your kitchen, to your taste.' },
+  { id: 'fb-tutor', slug: 'home-tutor', name: 'Home Tutor', description: 'School subjects, boards and exam preparation at home.' },
+  { id: 'fb-japa', slug: 'baby-caregiver-japa-maid', name: 'Baby Caregiver / Japa Maid', description: 'Newborn and mother care in the first weeks after delivery.' },
+  { id: 'fb-fitness', slug: 'fitness-trainer', name: 'Fitness Trainer', description: 'Personal training and strength sessions at home.' },
+  { id: 'fb-yoga', slug: 'yoga-trainer', name: 'Yoga Trainer', description: 'Yoga, breathing and flexibility sessions at home.' },
+] as Category[];
+
 export const CategoryGrid: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
@@ -64,7 +77,7 @@ export const CategoryGrid: React.FC = () => {
               Pre-verified home & personal care experts.
             </h2>
             <p className="mt-2 text-sm sm:text-base text-neutral-600 max-w-2xl font-normal">
-              Compare transparent quotes from independent professionals across Delhi, Noida, and Gurugram with 100% Escrow protection.
+              Compare transparent quotes from independent professionals across Delhi, Noida, and Gurugram, with milestone payment protection.
             </p>
           </div>
 
@@ -79,15 +92,15 @@ export const CategoryGrid: React.FC = () => {
 
         {/* Loading Skeleton */}
         {isLoading ? (
-          <div className="grid grid-cols-2 gap-3.5 sm:gap-6 lg:grid-cols-4">
+          <div className="vz-grid grid-cols-2 lg:grid-cols-4">
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="h-80 rounded-2xl bg-neutral-200/70 animate-pulse" />
+              <div key={i} className="vz-skeleton h-72 rounded-[20px]" />
             ))}
           </div>
         ) : (
           /* Cards Grid */
-          <div className="grid grid-cols-2 gap-3.5 sm:gap-6 lg:grid-cols-4">
-            {categories.map((cat) => {
+          <div className="vz-grid grid-cols-2 lg:grid-cols-4">
+            {(categories.length ? categories : fallbackCategories).map((cat) => {
               const photo = categoryPhotos[cat.slug] || '/videos/hero-poster.webp';
 
               return (
@@ -102,10 +115,10 @@ export const CategoryGrid: React.FC = () => {
                       handleCategoryClick(cat.slug);
                     }
                   }}
-                  className="group cursor-pointer bg-white rounded-2xl overflow-hidden border border-neutral-200 hover:border-emerald-400 shadow-2xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
+                  className="vz-card vz-card-hover group cursor-pointer"
                 >
                   {/* Photo Container */}
-                  <div className="relative h-36 sm:h-48 w-full overflow-hidden bg-neutral-200">
+                  <div className="relative w-full overflow-hidden bg-neutral-100">
                     <img
                       src={photo}
                       alt={`${cat.name} professional at home in Delhi NCR`}
@@ -114,7 +127,7 @@ export const CategoryGrid: React.FC = () => {
                       width={900}
                       height={675}
                       onError={(e) => { if (!e.currentTarget.src.endsWith('/videos/hero-poster.webp')) e.currentTarget.src = '/videos/hero-poster.webp'; }}
-                      className="h-full w-full object-cover object-center group-hover:scale-108 transition-transform duration-500 ease-out"
+                      className="vz-card-img object-center transition-transform duration-500 ease-out group-hover:scale-105"
                     />
                     
                     {/* Dark gradient for text legibility */}
@@ -132,17 +145,17 @@ export const CategoryGrid: React.FC = () => {
                   </div>
 
                   {/* Card Content Footer */}
-                  <div className="p-3.5 sm:p-4 flex flex-col justify-between flex-1 bg-white">
+                  <div className="vz-card-body p-4 sm:p-5">
                     <div>
-                      <h3 className="font-extrabold text-sm sm:text-base text-neutral-900 group-hover:text-[#108a00] transition-colors truncate">
+                      <h3 className="vz-card-title line-clamp-2 min-h-[2.5rem] transition-colors group-hover:text-[#108a00] sm:text-base">
                         {cat.name}
                       </h3>
-                      <p className="text-[11px] sm:text-xs text-neutral-500 line-clamp-2 mt-1 leading-snug">
+                      <p className="vz-card-text line-clamp-2 text-xs sm:text-sm">
                         {cat.description || 'Pre-verified independent professionals ready to assist.'}
                       </p>
                     </div>
 
-                    <div className="mt-3 pt-2.5 border-t border-neutral-100 flex items-center justify-between text-[11px] font-bold text-[#108a00]">
+                    <div className="vz-card-foot whitespace-nowrap text-xs sm:text-sm">
                       <span>{isProfessional && !isAdmin ? 'Browse jobs' : 'Find professionals'}</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                     </div>

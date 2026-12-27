@@ -408,7 +408,7 @@ export const BrowseRequirementsPage: React.FC = () => {
             return (
               <article
                 key={req.id}
-                className={`rounded-2xl border bg-white p-5 shadow-sm transition hover:border-emerald-300 hover:shadow-md sm:p-6 ${req.isBoosted ? 'border-amber-300' : 'border-[#e0e7e2]'}`}
+                className={`vz-card vz-card-hover p-5 sm:p-6 ${req.isBoosted ? '!border-amber-300' : ''}`}
               >
                 <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_210px]">
                   <div className="min-w-0">

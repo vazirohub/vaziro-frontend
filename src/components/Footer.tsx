@@ -39,7 +39,7 @@ const footerGroups = [
     title: 'Vaziro',
     links: [
       { label: 'About us', href: '/about' },
-      { label: 'Blog', href: '/blog' },
+      { label: 'Blog — home care guides', href: '/blog' },
       { label: 'FAQs', href: '/#faq' },
       { label: 'Terms & conditions', href: '/terms' },
       { label: 'Privacy policy', href: '/privacy' },
@@ -62,6 +62,9 @@ export const Footer: React.FC = () => (
           <p className="mt-4 max-w-lg text-sm leading-6 text-[#c0d0c2]">
             A local marketplace helping families and independent professionals find the right fit for home and personal care.
           </p>
+          <Link to="/blog" className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full border border-white/25 px-4 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-white">
+            Read the Vaziro blog <ArrowRight className="h-4 w-4 text-[#c9f27d]" />
+          </Link>
           <div className="mt-5 flex flex-wrap items-center gap-2" aria-label="Current service areas">
             <span className="mr-1 inline-flex items-center gap-1.5 text-xs font-semibold text-[#c0d0c2]"><MapPin className="h-3.5 w-3.5 text-[#c9f27d]" /> Delhi NCR</span>
             {serviceAreas.map((area) => <span key={area} className="rounded-full border border-white/15 px-2.5 py-1 text-[11px] text-[#dce5da]">{area}</span>)}
@@ -78,7 +81,7 @@ export const Footer: React.FC = () => (
         </div>
       </div>
 
-      <nav aria-label="Footer navigation" className="grid grid-cols-1 gap-x-8 gap-y-9 border-b border-white/15 py-9 sm:grid-cols-2 sm:py-10 lg:grid-cols-4">
+      <nav aria-label="Footer navigation" className="grid grid-cols-2 items-start gap-x-6 gap-y-9 border-b border-white/15 py-9 sm:gap-x-8 sm:py-10 lg:grid-cols-4">
         {footerGroups.map((group) => (
           <section key={group.title}>
             <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-[#c9f27d]">{group.title}</h2>

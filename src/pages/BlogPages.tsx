@@ -9,14 +9,14 @@ const DATE = '27 December 2026';
 const readMins = (b: BlogPost) => Math.max(3, Math.round(blogWordCount(b) / 200));
 
 const Card: React.FC<{ b: BlogPost }> = ({ b }) => (
-  <article className="overflow-hidden rounded-3xl border border-[#e7e8df] bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
-    <Link to={`/blog/${b.slug}`} className="block">
-      <img src={blogImage(b.slug)} alt={b.imageAlt} loading="lazy" decoding="async" width={800} height={500} className="aspect-[8/5] w-full object-cover" />
-      <div className="p-5">
+  <article className="vz-card vz-card-hover">
+    <Link to={`/blog/${b.slug}`} className="flex h-full flex-col">
+      <img src={blogImage(b.slug)} alt={b.imageAlt} loading="lazy" decoding="async" width={800} height={500} className="vz-card-img" />
+      <div className="vz-card-body">
         <p className="text-xs font-bold uppercase tracking-wide text-[#108a00]">{b.category}</p>
-        <h3 className="mt-2 text-lg font-extrabold leading-snug text-[#10241e]">{b.title}</h3>
-        <p className="mt-2 line-clamp-3 text-sm leading-6 text-[#42564c]">{b.description}</p>
-        <p className="mt-4 flex items-center gap-3 text-xs font-semibold text-[#6b7d72]">
+        <h3 className="vz-card-title mt-2 line-clamp-2 min-h-[3rem] text-lg text-[#10241e]">{b.title}</h3>
+        <p className="vz-card-text line-clamp-3 text-[#42564c]">{b.description}</p>
+        <p className="vz-card-meta text-[#6b7d72]">
           <span className="inline-flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />{DATE}</span>
           <span className="inline-flex items-center gap-1"><Clock3 className="h-3.5 w-3.5" />{readMins(b)} min read</span>
         </p>
@@ -51,7 +51,7 @@ export const BlogIndexPage: React.FC = () => {
         </div>
       </section>
       <section className="py-12 sm:py-16">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-3 lg:px-8">
+        <div className="vz-container vz-grid sm:grid-cols-2 lg:grid-cols-3">
           {posts.map((b) => <Card key={b.slug} b={b} />)}
         </div>
       </section>
