@@ -42,7 +42,7 @@ export const FeaturedProfessionals: React.FC<{ category?: string; serviceName?: 
               {serviceName ? `${serviceName} professionals in Delhi NCR.` : 'Featured professionals in Delhi NCR.'}
             </h2>
             <p className="mt-2 text-sm sm:text-base text-neutral-600 max-w-2xl font-normal">
-              Review transparent profiles and hire with 100% Escrow milestone security.
+              Review transparent profiles and hire with escrow milestone security.
             </p>
           </div>
           <Link to={category ? `/professionals?category=${category}` : "/professionals"} className="text-xs sm:text-sm font-bold text-[#108a00] hover:text-[#14a800] hover:underline flex items-center gap-1.5 shrink-0 self-start md:self-end">
@@ -51,12 +51,12 @@ export const FeaturedProfessionals: React.FC<{ category?: string; serviceName?: 
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="vz-grid grid-cols-1 lg:grid-cols-2">
           {pros.map((pro) => {
             const profileHref = `/professionals/${pro.slug || pro.id}`;
             const showAvatar = pro.avatarUrl && !brokenAvatars[pro.id];
             return (
-              <div key={pro.id} className="bg-[#fcfbf8] hover:bg-white rounded-2xl border border-neutral-200/80 hover:border-emerald-300 p-5 sm:p-6 transition-all duration-200 hover:shadow-xl hover:-translate-y-0.5 flex flex-col justify-between">
+              <div key={pro.id} className="vz-card vz-card-hover bg-[#fcfbf8] p-5 hover:bg-white sm:p-6">
                 <div>
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-start gap-3.5 min-w-0">
@@ -148,13 +148,13 @@ export const FeaturedProfessionals: React.FC<{ category?: string; serviceName?: 
           })}
         </div>
 
-        <div className="mt-10 p-4 sm:p-5 rounded-2xl bg-emerald-50 border border-emerald-200/90 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-[20px] border border-emerald-200/90 bg-emerald-50 p-5 sm:flex-row sm:p-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white text-[#108a00] flex items-center justify-center shrink-0 shadow-2xs">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <div className="font-extrabold text-sm text-emerald-950">100% Escrow Milestone Guarantee</div>
+              <div className="font-extrabold text-sm text-emerald-950">Escrow milestone protection</div>
               <div className="text-xs text-emerald-800">You only release payment once you inspect and approve the completed service.</div>
             </div>
           </div>

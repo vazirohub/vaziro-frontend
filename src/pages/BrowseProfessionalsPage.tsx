@@ -431,7 +431,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
                 {[0,1,2].map(i=>(<div key={i} className="bg-white rounded-3xl border border-neutral-200 p-6 space-y-4"><div className="flex gap-4"><div className="vz-skeleton w-16 h-16 rounded-2xl"/><div className="flex-1 space-y-2"><div className="vz-skeleton h-5 w-1/2 rounded"/><div className="vz-skeleton h-4 w-1/3 rounded"/></div></div><div className="vz-skeleton h-4 w-full rounded"/><div className="vz-skeleton h-10 w-40 rounded-xl"/></div>))}
               </div>
             ) : professionals.length === 0 ? (
-              <div className="bg-white rounded-3xl border border-dashed border-neutral-300 p-8 sm:p-12 text-center space-y-4">
+              <div className="rounded-[20px] border border-dashed border-neutral-300 bg-white p-8 text-center space-y-4 sm:p-12">
                 <div className="w-14 h-14 rounded-2xl bg-neutral-100 flex items-center justify-center mx-auto text-neutral-400">
                   <UserCheck className="w-7 h-7" />
                 </div>
@@ -452,7 +452,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
               professionals.map((pro) => (
                 <div
                   key={pro.id}
-                  className="group bg-white rounded-3xl border border-neutral-200 hover:border-neutral-300 shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 p-5 sm:p-7 space-y-4"
+                  className="vz-card vz-card-hover group space-y-4 p-5 sm:p-6"
                 >
                   
                   {/* TOP ROW: AVATAR, NAME, TITLE, BADGE, AND VIEW PROFILE BUTTON */}

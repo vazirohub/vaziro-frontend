@@ -155,7 +155,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           {/* 3 Step Cards */}
-          <div className="relative grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+          <div className="vz-grid relative grid-cols-1 md:grid-cols-3">
             <div className="pointer-events-none absolute left-[16%] right-[16%] top-12 hidden h-0.5 bg-[#cbd9ce] md:block" />
             
             {(workflowRole === 'CUSTOMER'
@@ -210,7 +210,7 @@ export const HomePage: React.FC = () => {
               return (
                 <article
                   key={step.title}
-                  className="group relative rounded-2xl border border-[#e7e8df] bg-[#fffefa] p-6 transition-all duration-200 hover:-translate-y-1 hover:border-[#c5d5a8] hover:shadow-xl flex flex-col justify-between"
+                  className="vz-card vz-card-hover group relative justify-between bg-[#fffefa] p-6"
                 >
                   <div>
                     <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-xl bg-[#e9efdd] text-[#668044]">

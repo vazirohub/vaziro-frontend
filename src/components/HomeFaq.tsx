@@ -87,7 +87,7 @@ export const HomeFaq: React.FC = () => {
               Learn how posting requirements, background verification, escrow milestone holding, and direct hiring work on Vaziro.
             </p>
 
-            <div className="mt-6 p-5 rounded-2xl bg-white border border-neutral-200/80 shadow-xs space-y-3">
+            <div className="vz-card mt-6 space-y-3 p-5">
               <div className="flex items-center gap-2 text-xs font-bold text-neutral-900">
                 <ShieldCheck className="w-4 h-4 text-[#108a00]" />
                 <span>100% Escrow Milestone Protected</span>
@@ -113,7 +113,7 @@ export const HomeFaq: React.FC = () => {
               return (
                 <div
                   key={faq.question}
-                  className="bg-white rounded-2xl border border-neutral-200/80 transition-all duration-200 overflow-hidden shadow-2xs hover:border-emerald-300"
+                  className="overflow-hidden rounded-[20px] border border-[#e3e8dd] bg-white shadow-sm transition hover:border-emerald-300"
                 >
                   <button
                     type="button"

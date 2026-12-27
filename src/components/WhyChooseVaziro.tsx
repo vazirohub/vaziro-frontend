@@ -15,12 +15,12 @@ export const WhyChooseVaziro: React.FC = () => {
     },
     {
       feature: 'Background & Identity Verification',
-      vaziro: '100% DigiLocker checked: Government Aadhaar, PAN & credentials verification.',
+      vaziro: 'DigiLocker-verified profiles carry a clear badge you can check before hiring.',
       traditional: 'Unverified photocopies or oral references with no real background check.',
     },
     {
       feature: 'Payment Security & Protection',
-      vaziro: '100% Escrow Milestone Protection. Funds released only after you approve quality.',
+      vaziro: 'Escrow milestone protection. Funds released only after you approve quality.',
       traditional: 'Advance cash or UPI payments with zero refund recourse if they leave.',
     },
     {
@@ -54,7 +54,7 @@ export const WhyChooseVaziro: React.FC = () => {
         </div>
 
         {/* Comparison Table / Grid */}
-        <div className="bg-white rounded-3xl border border-neutral-200/90 shadow-sm overflow-hidden">
+        <div className="overflow-hidden rounded-[20px] border border-[#e3e8dd] bg-white shadow-sm">
           {/* Table Header */}
           <div className="grid grid-cols-1 md:grid-cols-12 border-b border-neutral-200 bg-neutral-50/80 text-xs font-bold">
             <div className="md:col-span-4 p-4 sm:p-5 text-neutral-500 uppercase tracking-wider">

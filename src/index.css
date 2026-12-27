@@ -87,3 +87,33 @@ button:active, a:active { transform: translateY(0.5px); }
 @keyframes vz-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 .vz-skeleton { background: linear-gradient(90deg,#eceee6 25%,#f7f8f2 50%,#eceee6 75%); background-size:200% 100%; animation: vz-shimmer 1.4s infinite; }
 @media (max-width:1023px){ main { padding-bottom: calc(9.5rem + env(safe-area-inset-bottom)) !important; } }
+
+/* ===== Vaziro card design system 2026-12-27 =====
+   One card language everywhere: same radius, border, shadow,
+   padding rhythm, image ratio and pinned footer alignment. */
+@layer components {
+  .vz-container { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
+  .vz-section { @apply py-12 sm:py-16 lg:py-20; }
+  .vz-eyebrow { @apply inline-flex items-center gap-1.5 rounded-full border border-emerald-200/80 bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-900; }
+  .vz-h2 { @apply text-2xl font-extrabold tracking-tight text-neutral-900 sm:text-3xl lg:text-4xl; }
+  .vz-lead { @apply mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 sm:text-base; }
+  .vz-card {
+    @apply flex h-full flex-col overflow-hidden rounded-[20px] border border-[#e3e8dd] bg-white;
+    box-shadow: 0 1px 2px rgba(24,62,51,.05), 0 10px 30px -22px rgba(24,62,51,.35);
+  }
+  .vz-card-hover { @apply transition duration-200 hover:-translate-y-0.5 hover:border-emerald-300; }
+  .vz-card-hover:hover { box-shadow: 0 2px 4px rgba(24,62,51,.06), 0 18px 38px -22px rgba(24,62,51,.45); }
+  .vz-card-img { @apply aspect-[16/10] w-full object-cover; }
+  .vz-card-body { @apply flex flex-1 flex-col p-5; }
+  .vz-card-title { @apply text-base font-extrabold leading-snug text-neutral-900; }
+  .vz-card-text { @apply mt-1.5 text-sm leading-relaxed text-neutral-600; }
+  .vz-card-meta { @apply mt-auto flex items-center gap-3 pt-4 text-xs font-semibold text-neutral-500; }
+  .vz-card-foot { @apply mt-auto flex items-center justify-between gap-3 border-t border-neutral-100 pt-3.5 text-sm font-bold text-[#108a00]; }
+  .vz-chip { @apply inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-[11px] font-bold text-neutral-700; }
+  .vz-btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition; }
+  .vz-btn-primary { @apply vz-btn bg-[#108a00] text-white hover:bg-[#0d7500]; }
+  .vz-btn-ghost { @apply vz-btn border border-neutral-300 bg-white text-neutral-800 hover:border-emerald-400 hover:text-[#108a00]; }
+  .vz-grid { @apply grid gap-4 sm:gap-5 lg:gap-6; }
+}
+/* Equal-height rows: grid children stretch, cards fill */
+.vz-grid > * { min-width: 0; }

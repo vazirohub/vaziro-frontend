@@ -456,6 +456,10 @@ export const Navbar: React.FC = () => {
                   )}
                 </div>
 
+                <Link to="/blog" className="flex items-center gap-1 rounded-lg px-3 py-2 transition-colors hover:bg-neutral-50 hover:text-[#108a00]">
+                  <span>Blog</span>
+                </Link>
+
                 {/* 3. Why Vaziro ▾ */}
                 <div className="relative">
                   <button
@@ -1337,6 +1341,12 @@ export const Navbar: React.FC = () => {
                       )}
                     </div>
                   )}
+                </div>
+
+                <div className="border-b border-neutral-100 pb-1">
+                  <Link to="/blog" onClick={() => setMobileMenuOpen(false)} className="flex w-full items-center justify-between py-2.5 text-left text-sm font-semibold text-neutral-900">
+                    <span>Blog</span>
+                  </Link>
                 </div>
 
                 {/* 3. Why Vaziro Accordion */}
