@@ -31,6 +31,8 @@ const PhoneOtpModal = React.lazy(() => import('./components/PhoneOtpModal').then
 const IshaChatWidget = React.lazy(() => import('./components/IshaChatWidget').then((m) => ({ default: m.IshaChatWidget })));
 const WorkflowPreviewPage = React.lazy(() => import('./pages/WorkflowPreviewPage').then((m) => ({ default: m.WorkflowPreviewPage })));
 const ServiceLandingPage = React.lazy(() => import('./pages/ServiceLandingPage').then((m) => ({ default: m.ServiceLandingPage })));
+const BlogIndexPage = React.lazy(() => import('./pages/BlogPages').then((m) => ({ default: m.BlogIndexPage })));
+const BlogPostPage = React.lazy(() => import('./pages/BlogPages').then((m) => ({ default: m.BlogPostPage })));
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { initNativeApp } from './utils/nativeApp';
@@ -65,6 +67,7 @@ const AppShell: React.FC = () => {
       '/chat': 'Chat | Vaziro',
       '/admin': 'Admin | Vaziro',
       '/workflow-preview': 'How Vaziro Works | Vaziro',
+      '/blog': 'Home Care Blog | Vaziro',
     };
     // Reset canonical/robots so SPA navigation never inherits the previous
     // page's values (e.g. home canonical or 404 noindex on a legal page).
@@ -117,6 +120,8 @@ const AppShell: React.FC = () => {
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/professionals" element={<BrowseProfessionalsPage />} />
               <Route path="/services/:servicePath" element={<ServiceLandingPage />} />
+              <Route path="/blog" element={<BlogIndexPage />} />
+              <Route path="/blog/:slug" element={<BlogPostPage />} />
               <Route path="/talent" element={<Navigate to="/professionals" replace />} />
               <Route path="/professionals/:idOrSlug" element={<PublicProfessionalProfilePage />} />
               <Route path="/professional/:idOrSlug" element={<PublicProfessionalProfilePage />} />

@@ -39,6 +39,7 @@ const footerGroups = [
     title: 'Vaziro',
     links: [
       { label: 'About us', href: '/about' },
+      { label: 'Blog', href: '/blog' },
       { label: 'FAQs', href: '/#faq' },
       { label: 'Terms & conditions', href: '/terms' },
       { label: 'Privacy policy', href: '/privacy' },
