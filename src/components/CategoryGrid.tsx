@@ -10,16 +10,16 @@ import {
 } from 'lucide-react';
 
 const categoryPhotos: Record<string, string> = {
-  'elderly-caregiver': '/assets/categories/elderly-caregiver-polo.webp',
-  'physiotherapist': '/assets/categories/physiotherapist-polo.webp',
-  'home-nurse': '/assets/categories/home-nurse-polo.webp',
-  'home-cook-chef': '/assets/categories/home-cook-chef-polo.webp',
-  'home-tutor': '/assets/categories/home-tutor-polo.webp',
-  'fitness-trainer': '/assets/categories/fitness-trainer-polo.webp',
-  'yoga-trainer': '/assets/categories/yoga-trainer-polo.webp',
-  'yoga-instructor': '/assets/categories/yoga-instructor-polo.webp',
-  'baby-caregiver-japa-maid': '/assets/categories/baby-caregiver-japa-maid-polo.webp',
-  'nanny-baby-care': '/assets/categories/nanny-baby-care-polo.webp',
+  'elderly-caregiver': '/assets/categories/elderly-caregiver-polo-natural.webp',
+  'physiotherapist': '/assets/categories/physiotherapist-polo-natural.webp',
+  'home-nurse': '/assets/categories/home-nurse-polo-natural.webp',
+  'home-cook-chef': '/assets/categories/home-cook-chef-polo-natural.webp',
+  'home-tutor': '/assets/categories/home-tutor-polo-natural.webp',
+  'fitness-trainer': '/assets/categories/fitness-trainer-polo-natural.webp',
+  'yoga-trainer': '/assets/categories/yoga-trainer-polo-natural.webp',
+  'yoga-instructor': '/assets/categories/yoga-instructor-polo-natural.webp',
+  'baby-caregiver-japa-maid': '/assets/categories/baby-caregiver-japa-maid-polo-natural.webp',
+  'nanny-baby-care': '/assets/categories/nanny-baby-care-polo-natural.webp',
 };
 
 // Shown if the categories API is slow or unavailable, so the section
@@ -101,7 +101,7 @@ export const CategoryGrid: React.FC = () => {
           /* Cards Grid */
           <div className="vz-grid grid-cols-2 lg:grid-cols-4">
             {(categories.length ? categories : fallbackCategories).map((cat) => {
-              const photo = categoryPhotos[cat.slug] || '/videos/hero-poster-polo.webp';
+              const photo = categoryPhotos[cat.slug] || '/videos/hero-poster-polo-natural.webp';
 
               return (
                 <div
@@ -126,7 +126,7 @@ export const CategoryGrid: React.FC = () => {
                       decoding="async"
                       width={900}
                       height={675}
-                      onError={(e) => { if (!e.currentTarget.src.endsWith('/videos/hero-poster-polo.webp')) e.currentTarget.src = '/videos/hero-poster-polo.webp'; }}
+                      onError={(e) => { if (!e.currentTarget.src.endsWith('/videos/hero-poster-polo-natural.webp')) e.currentTarget.src = '/videos/hero-poster-polo-natural.webp'; }}
                       className="vz-card-img object-center transition-transform duration-500 ease-out group-hover:scale-105"
                     />
                     
