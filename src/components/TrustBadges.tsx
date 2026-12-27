@@ -6,7 +6,6 @@ import {
   Sparkles,
   Lock,
   CheckCircle2,
-  Users,
 } from 'lucide-react';
 
 export const TrustBadges: React.FC = () => {

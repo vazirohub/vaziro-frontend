@@ -4,26 +4,16 @@ import { api } from '../services/api';
 import {
   User as UserIcon,
   ShieldCheck,
-  Lock,
   Camera,
   CheckCircle2,
   AlertCircle,
   Loader2,
   MapPin,
-  Briefcase,
-  IndianRupee,
-  Sparkles,
   ExternalLink,
   Copy,
   Check,
-  Calendar,
-  Clock,
-  Layers,
-  Award,
   Globe,
-  Sliders,
   Eye,
-  BookOpen,
   X,
   RotateCw,
   Mail,
@@ -569,7 +559,7 @@ export const ProfilePage: React.FC = () => {
 
   const handlePreviewPublicProfile = () => {
     const url = `/professionals/${slug || user?.professionalProfile?.id || user?.id}`;
-    window.open(url, '_blank');
+    window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const userInitials = `${firstName[0] || 'V'}${lastName[0] || ''}`.toUpperCase();
@@ -1698,7 +1688,7 @@ export const ProfilePage: React.FC = () => {
                 </div>
               )}
 
-              {contactDevOtpHint && (
+              {import.meta.env.DEV && contactDevOtpHint && (
                 <div className="p-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-mono text-center">
                   QA helper code: <strong>{contactDevOtpHint}</strong>
                 </div>

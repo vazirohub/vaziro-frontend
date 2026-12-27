@@ -8,8 +8,6 @@ import {
   Route,
   Search,
   BadgeCheck,
-  WalletCards,
-  BriefcaseBusiness,
   CheckCircle2,
   Sparkles,
   ShieldCheck,

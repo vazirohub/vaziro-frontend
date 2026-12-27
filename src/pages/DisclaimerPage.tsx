@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, ShieldCheck, HeartPulse } from 'lucide-react';
+import { AlertTriangle, HeartPulse } from 'lucide-react';
 
 export const DisclaimerPage: React.FC = () => {
   return (

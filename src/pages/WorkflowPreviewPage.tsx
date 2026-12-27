@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   ArrowRight,
   BriefcaseBusiness,
-  CheckCircle2,
   ClipboardList,
   MessageSquareText,
   Search,

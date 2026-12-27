@@ -1,19 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { api } from '../services/api';
-import { Requirement, Quotation, BoostPackage, DetailedCreditWallet, Job } from '../types';
+import {
+  Requirement,
+  Quotation,
+  BoostPackage,
+  DetailedCreditWallet,
+  Job,
+} from '../types';
 import { useAuth } from '../context/AuthContext';
 import {
   ShieldCheck,
   MapPin,
-  IndianRupee,
   Star,
   CheckCircle2,
   Sparkles,
-  MessageSquare,
-  Phone,
   Clock,
-  Briefcase,
   AlertCircle,
   ThumbsUp,
   XCircle,
@@ -23,7 +25,6 @@ import {
   Trash2,
   Coins,
   Send,
-  Calendar,
   ArrowRight,
   RefreshCw,
   Award,
@@ -740,10 +741,12 @@ export const RequirementDetailPage: React.FC = () => {
               {boostPackages.map((pkg) => {
                 const isSelected = selectedBoostPkg?.id === pkg.id;
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={pkg.id}
+                    aria-pressed={isSelected}
                     onClick={() => setSelectedBoostPkg(pkg)}
-                    className={`p-4 rounded-2xl border transition cursor-pointer flex items-center justify-between ${
+                    className={`w-full text-left p-4 rounded-2xl border transition cursor-pointer flex items-center justify-between ${
                       isSelected
                         ? 'border-amber-500 bg-amber-50/50 ring-2 ring-amber-400/30'
                         : 'border-gray-200 hover:border-gray-300'
@@ -762,7 +765,7 @@ export const RequirementDetailPage: React.FC = () => {
                     <div className="text-right">
                       <span className="text-lg font-black text-gray-900">₹{pkg.price}</span>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>

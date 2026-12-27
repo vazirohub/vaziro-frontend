@@ -1,7 +1,14 @@
 import React, { useState } from 'react';
 import { api } from '../services/api';
 import { CallRequest } from '../types';
-import { Phone, Calendar, Clock, X, Loader2, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import {
+  Phone,
+  Calendar,
+  Clock,
+  X,
+  Loader2,
+  ShieldCheck,
+} from 'lucide-react';
 
 interface CallRequestModalProps {
   isOpen: boolean;

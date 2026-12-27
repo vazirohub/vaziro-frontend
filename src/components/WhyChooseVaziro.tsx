@@ -3,9 +3,6 @@ import {
   CheckCircle2,
   XCircle,
   ShieldCheck,
-  Zap,
-  Lock,
-  IndianRupee,
   Sparkles,
 } from 'lucide-react';
 

@@ -1,24 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
-import { Requirement, Job, DetailedCreditWallet, Quotation } from '../types';
+import {
+  Requirement,
+  Job,
+  DetailedCreditWallet,
+  Quotation,
+} from '../types';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   ShieldCheck,
-  IndianRupee,
   Briefcase,
   Coins,
-  Clock,
   PlusCircle,
-  MapPin,
   ChevronRight,
-  CheckCircle2,
   User as UserIcon,
   Search,
   CreditCard,
   History,
-  RotateCcw,
-  Sparkles,
   ArrowUpRight,
   ArrowRight,
   FileText,

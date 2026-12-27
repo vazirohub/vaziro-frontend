@@ -5,7 +5,6 @@ import {
   RefreshCw,
   ArrowLeft,
   Headphones,
-  ShieldAlert,
   HelpCircle,
 } from 'lucide-react';
 

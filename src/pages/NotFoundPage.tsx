@@ -4,7 +4,7 @@ import { SEOHead } from '../components/SEOHead';
 
 export const NotFoundPage: React.FC = () => (
   <div className="mx-auto flex max-w-xl flex-col items-center px-5 py-20 text-center">
-    <SEOHead title="Page Not Found | Vaziro" description="The page you are looking for does not exist on Vaziro." canonical="https://vaziro.in/404" />
+    <SEOHead title="Page Not Found | Vaziro" description="The page you are looking for does not exist on Vaziro." canonical="" robots="noindex, follow" />
     <p className="text-6xl font-black text-[#10241e]">404</p>
     <h1 className="mt-4 text-2xl font-bold text-[#10241e]">This page could not be found</h1>
     <p className="mt-2 text-sm text-neutral-600">

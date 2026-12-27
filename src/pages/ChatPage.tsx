@@ -1,10 +1,14 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useMemo,
+} from 'react';
 import { api } from '../services/api';
 import { ChatThread, Message, CallRequest } from '../types';
 import { useAuth } from '../context/AuthContext';
 import {
   initSocket,
-  getSocket,
   joinConversationRoom,
   leaveConversationRoom,
   sendTypingStart,
@@ -17,8 +21,6 @@ import {
   Send,
   ShieldCheck,
   Phone,
-  User,
-  Clock,
   AlertCircle,
   Paperclip,
   Check,
@@ -31,11 +33,8 @@ import {
   ArrowLeft,
   FileText,
   Download,
-  Calendar,
   X,
   Loader2,
-  CheckCircle2,
-  XCircle,
 } from 'lucide-react';
 
 export const ChatPage: React.FC = () => {
@@ -521,6 +520,7 @@ export const ChatPage: React.FC = () => {
               <input
                 type="text"
                 value={searchQuery}
+                  aria-label="Search conversations"
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search chats, jobs or names..."
                 className="w-full pl-9 pr-3 py-2 bg-white border border-gray-200 rounded-xl text-xs placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
@@ -866,17 +866,21 @@ export const ChatPage: React.FC = () => {
                               const isImg = att.fileType?.startsWith('image/') || att.fileUrl.match(/\.(jpeg|jpg|png|webp)$/i);
                               if (isImg) {
                                 return (
-                                  <div
+                                  <button
+                                    type="button"
                                     key={att.id}
+                                    aria-label={`Preview attachment ${att.fileName || ''}`.trim()}
                                     className="cursor-pointer overflow-hidden rounded-xl border border-black/10 bg-black/5 hover:opacity-95 transition"
                                     onClick={() => setPreviewImage(att.fileUrl)}
                                   >
                                     <img
                                       src={att.fileUrl}
                                       alt={att.fileName || 'Attachment'}
+                                      loading="lazy"
+                                      decoding="async"
                                       className="max-h-60 w-auto rounded-lg object-cover"
                                     />
-                                  </div>
+                                  </button>
                                 );
                               }
                               return (
@@ -1035,6 +1039,7 @@ export const ChatPage: React.FC = () => {
                 <input
                   type="text"
                   value={newMessage}
+                    aria-label="Type your message"
                   onChange={handleInputChange}
                   placeholder="Type your message..."
                   className="min-w-0 min-h-11 flex-1 rounded-lg border border-gray-300 px-3 text-base focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 placeholder-gray-400"

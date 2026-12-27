@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Lock, Eye } from 'lucide-react';
+import { Lock } from 'lucide-react';
 
 export const PrivacyPolicyPage: React.FC = () => {
   return (

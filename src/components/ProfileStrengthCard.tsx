@@ -1,6 +1,6 @@
 import React from 'react';
 import { ProfileStrengthResult } from '../types';
-import { Sparkles, ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
 
 interface ProfileStrengthCardProps {
   strength: ProfileStrengthResult | null;

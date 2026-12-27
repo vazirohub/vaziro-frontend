@@ -19,17 +19,12 @@ import {
   CreditCard,
   RefreshCw,
   Clock,
-  AlertCircle,
   Info,
-  CheckCircle2,
-  Calendar,
   Layers,
   History,
   RotateCcw,
   ExternalLink,
   Wallet,
-  Filter,
-  ArrowRight,
 } from 'lucide-react';
 import { openRazorpayCheckout } from '../utils/razorpay';
 

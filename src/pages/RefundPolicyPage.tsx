@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, RefreshCw, AlertCircle } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 
 export const RefundPolicyPage: React.FC = () => {
   return (
