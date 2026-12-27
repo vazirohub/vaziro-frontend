@@ -315,6 +315,7 @@ export const DashboardPage: React.FC = () => {
               <Link
                 to={`/professionals/${user.professionalProfile?.slug || user.professionalProfile?.id || user.id}`}
                 target="_blank"
+                rel="noopener noreferrer"
                 className="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1"
               >
                 <span>Preview Public View</span>

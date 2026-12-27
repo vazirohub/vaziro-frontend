@@ -1,4 +1,4 @@
-# Vaziro™ (https://vaziro.com)
+# Vaziro™ (https://vaziro.in)
 > India's Premier Marketplace for Verified Independent Personal & Home Care Professionals
 
 ## Overview
@@ -28,9 +28,9 @@ Vaziro is a verified two-sided online marketplace in India (operating across Del
 - Ghaziabad (Indirapuram, Vaishali, Raj Nagar Extension)
 
 ## Core Website URLs
-- Home: https://vaziro.com/
-- Browse Professionals: https://vaziro.com/professionals
-- Post a Requirement (Free): https://vaziro.com/post-requirement
-- Browse Service Requests: https://vaziro.com/requirements
-- How It Works (Workflow): https://vaziro.com/workflow-preview
-- About Vaziro: https://vaziro.com/about
+- Home: https://vaziro.in/
+- Browse Professionals: https://vaziro.in/professionals
+- Post a Requirement (Free): https://vaziro.in/post-requirement
+- Browse Service Requests: https://vaziro.in/requirements
+- How It Works (Workflow): https://vaziro.in/workflow-preview
+- About Vaziro: https://vaziro.in/about

@@ -111,7 +111,7 @@ export const LoginPage: React.FC = () => {
               id="login-identifier"
               type="text"
               autoComplete="username"
-              placeholder="name@example.com or 9876543210"
+              placeholder="Email or 9876543210"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
               className="min-h-12 w-full rounded-md border border-[#dfe2d9] bg-white px-3 text-base font-medium text-[#2e3930] placeholder:text-[#8b928c] outline-none transition focus:border-[#78935f] focus:ring-2 focus:ring-[#7a945f]/20"

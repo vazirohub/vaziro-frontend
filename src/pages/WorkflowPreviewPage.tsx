@@ -89,7 +89,7 @@ export const WorkflowPreviewPage: React.FC = () => {
       <SEOHead
         title="How Vaziro Works — Transparent Milestones & 100% Escrow Protection"
         description="Learn how the Vaziro verified workflow connects customers and independent service professionals across Delhi NCR with escrow milestone protection and zero commission."
-        canonical="https://vaziro.com/workflow-preview"
+        canonical="https://vaziro.in/workflow-preview"
         keywords="how vaziro works, escrow milestone protection, verified service workflow, Delhi NCR"
       />
       <div className="mx-auto max-w-5xl">

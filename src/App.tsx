@@ -1,36 +1,37 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { PhoneOtpModal } from './components/PhoneOtpModal';
 import { HomePage } from './pages/HomePage';
-import { DashboardPage } from './pages/DashboardPage';
-import { PostRequirementPage } from './pages/PostRequirementPage';
-import { BrowseRequirementsPage } from './pages/BrowseRequirementsPage';
-import { RequirementDetailPage } from './pages/RequirementDetailPage';
-import { JobTrackerPage } from './pages/JobTrackerPage';
-import { CreditsWalletPage } from './pages/CreditsWalletPage';
-import { ChatPage } from './pages/ChatPage';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
-import { AboutUsPage } from './pages/AboutUsPage';
-import { TermsPage } from './pages/TermsPage';
-import { PrivacyPolicyPage } from './pages/PrivacyPolicyPage';
-import { RefundPolicyPage } from './pages/RefundPolicyPage';
-import { DisclaimerPage } from './pages/DisclaimerPage';
-import { ProfilePage } from './pages/ProfilePage';
-import { PaymentSuccessPage } from './pages/PaymentSuccessPage';
-import { PaymentFailedPage } from './pages/PaymentFailedPage';
-import { LoginPage } from './pages/LoginPage';
-import { SignupPage } from './pages/SignupPage';
-import { DigiLockerCallbackPage } from './pages/DigiLockerCallbackPage';
-import { PublicProfessionalProfilePage } from './pages/PublicProfessionalProfilePage';
-import { BrowseProfessionalsPage } from './pages/BrowseProfessionalsPage';
+const DashboardPage = React.lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const PostRequirementPage = React.lazy(() => import('./pages/PostRequirementPage').then((m) => ({ default: m.PostRequirementPage })));
+const BrowseRequirementsPage = React.lazy(() => import('./pages/BrowseRequirementsPage').then((m) => ({ default: m.BrowseRequirementsPage })));
+const RequirementDetailPage = React.lazy(() => import('./pages/RequirementDetailPage').then((m) => ({ default: m.RequirementDetailPage })));
+const JobTrackerPage = React.lazy(() => import('./pages/JobTrackerPage').then((m) => ({ default: m.JobTrackerPage })));
+const CreditsWalletPage = React.lazy(() => import('./pages/CreditsWalletPage').then((m) => ({ default: m.CreditsWalletPage })));
+const ChatPage = React.lazy(() => import('./pages/ChatPage').then((m) => ({ default: m.ChatPage })));
+const AdminDashboardPage = React.lazy(() => import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })));
+const AboutUsPage = React.lazy(() => import('./pages/AboutUsPage').then((m) => ({ default: m.AboutUsPage })));
+const TermsPage = React.lazy(() => import('./pages/TermsPage').then((m) => ({ default: m.TermsPage })));
+const PrivacyPolicyPage = React.lazy(() => import('./pages/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage })));
+const RefundPolicyPage = React.lazy(() => import('./pages/RefundPolicyPage').then((m) => ({ default: m.RefundPolicyPage })));
+const DisclaimerPage = React.lazy(() => import('./pages/DisclaimerPage').then((m) => ({ default: m.DisclaimerPage })));
+const ProfilePage = React.lazy(() => import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
+const PaymentSuccessPage = React.lazy(() => import('./pages/PaymentSuccessPage').then((m) => ({ default: m.PaymentSuccessPage })));
+const PaymentFailedPage = React.lazy(() => import('./pages/PaymentFailedPage').then((m) => ({ default: m.PaymentFailedPage })));
+const LoginPage = React.lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
+const SignupPage = React.lazy(() => import('./pages/SignupPage').then((m) => ({ default: m.SignupPage })));
+const DigiLockerCallbackPage = React.lazy(() => import('./pages/DigiLockerCallbackPage').then((m) => ({ default: m.DigiLockerCallbackPage })));
+const PublicProfessionalProfilePage = React.lazy(() => import('./pages/PublicProfessionalProfilePage').then((m) => ({ default: m.PublicProfessionalProfilePage })));
+const BrowseProfessionalsPage = React.lazy(() => import('./pages/BrowseProfessionalsPage').then((m) => ({ default: m.BrowseProfessionalsPage })));
 import { ScrollToTop } from './components/ScrollToTop';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { IshaChatWidget } from './components/IshaChatWidget';
-import { WorkflowPreviewPage } from './pages/WorkflowPreviewPage';
+const WorkflowPreviewPage = React.lazy(() => import('./pages/WorkflowPreviewPage').then((m) => ({ default: m.WorkflowPreviewPage })));
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { initNativeApp } from './utils/nativeApp';
 
 const AppShell: React.FC = () => {
@@ -48,6 +49,7 @@ const AppShell: React.FC = () => {
           <Navbar />
           <main className={`min-w-0 flex-1 bg-[#fcfbf8] ${hasMobileNavigation ? 'pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0' : 'pb-0'}`}>
             <ErrorBoundary>
+              <Suspense fallback={<div className="flex min-h-[50vh] items-center justify-center text-sm font-semibold text-neutral-500">Loading…</div>}>
               <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/workflow-preview" element={<WorkflowPreviewPage />} />
@@ -77,8 +79,9 @@ const AppShell: React.FC = () => {
               <Route path="/refund-policy" element={<RefundPolicyPage />} />
               <Route path="/disclaimer" element={<DisclaimerPage />} />
 
-              <Route path="*" element={<HomePage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
+              </Suspense>
           </ErrorBoundary>
           </main>
       <Footer />

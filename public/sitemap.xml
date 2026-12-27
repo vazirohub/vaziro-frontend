@@ -6,31 +6,31 @@
 
   <!-- Core Landing Pages -->
   <url>
-    <loc>https://vaziro.com/</loc>
+    <loc>https://vaziro.in/</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/professionals</loc>
+    <loc>https://vaziro.in/professionals</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/requirements</loc>
+    <loc>https://vaziro.in/requirements</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/post-requirement</loc>
+    <loc>https://vaziro.in/post-requirement</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/workflow-preview</loc>
+    <loc>https://vaziro.in/workflow-preview</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -38,49 +38,49 @@
 
   <!-- Service Category Directory URLs -->
   <url>
-    <loc>https://vaziro.com/professionals?category=elderly-caregiver</loc>
+    <loc>https://vaziro.in/professionals?category=elderly-caregiver</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/professionals?category=physiotherapist</loc>
+    <loc>https://vaziro.in/professionals?category=physiotherapist</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/professionals?category=home-nurse</loc>
+    <loc>https://vaziro.in/professionals?category=home-nurse</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/professionals?category=home-cook-chef</loc>
+    <loc>https://vaziro.in/professionals?category=home-cook-chef</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/professionals?category=home-tutor</loc>
+    <loc>https://vaziro.in/professionals?category=home-tutor</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/professionals?category=fitness-trainer</loc>
+    <loc>https://vaziro.in/professionals?category=fitness-trainer</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/professionals?category=yoga-trainer</loc>
+    <loc>https://vaziro.in/professionals?category=yoga-trainer</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/professionals?category=baby-caregiver-japa-maid</loc>
+    <loc>https://vaziro.in/professionals?category=baby-caregiver-japa-maid</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.85</priority>
@@ -88,31 +88,31 @@
 
   <!-- Delhi NCR City Pages -->
   <url>
-    <loc>https://vaziro.com/professionals?city=Delhi</loc>
+    <loc>https://vaziro.in/professionals?city=Delhi</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/professionals?city=Noida</loc>
+    <loc>https://vaziro.in/professionals?city=Noida</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/professionals?city=Gurugram</loc>
+    <loc>https://vaziro.in/professionals?city=Gurugram</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/professionals?city=Ghaziabad</loc>
+    <loc>https://vaziro.in/professionals?city=Ghaziabad</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/professionals?city=Greater%20Noida</loc>
+    <loc>https://vaziro.in/professionals?city=Greater%20Noida</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
@@ -120,25 +120,25 @@
 
   <!-- Legal & Trust Documentation -->
   <url>
-    <loc>https://vaziro.com/about</loc>
+    <loc>https://vaziro.in/about</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/terms</loc>
+    <loc>https://vaziro.in/terms</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/privacy</loc>
+    <loc>https://vaziro.in/privacy</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://vaziro.com/refund-policy</loc>
+    <loc>https://vaziro.in/refund-policy</loc>
     <lastmod>2026-10-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>

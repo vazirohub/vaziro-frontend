@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 
 const app = express();
+app.disable('x-powered-by');
 const PORT = process.env.PORT || 3000;
 const distPath = path.join(__dirname, 'dist');
 
@@ -17,17 +18,39 @@ if (!fs.existsSync(path.join(distPath, 'index.html'))) {
   }
 }
 
-// Serve static assets from dist with long-term immutable caching for hashed files
+// Basic security headers on every response
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(self)');
+  next();
+});
+
+// Serve static assets from dist. Only content-hashed build assets get
+// long-term immutable caching; unhashed files (robots.txt, sitemap.xml,
+// logos, videos) must stay refreshable.
 app.use(
   express.static(distPath, {
-    maxAge: '1y',
-    immutable: true,
     index: false,
+    setHeaders: (res, filePath) => {
+      if (/[/\\]assets[/\\].+-[A-Za-z0-9_-]{8,}\.(js|css|png|jpe?g|webp|svg|woff2?)$/.test(filePath)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else if (/\.(html|xml|txt)$/.test(filePath)) {
+        res.setHeader('Cache-Control', 'no-cache');
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=86400');
+      }
+    },
   })
 );
 
-// Fallback for client-side routing with no-cache on HTML so users always get the latest release
+// Fallback for client-side routing with no-cache on HTML so users always get the latest release.
+// API paths and file-like paths get a real 404 instead of the SPA shell (soft-404).
 app.get('*', (req, res) => {
+  if (req.path.startsWith('/api/') || /\.[A-Za-z0-9]{1,10}$/.test(req.path)) {
+    return res.status(404).send('Not found');
+  }
   const indexPath = path.join(distPath, 'index.html');
   if (fs.existsSync(indexPath)) {
     res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');

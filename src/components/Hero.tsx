@@ -76,7 +76,7 @@ export const Hero: React.FC = () => {
       <div className="w-full max-w-[1480px] mx-auto px-0 sm:px-6 lg:px-8">
         
         {/* ================= HERO VIDEO BANNER CARD ================= */}
-        <div className="relative rounded-none sm:rounded-[2.25rem] lg:rounded-[2.5rem] overflow-hidden bg-neutral-950 shadow-none sm:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] min-h-[540px] h-[calc(100svh-65px)] max-h-[720px] lg:h-auto lg:min-h-[540px] flex flex-col justify-end lg:justify-center">
+        <div className="relative rounded-none sm:rounded-[2.25rem] lg:rounded-[2.5rem] overflow-hidden bg-neutral-950 shadow-none sm:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.5)] min-h-[540px] h-[calc(100svh-65px)] max-h-[640px] lg:h-auto lg:min-h-[540px] flex flex-col justify-end lg:justify-center">
           
           {/* Autoplay Looping Background Video */}
           <video
@@ -84,7 +84,7 @@ export const Hero: React.FC = () => {
             loop
             muted
             playsInline
-            poster="https://images.unsplash.com/photo-1582750433449-648ed127bb54?auto=format&fit=crop&w=1600&q=80"
+            poster="/videos/hero-poster.jpg"
             className="absolute inset-0 w-full h-full object-cover object-center scale-105 pointer-events-none"
           >
             <source src="/videos/hero-care.mp4" type="video/mp4" />
@@ -100,7 +100,7 @@ export const Hero: React.FC = () => {
           <div className="hidden lg:block absolute inset-0 bg-gradient-to-t from-neutral-950/70 via-transparent to-neutral-950/30 pointer-events-none" />
 
           {/* Website Grid Aligned Container (Matches max-w-7xl px-4 sm:px-6 lg:px-8 of the website) */}
-          <div className="relative z-10 w-full max-w-7xl mx-auto px-5 pb-7 pt-4 sm:px-8 sm:pb-9 lg:px-8 lg:py-12">
+          <div className="relative z-10 w-full max-w-7xl mx-auto px-5 pb-24 pt-4 sm:px-8 sm:pb-24 lg:px-8 lg:py-12">
             <div className="max-w-2xl text-left space-y-4 sm:space-y-4.5 lg:space-y-5">
               
               {/* Hire / Work Capsule Pill Switcher */}

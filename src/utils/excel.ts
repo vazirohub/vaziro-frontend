@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+// xlsx is loaded on demand (admin export only) so it stays out of the main bundle.
 
 /**
  * Excel (.xlsx) and CSV Export Utility for Vaziro Admin Workbench
@@ -13,12 +13,13 @@ export interface ExcelColumn<T = any> {
 /**
  * Export structured data items to genuine Microsoft Excel (.xlsx) file
  */
-export const exportToExcel = <T extends Record<string, any>>(
+export const exportToExcel = async <T extends Record<string, any>>(
   filename: string,
   sheetName: string,
   columns: ExcelColumn<T>[],
   data: T[]
-): void => {
+): Promise<void> => {
+  const XLSX = await import('xlsx');
   const headers = columns.map((c) => c.header);
   const rows = data.map((item) =>
     columns.map((col) => {
@@ -53,12 +54,13 @@ export const exportToExcel = <T extends Record<string, any>>(
 /**
  * Export raw headers and 2D row array to Microsoft Excel (.xlsx) file
  */
-export const exportRawToExcel = (
+export const exportRawToExcel = async (
   filename: string,
   sheetName: string,
   headers: string[],
   rows: (string | number | boolean | null | undefined)[][]
-): void => {
+): Promise<void> => {
+  const XLSX = await import('xlsx');
   const cleanRows = rows.map((r) =>
     r.map((val) => (val === null || val === undefined ? '' : val))
   );
@@ -100,7 +102,9 @@ export const exportToCSV = (
         row
           .map((cell) => {
             if (cell === null || cell === undefined) return '""';
-            return `"${String(cell).replace(/"/g, '""')}"`;
+            // Neutralise spreadsheet formula injection (=, +, -, @ at cell start)
+            const safe = /^[=+\-@\t\r]/.test(String(cell)) ? `'${cell}` : String(cell);
+            return `"${safe.replace(/"/g, '""')}"`;
           })
           .join(',')
       ),

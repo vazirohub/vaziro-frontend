@@ -254,7 +254,7 @@ export const IshaChatWidget: React.FC = () => {
     <>
       {/* Floating Launcher Button */}
       {!isOpen && (
-        <div className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-40">
+        <div className="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-40">
           <button
             type="button"
             onClick={() => setIsOpen(true)}
