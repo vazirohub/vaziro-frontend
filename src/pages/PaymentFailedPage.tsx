@@ -34,13 +34,13 @@ export const PaymentFailedPage: React.FC = () => {
               <AlertCircle className="w-8 h-8" />
             </div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold tracking-wide uppercase mb-2">
-              Payment Incomplete
+              Payment not completed
             </span>
             <h1 className="text-2xl font-black text-slate-900 tracking-tight">
-              Payment Could Not Be Completed
+              Payment could not be completed
             </h1>
             <p className="mt-2 text-xs text-slate-500 max-w-sm mx-auto">
-              No funds have been permanently deducted. You can safely retry your transaction.
+              Your booking payment is not confirmed yet. You can try again when ready.
             </p>
           </div>
 
@@ -48,11 +48,11 @@ export const PaymentFailedPage: React.FC = () => {
           <div className="p-6 sm:p-8 space-y-5 text-left">
             <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs space-y-2">
               <div className="flex justify-between">
-                <span className="text-slate-500 font-medium">Order Reference:</span>
+                <span className="text-slate-500 font-medium">Order reference:</span>
                 <span className="font-mono font-bold text-slate-900">{orderId}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500 font-medium">Status Reason:</span>
+                <span className="text-slate-500 font-medium">What happened:</span>
                 <span className="text-rose-700 font-semibold">{reason}</span>
               </div>
             </div>
@@ -61,12 +61,12 @@ export const PaymentFailedPage: React.FC = () => {
             <div className="border border-slate-200 rounded-2xl p-4 text-xs text-slate-600 space-y-1.5">
               <p className="font-bold text-slate-800 flex items-center gap-1.5">
                 <HelpCircle className="w-4 h-4 text-slate-500" />
-                Common Reasons for Incomplete Transactions:
+                Common reasons:
               </p>
               <ul className="list-disc pl-5 space-y-1 text-[11px] text-slate-500">
-                <li>UPI App request timed out or cancelled on your mobile phone</li>
-                <li>Temporary bank OTP or server downtime</li>
-                <li>Insufficient bank balance or card international/online limits</li>
+                <li>The UPI request timed out or was cancelled on your phone</li>
+                <li>A temporary bank or OTP issue</li>
+                <li>Low balance or an online-payment limit on your card</li>
               </ul>
             </div>
 
@@ -77,7 +77,7 @@ export const PaymentFailedPage: React.FC = () => {
                 className="flex-1 bg-slate-900 hover:bg-black text-white font-bold text-xs py-3.5 px-5 rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" />
-                <span>Retry Payment Securely</span>
+                <span>Try payment again</span>
               </button>
 
               <Link
@@ -85,7 +85,7 @@ export const PaymentFailedPage: React.FC = () => {
                 className="bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs py-3.5 px-5 rounded-xl border border-slate-200 shadow-sm transition text-center flex items-center justify-center gap-1.5"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Return to Dashboard</span>
+                <span>Go to my dashboard</span>
               </Link>
             </div>
           </div>
@@ -94,14 +94,14 @@ export const PaymentFailedPage: React.FC = () => {
         {/* Support Callout */}
         <div className="text-center mt-6">
           <p className="text-xs text-slate-500">
-            If money was debited from your bank, Razorpay automatically initiates an auto-refund within 24-48 business hours.
+            If money was debited but this payment failed, your bank or payment provider usually reverses it. If it does not reflect within 5–7 business days, contact Vaziro support with the order reference.
           </p>
           <a
             href="mailto:support@vaziro.in"
             className="inline-flex items-center gap-1.5 text-xs text-emerald-600 hover:text-emerald-700 font-bold mt-2"
           >
             <Headphones className="w-3.5 h-3.5" />
-            Contact Vaziro Payment Support (support@vaziro.in)
+            Contact Vaziro support (support@vaziro.in)
           </a>
         </div>
       </div>

@@ -112,10 +112,10 @@ export const PublicProfessionalProfilePage: React.FC = () => {
           </p>
           <div className="pt-2">
             <Link
-              to="/requirements"
+              to="/professionals"
               className="inline-flex items-center justify-center w-full bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-2xl font-bold text-xs uppercase tracking-wider transition"
             >
-              Browse Services
+              See other professionals
             </Link>
           </div>
         </div>
@@ -152,6 +152,7 @@ export const PublicProfessionalProfilePage: React.FC = () => {
     reviews,
   } = profile;
 
+  const isUnavailable = availabilityStatus !== 'AVAILABLE' && availabilityStatus !== 'BUSY';
   const loadedReviews = reviews || [];
   const displayedReviewsCount = loadedReviews.length;
   const hasReviews = displayedReviewsCount > 0;
@@ -162,7 +163,7 @@ export const PublicProfessionalProfilePage: React.FC = () => {
       return (
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          Available for Hire
+          Available
         </span>
       );
     }
@@ -170,20 +171,20 @@ export const PublicProfessionalProfilePage: React.FC = () => {
       return (
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
           <span className="w-2 h-2 rounded-full bg-amber-500"></span>
-          Busy (Limited Slots)
+          Busy
         </span>
       );
     }
     return (
       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
         <span className="w-2 h-2 rounded-full bg-slate-400"></span>
-        Not Available
+        Not taking new work
       </span>
     );
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-slate-50 px-4 pb-32 pt-8 sm:px-6 lg:px-8 lg:py-8">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Navigation Breadcrumb */}
         <nav className="flex items-center gap-2 text-xs font-medium text-slate-500">
@@ -268,36 +269,45 @@ export const PublicProfessionalProfilePage: React.FC = () => {
             </div>
 
             {/* CTAs */}
-            <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto gap-3 shrink-0 pt-4 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+            <div className="flex w-full shrink-0 flex-col items-stretch justify-between gap-3 border-t border-slate-100 pt-4 sm:w-auto sm:items-end sm:border-t-0 sm:pt-0">
               <div className="text-left sm:text-right">
                 {hourlyRate > 0 && (
                   <div className="text-xs text-slate-500 font-medium">
-                    Rate: <span className="text-base font-black text-slate-900">₹{hourlyRate}</span>/hr
+                    Starting rate: <span className="text-base font-black text-slate-900">₹{hourlyRate}</span>/hr
                   </div>
                 )}
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="grid w-full grid-cols-[44px_92px_minmax(0,1fr)] items-center gap-2 sm:flex sm:w-auto">
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="p-3 rounded-2xl border border-slate-200 hover:bg-slate-50 text-slate-700 transition cursor-pointer"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 cursor-pointer"
                   title="Share Profile"
                   aria-label="Share Profile"
                 >
                   <Share2 className="w-4 h-4" />
                 </button>
 
-                <button type="button" onClick={handleStartChat} disabled={startingChat} className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-emerald-700 px-4 py-3 text-xs font-bold uppercase tracking-wider text-emerald-800 transition hover:bg-emerald-50 disabled:opacity-60">
-                  {startingChat ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />}<span>Chat</span>
-                </button>
-                <Link
-                  to={quoteLink(profile)}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition cursor-pointer"
-                >
-                  <span>Request Quote</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+                {isUnavailable ? (
+                  <Link to="/professionals" className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-slate-900 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md transition hover:bg-slate-800 sm:flex-none sm:px-6">
+                    <span>See available professionals</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                ) : (
+                  <>
+                    <button type="button" onClick={handleStartChat} disabled={startingChat} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-emerald-700 px-3 py-3 text-xs font-bold uppercase tracking-wider text-emerald-800 transition hover:bg-emerald-50 disabled:opacity-60 sm:px-4">
+                      {startingChat ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />}<span>Chat</span>
+                    </button>
+                    <Link
+                      to={quoteLink(profile)}
+                      className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl bg-slate-900 px-2 py-3 text-[11px] font-bold uppercase tracking-wide text-white shadow-md transition hover:bg-slate-800 hover:shadow-lg cursor-pointer sm:flex-none sm:px-6 sm:text-xs sm:tracking-wider"
+                    >
+                      <span>Ask <span className="hidden min-[430px]:inline">{name.split(' ')[0]} </span>for a price</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </>
+                )}
               </div>
 
               {chatError && <span role="alert" className="max-w-xs text-right text-xs font-semibold text-red-700">{chatError}</span>}
@@ -319,14 +329,14 @@ export const PublicProfessionalProfilePage: React.FC = () => {
             <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-100">
               <div className="text-xs text-slate-500 font-medium">Completed Jobs</div>
               <div className="text-base font-black text-slate-900 mt-0.5">
-                {completedJobsCount} Jobs
+                {completedJobsCount > 0 ? `${completedJobsCount} jobs` : 'New on Vaziro'}
               </div>
             </div>
 
             <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-100">
               <div className="text-xs text-slate-500 font-medium">Experience</div>
               <div className="text-base font-black text-slate-900 mt-0.5">
-                {yearsOfExperience} Years
+                {yearsOfExperience > 0 ? `${yearsOfExperience} years` : 'Not shared'}
               </div>
             </div>
 
@@ -350,7 +360,7 @@ export const PublicProfessionalProfilePage: React.FC = () => {
                 About Me
               </h2>
               <p className="text-sm text-slate-700 leading-relaxed font-normal whitespace-pre-line">
-                {bio || 'Experienced professional dedicated to delivering reliable and trustworthy services.'}
+                {bio || 'This professional has not added an introduction yet.'}
               </p>
             </div>
 
@@ -392,7 +402,7 @@ export const PublicProfessionalProfilePage: React.FC = () => {
                 <div className="space-y-3">
                   {qualifications && (
                     <div className="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-100 text-xs text-emerald-900 font-medium">
-                      <div className="font-bold text-emerald-950 mb-0.5">Verified Qualifications / Certifications</div>
+                      <div className="font-bold text-emerald-950 mb-0.5">Qualifications shared by {name.split(' ')[0]}</div>
                       {qualifications}
                     </div>
                   )}
@@ -538,13 +548,13 @@ export const PublicProfessionalProfilePage: React.FC = () => {
                   </div>
                 </div>
                 <p className="text-[11px] text-slate-500 leading-relaxed font-normal">
-                  Phone and email are hidden to prevent spam and maintain Vaziro Payment Protection. Details unlock automatically once you hire {name}.
+                  Phone and email stay private to prevent spam. They unlock after you hire {name}.
                 </p>
                 <Link
-                  to={quoteLink(profile)}
+                  to={isUnavailable ? '/professionals' : quoteLink(profile)}
                   className="inline-flex items-center justify-center w-full bg-[#0b7a43] hover:bg-[#09663a] text-white font-bold text-xs py-2.5 rounded-xl shadow-xs transition cursor-pointer"
                 >
-                  Hire to Unlock Contact
+                  {isUnavailable ? 'See available professionals' : `Ask ${name.split(' ')[0]} for a price`}
                 </Link>
               </div>
             )}
@@ -566,7 +576,7 @@ export const PublicProfessionalProfilePage: React.FC = () => {
 
                 <div className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-slate-50">
                   <span className="text-slate-600 font-medium">Mobile Phone</span>
-                  <span className="font-bold text-emerald-700">✓ OTP Verified</span>
+                  <span className={`font-bold ${trustSummary.mobileVerified ? 'text-emerald-700' : 'text-slate-400'}`}>{trustSummary.mobileVerified ? '✓ Confirmed' : 'Not confirmed'}</span>
                 </div>
 
                 <div className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-slate-50">
@@ -592,11 +602,11 @@ export const PublicProfessionalProfilePage: React.FC = () => {
               <div className="space-y-2 pt-1">
                 <div>
                   <span className="text-slate-500 font-medium">Working Days:</span>
-                  <div className="font-semibold text-slate-800 mt-0.5">{workingDays || 'Monday - Saturday'}</div>
+                  <div className="font-semibold text-slate-800 mt-0.5">{workingDays || 'Not shared yet'}</div>
                 </div>
                 <div>
                   <span className="text-slate-500 font-medium">Working Hours:</span>
-                  <div className="font-semibold text-slate-800 mt-0.5">{workingHours || '09:00 AM - 06:00 PM'}</div>
+                  <div className="font-semibold text-slate-800 mt-0.5">{workingHours || 'Not shared yet'}</div>
                 </div>
                 {languages && (
                   <div>
@@ -630,28 +640,38 @@ export const PublicProfessionalProfilePage: React.FC = () => {
 
             {/* Hire Banner CTA */}
             <div className="p-6 rounded-3xl bg-gradient-to-br from-emerald-800 to-teal-900 text-white space-y-3 shadow-md">
-              <h3 className="text-base font-black tracking-tight">Need service from {name}?</h3>
+              <h3 className="text-base font-black tracking-tight">{isUnavailable ? `${name.split(' ')[0]} is not taking new work` : `Need service from ${name}?`}</h3>
               <p className="text-xs text-emerald-50 leading-relaxed font-normal">
-                Post your requirement and receive direct quotes with Vaziro Payment Protection.
+                {isUnavailable
+                  ? 'You can compare other available professionals nearby and ask them for a price for free.'
+                  : `1. Tell us what you need (free). 2. ${name.split(' ')[0]} and similar professionals send prices. 3. Hire only if the price suits you — then you get the phone number.`}
               </p>
               <Link
-                to={quoteLink(profile)}
+                to={isUnavailable ? '/professionals' : quoteLink(profile)}
                 className="inline-flex items-center justify-center w-full bg-white hover:bg-emerald-50 text-emerald-950 font-bold text-xs uppercase tracking-wider py-3 rounded-2xl shadow transition cursor-pointer"
               >
-                Hire / Request Quote
+                {isUnavailable ? 'See available professionals' : `Ask ${name.split(' ')[0]} for a price`}
               </Link>
             </div>
           </div>
         </div>
       </div>
-      <div className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-[auto_1fr] gap-2 lg:hidden">
-        <button type="button" onClick={handleStartChat} disabled={startingChat} className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-emerald-700 bg-white px-5 text-sm font-bold text-emerald-800 shadow-lg disabled:opacity-60">
-          {startingChat ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />}Chat
-        </button>
-        <Link to={quoteLink(profile)} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0b7a43] px-6 text-sm font-bold text-white shadow-[0_10px_30px_rgba(11,122,67,0.45)]">
-          Request quote{hourlyRate > 0 ? ` · ₹${hourlyRate}/hr` : ''}<ArrowRight className="h-4 w-4" />
-        </Link>
-      </div>
+      {isUnavailable ? (
+        <div className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 lg:hidden">
+          <Link to="/professionals" className="flex min-h-12 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0b7a43] px-3 text-sm font-bold text-white shadow-[0_10px_30px_rgba(11,122,67,0.45)]">
+            See available professionals<ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      ) : (
+        <div className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-[96px_minmax(0,1fr)] gap-2 lg:hidden">
+          <button type="button" onClick={handleStartChat} disabled={startingChat} className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-emerald-700 bg-white px-3 text-sm font-bold text-emerald-800 shadow-lg disabled:opacity-60">
+            {startingChat ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />}Chat
+          </button>
+          <Link to={quoteLink(profile)} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0b7a43] px-6 text-sm font-bold text-white shadow-[0_10px_30px_rgba(11,122,67,0.45)]">
+            Ask {name.split(' ')[0]} for a price<ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      )}
     </div>
   );
 };

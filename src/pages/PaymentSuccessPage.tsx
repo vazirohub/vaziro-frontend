@@ -23,7 +23,7 @@ export const PaymentSuccessPage: React.FC = () => {
       <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-5 py-20 text-center">
         <h1 className="text-2xl font-bold text-slate-900">No payment reference found</h1>
         <p className="mt-2 text-sm text-slate-600">
-          This page only confirms a payment after checkout. If you just paid, check your dashboard or credits wallet for the updated status.
+          This page opens after checkout. If you just paid, check your booking or dashboard for the updated status.
         </p>
         <Link to="/dashboard" className="mt-6 rounded-full bg-emerald-600 px-6 py-3 text-sm font-bold text-white hover:bg-emerald-700">
           Go to my dashboard
@@ -58,7 +58,7 @@ export const PaymentSuccessPage: React.FC = () => {
               Payment submitted
             </h1>
             <p className="mt-2 text-sm text-emerald-100 max-w-md mx-auto">
-              Your transaction has been securely captured and verified by Proanta Technologies Private Limited.
+              Please check your booking or dashboard to confirm the final payment status.
             </p>
           </div>
 
@@ -66,12 +66,12 @@ export const PaymentSuccessPage: React.FC = () => {
           <div className="p-6 sm:p-8 space-y-6">
             <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
               <div>
-                <p className="text-xs text-slate-500 font-medium">Total Amount Paid</p>
+                <p className="text-xs text-slate-500 font-medium">Amount shown at checkout</p>
                 <p className="text-3xl font-black text-slate-900 mt-0.5">{amount ? `₹${amount}` : '—'}</p>
               </div>
               <div className="text-right">
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-                  CAPTURED
+                  SUBMITTED
                 </span>
                 <p className="text-[11px] text-slate-400 mt-1">{currentDate}</p>
               </div>
@@ -80,32 +80,32 @@ export const PaymentSuccessPage: React.FC = () => {
             {/* Transaction Ledger Table */}
             <div className="border border-slate-200 rounded-2xl overflow-hidden divide-y divide-slate-100 text-xs">
               <div className="flex justify-between py-3 px-4 bg-white">
-                <span className="text-slate-500 font-medium">Razorpay Payment ID</span>
+                <span className="text-slate-500 font-medium">Payment reference</span>
                 <span className="font-mono font-bold text-slate-900 select-all">{paymentId || '—'}</span>
               </div>
               <div className="flex justify-between py-3 px-4 bg-white">
-                <span className="text-slate-500 font-medium">Order / Receipt ID</span>
+                <span className="text-slate-500 font-medium">Order reference</span>
                 <span className="font-mono font-bold text-slate-900 select-all">{orderId || '—'}</span>
               </div>
               <div className="flex justify-between py-3 px-4 bg-white">
                 <span className="text-slate-500 font-medium">Payment Purpose</span>
                 <span className="font-bold text-slate-900 capitalize">
                   {type === 'job'
-                    ? 'Job Escrow Milestone Protection'
+                    ? 'Booking payment held by Vaziro'
                     : type === 'credits'
-                    ? `Professional Credits Recharge (${planName || 'Plan'})`
-                    : 'Verified Marketplace Service'}
+                    ? `Professional credits (${planName || 'Plan'})`
+                    : 'Vaziro service payment'}
                 </span>
               </div>
               <div className="flex justify-between py-3 px-4 bg-white">
-                <span className="text-slate-500 font-medium">Payment Gateway</span>
-                <span className="font-bold text-slate-900">Razorpay (UPI / Cards / NetBanking)</span>
+                <span className="text-slate-500 font-medium">Paid through</span>
+                <span className="font-bold text-slate-900">Razorpay (UPI, cards or net banking)</span>
               </div>
               <div className="flex justify-between py-3 px-4 bg-white">
-                <span className="text-slate-500 font-medium">Signature Integrity</span>
+                <span className="text-slate-500 font-medium">Next step</span>
                 <span className="inline-flex items-center gap-1 font-bold text-emerald-700">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  HMAC-SHA256 Cryptographically Verified
+                  Check booking status
                 </span>
               </div>
             </div>
@@ -117,7 +117,7 @@ export const PaymentSuccessPage: React.FC = () => {
                 <div>
                   <p className="font-bold">Check dashboard for confirmed status</p>
                   <p className="mt-0.5 text-emerald-800">
-                    Your funds are held securely in Vaziro Escrow. The service partner will only be paid once the service is completed to your satisfaction and you release payment.
+                    Once confirmed, Vaziro holds this payment safely. The professional is paid after you confirm the work is done and release the payment.
                   </p>
                 </div>
               </div>
@@ -131,7 +131,7 @@ export const PaymentSuccessPage: React.FC = () => {
                   className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3.5 px-5 rounded-xl shadow-md transition flex items-center justify-center gap-2"
                 >
                   <Briefcase className="w-4 h-4" />
-                  <span>Track Job & Escrow</span>
+                  <span>Open my booking</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               ) : type === 'credits' ? (
@@ -140,7 +140,7 @@ export const PaymentSuccessPage: React.FC = () => {
                   className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3.5 px-5 rounded-xl shadow-md transition flex items-center justify-center gap-2"
                 >
                   <Coins className="w-4 h-4" />
-                  <span>View Updated Credit Balance</span>
+                  <span>View my credits</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               ) : (
@@ -148,7 +148,7 @@ export const PaymentSuccessPage: React.FC = () => {
                   to="/dashboard"
                   className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-3.5 px-5 rounded-xl shadow-md transition flex items-center justify-center gap-2"
                 >
-                  <span>Go to My Dashboard</span>
+                  <span>Go to my dashboard</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               )}
@@ -157,7 +157,7 @@ export const PaymentSuccessPage: React.FC = () => {
                 to="/dashboard"
                 className="bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs py-3.5 px-5 rounded-xl border border-slate-200 shadow-sm transition text-center"
               >
-                My Account
+                My dashboard
               </Link>
             </div>
           </div>
@@ -165,7 +165,7 @@ export const PaymentSuccessPage: React.FC = () => {
 
         {/* Footer Support Info */}
         <p className="text-center text-xs text-slate-400 mt-6">
-          Need help with this transaction? Contact Vaziro Support at{' '}
+          Need help with this payment? Contact Vaziro support at{' '}
           <a href="mailto:support@vaziro.in" className="text-slate-600 underline font-medium">
             support@vaziro.in
           </a>

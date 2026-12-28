@@ -142,8 +142,8 @@ export const DashboardPage: React.FC = () => {
   if (!user) {
     return (
       <div className="max-w-md mx-auto my-24 p-8 bg-white rounded-3xl border border-gray-200 text-center shadow-lg">
-        <h2 className="text-2xl font-black text-gray-900 mb-2">Authentication Required</h2>
-        <p className="text-sm text-gray-600 mb-6">Please log in with your Indian mobile number to access your dashboard.</p>
+        <h2 className="text-2xl font-black text-gray-900 mb-2">Sign in to continue</h2>
+        <p className="text-sm text-gray-600 mb-6">Use Google, mobile OTP, or email to see your requests and bookings.</p>
         <div className="flex items-center justify-center gap-3">
           <button
             onClick={() => openAuthModal('CUSTOMER', undefined, 'LOGIN')}
@@ -269,7 +269,7 @@ export const DashboardPage: React.FC = () => {
               <UserIcon className="h-4 w-4 text-black" /> Profile
             </Link>
             <Link to="/post-requirement" className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-bold text-white shadow-md transition hover:bg-emerald-700 sm:flex-none">
-              <PlusCircle className="h-4 w-4" /> Post Requirement
+              <PlusCircle className="h-4 w-4" /> Post a request
             </Link>
           </div>
         </div>
@@ -450,16 +450,16 @@ export const DashboardPage: React.FC = () => {
       {!showRequestsView && <div className="mb-10">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">{showJobsView ? `My Jobs (${jobs.length})` : `My Jobs${jobs.length ? ` (${jobs.length})` : ''}`}</h2>
-            <p className="text-xs text-gray-500">{showJobsView ? 'All your active service contracts. Open one to review progress and manage the service.' : 'A quick look at your latest work. Open My Jobs to see every contract.'}</p>
+            <h2 className="text-lg font-bold text-gray-900">{showJobsView ? 'My jobs' : isProfessional ? 'Recent jobs' : 'My bookings'}{jobs.length ? ` (${jobs.length})` : ''}</h2>
+            <p className="text-xs text-gray-500">{showJobsView ? 'All your active service contracts. Open one to review progress and manage the service.' : isProfessional ? 'A quick look at your latest work.' : 'Your hired professionals and service progress.'}</p>
           </div>
           {!showJobsView && isProfessional && jobs.length > 0 && <Link to="/dashboard?tab=jobs" className="inline-flex min-h-10 shrink-0 items-center gap-1 self-start text-sm font-semibold text-emerald-800 hover:text-emerald-950 sm:self-auto">View all jobs <ArrowRight className="h-4 w-4" /></Link>}
         </div>
 
         {jobs.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[#dce6df] bg-white p-8 text-center">
-              <h3 className="text-base font-semibold text-[#344137]">{showJobsView ? 'No jobs yet' : 'No active jobs right now'}</h3>
-              <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-[#737c73]">{showJobsView ? 'When a customer hires you, the service contract and tracker will appear here.' : 'Accepted service contracts will appear here so you can follow work progress.'}</p>
+              <h3 className="text-base font-semibold text-[#344137]">{isProfessional ? (showJobsView ? 'No jobs yet' : 'No active jobs right now') : 'No bookings yet'}</h3>
+              <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-[#737c73]">{isProfessional ? 'When a customer hires you, the booking will appear here.' : 'When you hire a professional, your booking and payment steps will appear here.'}</p>
               {isProfessional && showJobsView && <Link to="/requirements" className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#203c32] px-4 text-sm font-semibold text-white hover:bg-[#2d5144]">Browse customer requests <ArrowRight className="h-4 w-4" /></Link>}
             </div>
         ) : (
@@ -469,7 +469,7 @@ export const DashboardPage: React.FC = () => {
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                      Work: {(job.workStatus || job.status).replace(/_/g, ' ')}
+                      {(job.workStatus || job.status).replace(/_/g, ' ')}
                     </span>
                     <span className="font-extrabold text-sm text-gray-900">₹{job.agreedPrice.toLocaleString('en-IN')}</span>
                   </div>
@@ -479,13 +479,13 @@ export const DashboardPage: React.FC = () => {
 
                 <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
                   <span className="text-[11px] text-gray-400">
-                    Partner: {isProfessional ? job.customer?.user?.firstName : job.professional?.user?.firstName}
+                    {isProfessional ? 'Customer' : 'Professional'}: {isProfessional ? job.customer?.user?.firstName : job.professional?.user?.firstName}
                   </span>
                   <Link
                     to={`/jobs/${job.id}`}
                     className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800"
                   >
-                    Open Tracker <ChevronRight className="w-4 h-4" />
+                    Open booking <ChevronRight className="w-4 h-4" />
                   </Link>
                 </div>
               </div>
@@ -499,8 +499,8 @@ export const DashboardPage: React.FC = () => {
         <div className="mb-10">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-lg font-bold text-gray-900">{showRequestsView ? `My Requests (${requirements.length})` : `My Requests${requirements.length ? ` (${requirements.length})` : ''}`}</h2>
-              <p className="text-xs text-gray-500">Open a request to review its proposals and next steps.</p>
+              <h2 className="text-lg font-bold text-gray-900">{showRequestsView ? `My requests (${requirements.length})` : `My recent requests${requirements.length ? ` (${requirements.length})` : ''}`}</h2>
+              <p className="text-xs text-gray-500">Open a request to compare prices and choose a professional.</p>
             </div>
             <div className="flex items-center gap-3">
               {!showRequestsView && requirements.length > 0 && <Link to="/dashboard?tab=requests" className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-emerald-800 hover:underline">All requests <ArrowRight className="h-4 w-4" /></Link>}
@@ -518,7 +518,7 @@ export const DashboardPage: React.FC = () => {
             <div className="rounded-2xl border border-dashed border-[#dce6df] bg-white p-8 text-center">
               <FileText className="mx-auto h-8 w-8 text-[#718044]" />
               <h3 className="mt-3 text-base font-semibold text-[#344137]">No requests posted yet</h3>
-              <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-[#737c73]">Create a request to start receiving proposals from professionals.</p>
+              <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-[#737c73]">Post a request free. Professionals will send you prices.</p>
               <Link to="/post-requirement" className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#203c32] px-4 text-sm font-semibold text-white hover:bg-[#2d5144]">Post a request <ArrowRight className="h-4 w-4" /></Link>
             </div>
           ) : (
@@ -528,9 +528,9 @@ export const DashboardPage: React.FC = () => {
                   <div>
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-                        {req.status}
+                        {req.status === 'OPEN' ? ((req._count?.quotations || 0) > 0 ? 'Prices received' : 'Waiting for prices') : req.status.replace(/_/g, ' ')}
                       </span>
-                      <span className="font-extrabold text-sm text-gray-900">₹{req.budgetMin.toLocaleString('en-IN')}</span>
+                      <span className="font-extrabold text-sm text-gray-900">{req.budgetType === 'RANGE' && req.budgetMax ? `₹${req.budgetMin.toLocaleString('en-IN')}–₹${req.budgetMax.toLocaleString('en-IN')}` : `₹${req.budgetMin.toLocaleString('en-IN')}`}</span>
                     </div>
                     <h3 className="font-bold text-gray-900 text-sm mb-1">{req.title}</h3>
                     <div className="flex items-center gap-1 text-xs text-gray-500">
@@ -541,13 +541,13 @@ export const DashboardPage: React.FC = () => {
 
                   <div className="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between">
                     <span className="text-xs font-bold text-emerald-700">
-                      {req._count?.quotations || 0} Quotes Received
+                      {(req._count?.quotations || 0) === 0 ? 'No prices yet' : `${req._count?.quotations} price${(req._count?.quotations || 0) === 1 ? '' : 's'} received`}
                     </span>
                     <Link
                       to={`/requirements/${req.id}`}
                       className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 hover:text-emerald-800"
                     >
-                      Compare Quotes <ChevronRight className="w-4 h-4" />
+                      {(req._count?.quotations || 0) > 0 ? 'Compare prices' : 'View request'} <ChevronRight className="w-4 h-4" />
                     </Link>
                   </div>
                 </div>

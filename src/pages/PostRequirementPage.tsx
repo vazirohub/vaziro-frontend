@@ -235,18 +235,18 @@ export const PostRequirementPage: React.FC = () => {
   // Form State
   const queryCategory = searchParams.get('category');
   const prefProfessional = searchParams.get('prefProfessional');
-  const initialCategory = findCategory(defaultMasterCategories, queryCategory) || defaultMasterCategories[0];
-  const [selectedCategory, setSelectedCategory] = useState<Category>(initialCategory);
-  const [selectedSubcategory, setSelectedSubcategory] = useState<Subcategory>(initialCategory.subcategories[0]);
+  const initialCategory = findCategory(defaultMasterCategories, queryCategory);
+  const [selectedCategory, setSelectedCategory] = useState<Category | null>(initialCategory || null);
+  const [selectedSubcategory, setSelectedSubcategory] = useState<Subcategory | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [budgetType, setBudgetType] = useState<'FIXED' | 'RANGE'>('FIXED');
-  const [budgetMin, setBudgetMin] = useState<number>(5000);
-  const [budgetMax, setBudgetMax] = useState<number>(8000);
-  const [selectedCityId, setSelectedCityId] = useState(matchedCity ? matchedCity.id : defaultCities[0].id);
-  const [pincode, setPincode] = useState('110001');
+  const [budgetMin, setBudgetMin] = useState<number | ''>('');
+  const [budgetMax, setBudgetMax] = useState<number | ''>('');
+  const [selectedCityId, setSelectedCityId] = useState(matchedCity ? matchedCity.id : '');
+  const [pincode, setPincode] = useState('');
   const [preferredDate, setPreferredDate] = useState('');
-  const [preferredTime, setPreferredTime] = useState('Morning (9 AM - 12 PM)');
+  const [preferredTime, setPreferredTime] = useState('Morning (8 AM - 12 PM)');
   const [frequency, setFrequency] = useState('ONE_TIME');
   const [genderPreference, setGenderPreference] = useState('NO_PREFERENCE');
   const [specialInstructions, setSpecialInstructions] = useState('');
@@ -308,7 +308,7 @@ export const PostRequirementPage: React.FC = () => {
           const queryCat = findCategory(loadedCats, new URLSearchParams(window.location.search).get('category'));
           if (queryCat) {
             setSelectedCategory(queryCat);
-            if (queryCat.subcategories?.length > 0) setSelectedSubcategory(queryCat.subcategories[0]);
+            setSelectedSubcategory(null);
             return;
           }
 
@@ -323,17 +323,12 @@ export const PostRequirementPage: React.FC = () => {
                   return;
                 }
               }
-              if (foundCat.subcategories?.length > 0) {
-                setSelectedSubcategory(foundCat.subcategories[0]);
-              }
+              setSelectedSubcategory(null);
               return;
             }
           }
 
-          setSelectedCategory(loadedCats[0]);
-          if (loadedCats[0].subcategories?.length > 0) {
-            setSelectedSubcategory(loadedCats[0].subcategories[0]);
-          }
+          // Leave service unselected until the customer taps one.
         }
       })
       .catch(() => {
@@ -378,7 +373,7 @@ export const PostRequirementPage: React.FC = () => {
               return;
             }
           }
-          setSelectedCityId(finalCities[0].id);
+          // Leave city unselected until the customer chooses it.
         }
       })
       .catch(() => {
@@ -414,8 +409,8 @@ export const PostRequirementPage: React.FC = () => {
         title,
         description,
         budgetType,
-        budgetMin,
-        budgetMax,
+        budgetMin: Number(budgetMin || 0),
+        budgetMax: Number(budgetMax || 0),
         cityId: selectedCityId,
         pincode,
         preferredDate,
@@ -455,7 +450,7 @@ export const PostRequirementPage: React.FC = () => {
   const handleCategorySelect = (cat: Category) => {
     setSelectedCategory(cat);
     if (cat.subcategories && cat.subcategories.length > 0) {
-      setSelectedSubcategory(cat.subcategories[0]);
+      setSelectedSubcategory(null);
     }
   };
 
@@ -465,8 +460,20 @@ export const PostRequirementPage: React.FC = () => {
     setTitle('');
     setDescription('');
     setStep(1);
-    setPincode('110001');
+    setPincode('');
+    setSelectedCityId('');
+    setBudgetMin('');
+    setBudgetMax('');
+    setBookingConsent(false);
+    setMarketingConsent(false);
     setSpecialInstructions('');
+    setSelectedCategory(null);
+    setSelectedSubcategory(null);
+    setBudgetType('FIXED');
+    setPreferredDate('');
+    setPreferredTime('Morning (8 AM - 12 PM)');
+    setFrequency('ONE_TIME');
+    setGenderPreference('NO_PREFERENCE');
     setError(null);
   };
 
@@ -515,7 +522,7 @@ export const PostRequirementPage: React.FC = () => {
         budgetMin: targetBudgetMin,
         budgetMax: targetBudgetMax,
         cityId: targetCityId,
-        pincode: targetPincode || '110001',
+        pincode: targetPincode,
         preferredDate: targetDate || undefined,
         preferredTime: targetTime,
         frequency: targetFreq,
@@ -599,7 +606,7 @@ export const PostRequirementPage: React.FC = () => {
       return;
     }
 
-    if (budgetMin < 500 || (budgetType === 'RANGE' && budgetMax < budgetMin)) {
+    if (Number(budgetMin) < 500 || (budgetType === 'RANGE' && Number(budgetMax) < Number(budgetMin))) {
       setError(budgetType === 'RANGE' ? 'Your maximum budget must be at least your minimum budget.' : 'Enter a budget of at least ₹500.');
       return;
     }
@@ -613,15 +620,15 @@ export const PostRequirementPage: React.FC = () => {
       // Save draft with pendingPublish = true and open auth modal
       const draftKey = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
       const draft: RequirementDraft = {
-        categoryId: selectedCategory.id,
-        subcategoryId: selectedSubcategory.id,
+        categoryId: selectedCategory?.id || '',
+        subcategoryId: selectedSubcategory?.id || '',
         title: title.trim(),
         description: description.trim(),
         budgetType,
         budgetMin: Number(budgetMin),
         budgetMax: budgetType === 'RANGE' ? Number(budgetMax) : Number(budgetMin),
         cityId: selectedCityId,
-        pincode: pincode || '110001',
+        pincode,
         preferredDate: preferredDate || '',
         preferredTime,
         frequency,
@@ -691,7 +698,7 @@ export const PostRequirementPage: React.FC = () => {
           Tell us what you need.
         </h1>
         <p className="mt-2 text-sm leading-6 text-[#68716b] sm:text-base">
-          Share the details once. Compare quotations from relevant local professionals and choose the right fit for you.
+          Share the details once. Compare prices from local professionals and choose who suits you.
         </p>
 
         <ol className="mt-6 grid grid-cols-3 gap-2" aria-label="Request progress">
@@ -738,7 +745,7 @@ export const PostRequirementPage: React.FC = () => {
         <div role="status" className="mb-6 flex flex-col items-start justify-between gap-3 rounded-md border border-[#dce8ce] bg-[#f5f8ef] p-4 sm:flex-row sm:items-center">
           <div className="flex items-center gap-2.5 text-blue-900 text-xs font-semibold">
             <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
-            <span>We restored your unsaved requirement draft. You can continue editing or publish.</span>
+            <span>Welcome back — we saved your half-filled request.</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
@@ -746,7 +753,7 @@ export const PostRequirementPage: React.FC = () => {
               onClick={handleDiscardDraft}
               className="text-[11px] text-neutral-500 hover:text-red-600 font-bold px-2 py-1 transition cursor-pointer"
             >
-              Discard Draft
+              Start fresh
             </button>
             <button
               type="button"
@@ -777,15 +784,15 @@ export const PostRequirementPage: React.FC = () => {
                   }
                   const draftKey = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
                   const draft: RequirementDraft = {
-                    categoryId: selectedCategory.id,
-                    subcategoryId: selectedSubcategory.id,
+                    categoryId: selectedCategory?.id || '',
+                    subcategoryId: selectedSubcategory?.id || '',
                     title: title.trim(),
                     description: description.trim(),
                     budgetType,
                     budgetMin: Number(budgetMin),
                     budgetMax: budgetType === 'RANGE' ? Number(budgetMax) : Number(budgetMin),
                     cityId: selectedCityId,
-                    pincode: pincode || '110001',
+                    pincode,
                     preferredDate: preferredDate || '',
                     preferredTime,
                     frequency,
@@ -828,7 +835,7 @@ export const PostRequirementPage: React.FC = () => {
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#718044]">Step 1 of 3</p>
               <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#29382e]">What kind of help are you looking for?</h2>
-              <p className="mt-1 text-sm text-[#778078]">Choose a service, then select the type of support you need.</p>
+              <p className="mt-1 text-sm text-[#778078]">Tap a service, then tap the exact help you need.</p>
             </div>
 
             {/* 8 Photo / Icon Category Cards */}
@@ -924,10 +931,11 @@ export const PostRequirementPage: React.FC = () => {
             <div className="flex justify-end pt-4">
               <button
                 type="button"
-                onClick={() => setStep(2)}
-                className="inline-flex items-center gap-2 bg-black hover:bg-neutral-800 text-white font-bold text-xs px-6 py-3 rounded-xl transition shadow-sm"
+                disabled={!selectedCategory || !selectedSubcategory}
+                onClick={() => { setError(null); setStep(2); }}
+                className="inline-flex min-h-12 items-center gap-2 rounded-md bg-[#203c32] px-6 text-sm font-semibold text-white transition hover:bg-[#2d5144] disabled:cursor-not-allowed disabled:bg-neutral-300"
               >
-                <span>Continue to details</span>
+                <span>{selectedCategory && selectedSubcategory ? 'Continue to details' : 'Choose service to continue'}</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
@@ -940,7 +948,7 @@ export const PostRequirementPage: React.FC = () => {
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#718044]">Step 2 of 3</p>
               <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#29382e]">Describe the service and where you need it</h2>
-              <p className="mt-1 text-sm text-[#778078]">Specific details help professionals send more relevant quotations.</p>
+              <p className="mt-1 text-sm text-[#778078]">2–3 lines is enough: who it is for, timing, and any special needs.</p>
             </div>
 
             <div>
@@ -990,6 +998,7 @@ export const PostRequirementPage: React.FC = () => {
                   className="w-full min-w-0 max-w-full box-border min-h-12 rounded-md border border-[#dfe2d9] bg-white px-3 text-base font-medium text-[#2e3930] outline-none transition focus:border-[#78935f] focus:ring-2 focus:ring-[#7a945f]/20"
                   required
                 >
+                  <option value="">Choose your city</option>
                   {cities.map((city) => (
                     <option key={city.id} value={city.id}>
                       {city.name}
@@ -1011,11 +1020,29 @@ export const PostRequirementPage: React.FC = () => {
                   maxLength={6}
                   value={pincode}
                   onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
-                  placeholder="560038"
+                  placeholder="e.g. 201301"
                   className="w-full min-w-0 max-w-full box-border min-h-12 rounded-md border border-[#dfe2d9] bg-white px-3 text-base font-medium text-[#2e3930] outline-none transition focus:border-[#78935f] focus:ring-2 focus:ring-[#7a945f]/20"
                   required
                 />
               </div>
+            </div>
+
+            <div>
+              <p className="mb-2 text-sm font-semibold text-[#374239]">Professional preference <span className="font-normal text-[#788078]">(optional)</span></p>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { key: 'NO_PREFERENCE', label: 'No preference' },
+                  { key: 'FEMALE', label: 'Female' },
+                  { key: 'MALE', label: 'Male' },
+                ].map((item) => (
+                  <button key={item.key} type="button" aria-pressed={genderPreference === item.key} onClick={() => setGenderPreference(item.key)} className={`min-h-12 rounded-md border px-2 text-sm font-semibold transition ${genderPreference === item.key ? 'border-[#78935f] bg-[#edf2e8] text-[#344b35]' : 'border-[#e7e8df] text-[#505c52] hover:bg-[#f7f8f3]'}`}>{item.label}</button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="requirement-area" className="mb-1.5 block text-sm font-semibold text-[#374239]">Area / locality <span className="font-normal text-[#788078]">(optional)</span></label>
+              <input id="requirement-area" type="text" maxLength={200} value={specialInstructions} onChange={(e) => setSpecialInstructions(e.target.value)} placeholder="e.g. Sector 62, near metro station" className="min-h-12 w-full rounded-md border border-[#dfe2d9] bg-white px-3 text-base font-medium text-[#2e3930] outline-none transition focus:border-[#78935f] focus:ring-2 focus:ring-[#7a945f]/20" />
             </div>
 
             <div className="flex justify-between pt-4">
@@ -1031,6 +1058,10 @@ export const PostRequirementPage: React.FC = () => {
                 onClick={() => {
                   if (title.trim().length < 8 || description.trim().length < 20) {
                     setError('Add a title with at least 8 characters and a description with at least 20 characters.');
+                    return;
+                  }
+                  if (!selectedCityId) {
+                    setError('Choose your city so nearby professionals can respond.');
                     return;
                   }
                   if (!/^\d{6}$/.test(pincode)) {
@@ -1055,7 +1086,7 @@ export const PostRequirementPage: React.FC = () => {
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[1.4px] text-[#718044]">Step 3 of 3</p>
               <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#29382e]">Set your budget and timing</h2>
-              <p className="mt-1 text-sm text-[#778078]">A clear budget helps professionals send useful, comparable quotations.</p>
+              <p className="mt-1 text-sm text-[#778078]">Write the amount for the full service you selected above. Professionals will send their own prices.</p>
             </div>
 
             {/* Budget Type Toggle */}
@@ -1068,7 +1099,7 @@ export const PostRequirementPage: React.FC = () => {
                   budgetType === 'FIXED' ? 'bg-[#203c32] text-white shadow-sm' : 'text-neutral-600 hover:text-black'
                 }`}
               >
-                Fixed Budget (₹)
+                One amount
               </button>
               <button
                 type="button"
@@ -1078,7 +1109,7 @@ export const PostRequirementPage: React.FC = () => {
                   budgetType === 'RANGE' ? 'bg-[#203c32] text-white shadow-sm' : 'text-neutral-600 hover:text-black'
                 }`}
               >
-                Budget Range (Min - Max)
+                A range
               </button>
             </div>
 
@@ -1086,7 +1117,7 @@ export const PostRequirementPage: React.FC = () => {
             {budgetType === 'FIXED' ? (
               <div>
                 <label className="block text-xs font-bold text-black uppercase tracking-wider mb-1.5">
-                  Target Budget Amount (₹ INR) *
+                  Your budget (₹) *
                 </label>
                 <div className="relative flex items-center max-w-sm">
                   <span className="absolute left-4 text-neutral-500 font-bold">₹</span>
@@ -1095,7 +1126,7 @@ export const PostRequirementPage: React.FC = () => {
                     min={500}
                     step={100}
                     value={budgetMin}
-                    onChange={(e) => setBudgetMin(Number(e.target.value))}
+                    onChange={(e) => setBudgetMin(e.target.value === '' ? '' : Number(e.target.value))}
                     className="w-full min-h-12 rounded-md border border-[#dfe2d9] bg-white pl-8 pr-4 text-base font-semibold text-[#2e3930] outline-none transition focus:border-[#78935f] focus:ring-2 focus:ring-[#7a945f]/20"
                     required
                   />
@@ -1105,7 +1136,7 @@ export const PostRequirementPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md">
                 <div>
                   <label className="block text-xs font-bold text-black uppercase tracking-wider mb-1.5">
-                    Minimum Budget (₹) *
+                    Lowest budget (₹) *
                   </label>
                   <div className="relative flex items-center">
                     <span className="absolute left-4 text-neutral-500 font-bold">₹</span>
@@ -1114,7 +1145,7 @@ export const PostRequirementPage: React.FC = () => {
                       min={500}
                       step={100}
                       value={budgetMin}
-                      onChange={(e) => setBudgetMin(Number(e.target.value))}
+                      onChange={(e) => setBudgetMin(e.target.value === '' ? '' : Number(e.target.value))}
                       className="w-full min-h-12 rounded-md border border-[#dfe2d9] bg-white pl-8 pr-4 text-base font-semibold text-[#2e3930] outline-none transition focus:border-[#78935f] focus:ring-2 focus:ring-[#7a945f]/20"
                       required
                     />
@@ -1123,16 +1154,16 @@ export const PostRequirementPage: React.FC = () => {
 
                 <div>
                   <label className="block text-xs font-bold text-black uppercase tracking-wider mb-1.5">
-                    Maximum Budget (₹) *
+                    Highest budget (₹) *
                   </label>
                   <div className="relative flex items-center">
                     <span className="absolute left-4 text-neutral-500 font-bold">₹</span>
                     <input
                       type="number"
-                      min={budgetMin}
+                      min={Number(budgetMin || 500)}
                       step={100}
                       value={budgetMax}
-                      onChange={(e) => setBudgetMax(Number(e.target.value))}
+                      onChange={(e) => setBudgetMax(e.target.value === '' ? '' : Number(e.target.value))}
                       className="w-full min-h-12 rounded-md border border-[#dfe2d9] bg-white pl-8 pr-4 text-base font-semibold text-[#2e3930] outline-none transition focus:border-[#78935f] focus:ring-2 focus:ring-[#7a945f]/20"
                       required
                     />
@@ -1145,7 +1176,7 @@ export const PostRequirementPage: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 min-w-0">
               <div className="min-w-0">
                 <label className="block text-xs font-bold text-black uppercase tracking-wider mb-1.5">
-                  Expected Start Date
+                  When do you want to start? (optional)
                 </label>
                 <input
                   type="date"
@@ -1157,7 +1188,7 @@ export const PostRequirementPage: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-black uppercase tracking-wider mb-1.5">
-                  Preferred Time Window
+                  Preferred time
                 </label>
                 <select
                   value={preferredTime}
@@ -1175,13 +1206,13 @@ export const PostRequirementPage: React.FC = () => {
             {/* Service Frequency */}
             <div>
               <label className="block text-xs font-bold text-black uppercase tracking-wider mb-1.5">
-                Engagement Frequency
+                How often do you need this?
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { key: 'ONE_TIME', label: 'One-Time Visit' },
-                  { key: 'WEEKLY', label: 'Weekly Sessions' },
-                  { key: 'MONTHLY', label: 'Monthly Contract' },
+                  { key: 'ONE_TIME', label: 'Just once' },
+                  { key: 'WEEKLY', label: 'Every week' },
+                  { key: 'MONTHLY', label: 'Every month' },
                 ].map((item) => (
                   <button
                     key={item.key}
@@ -1200,13 +1231,19 @@ export const PostRequirementPage: React.FC = () => {
               </div>
             </div>
 
+            <section className="rounded-md border border-[#e7e8df] bg-[#f7f7f1] p-4 lg:hidden" aria-label="Review your request">
+              <h3 className="text-sm font-semibold text-[#344137]">Check before posting</h3>
+              <p className="mt-1 text-sm leading-6 text-[#626e64]">{selectedSubcategory?.name || selectedCategory?.name || 'Service'} · {cities.find((city) => city.id === selectedCityId)?.name || 'City'} {pincode} · {budgetType === 'RANGE' ? `₹${Number(budgetMin || 0).toLocaleString('en-IN')}–₹${Number(budgetMax || 0).toLocaleString('en-IN')}` : `₹${Number(budgetMin || 0).toLocaleString('en-IN')}`}</p>
+              <p className="mt-1 text-sm text-[#626e64]">{title}</p>
+            </section>
+
             <ConsentChoices
               idPrefix="booking"
               serviceChecked={bookingConsent}
               onServiceChange={setBookingConsent}
               marketingChecked={marketingConsent}
               onMarketingChange={setMarketingConsent}
-              serviceLabel={<>I consent to Vaziro sharing this requirement — service, locality, schedule, budget and instructions — with relevant professionals so they can send quotations, and using it to manage the job and disputes. My contact details are shared only as needed for a confirmed job or where I choose to share them. I can withdraw consent as explained in the</>}
+              serviceLabel={<>I consent to Vaziro sharing this request — service, locality, schedule, budget and instructions — with relevant professionals so they can send prices, and using it to manage the booking and any problem. My contact details are shared only as needed for a confirmed job or where I choose to share them. I can withdraw consent as explained in the</>}
             />
 
             {/* Submit Bar */}
@@ -1224,7 +1261,7 @@ export const PostRequirementPage: React.FC = () => {
                 disabled={submitting}
                 className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-md bg-[#203c32] px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#2d5144] disabled:cursor-wait disabled:opacity-60 sm:flex-none sm:px-7"
               >
-                {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Publishing...</> : <>Post my request <ArrowRight className="w-4 h-4" /></>}
+                {submitting ? <><Loader2 className="h-4 w-4 animate-spin" /> Publishing...</> : <>{isAuthenticated ? 'Post my request' : 'Sign in to post — free'} <ArrowRight className="w-4 h-4" /></>}
               </button>
             </div>
           </div>
@@ -1261,7 +1298,7 @@ export const PostRequirementPage: React.FC = () => {
             <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#668044]" />
             <div>
               <h3 className="text-sm font-semibold text-[#3d4e3c]">You stay in control</h3>
-              <p className="mt-1 text-xs leading-5 text-[#6e786f]">Posting is free. Review quotations and choose whether to hire. Your draft is saved in this browser as you go.</p>
+              <p className="mt-1 text-xs leading-5 text-[#6e786f]">Posting is free. Compare prices and hire only if you want to. Your draft is saved in this browser as you go.</p>
             </div>
           </div>
         </section>

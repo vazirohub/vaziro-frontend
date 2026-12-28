@@ -226,11 +226,11 @@ export const ProfessionalCard: React.FC<{
               to={quoteLink(pro)}
               className="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-[#0b7a43] px-4 text-[13px] font-bold text-white shadow-sm transition hover:bg-[#09663a]"
             >
-              Request quote
+              Ask for a price
             </Link>
           </div>
           <p className="mt-2.5 text-center text-[11px] font-medium text-neutral-400">
-            Free to post · Milestone payment protection
+            Free to post · Compare prices first
           </p>
         </div>
       </div>

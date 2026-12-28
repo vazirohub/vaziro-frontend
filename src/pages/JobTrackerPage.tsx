@@ -36,7 +36,7 @@ const WORK_STAGES = [
 const PAYMENT_STAGES = [
   { key: 'PAYMENT_PENDING', label: 'Escrow Pending', desc: 'Deposit by customer awaited' },
   { key: 'PAYMENT_SECURED', label: 'Escrow Secured', desc: 'Safely locked in Vaziro Escrow' },
-  { key: 'READY_FOR_RELEASE', label: 'Ready for Release', desc: 'Customer inspected & approved' },
+  { key: 'READY_FOR_RELEASE', label: 'Ready to pay', desc: 'Customer inspected & approved' },
   { key: 'RELEASED', label: 'Payment Released', desc: 'Funds transferred to partner' },
 ];
 
@@ -155,7 +155,7 @@ export const JobTrackerPage: React.FC = () => {
         orderId,
         amount,
         name: 'Vaziro™ Escrow Deposit',
-        description: `Milestone payment protection for Job #${job.id.substring(0, 8).toUpperCase()}`,
+        description: `Milestone payment protection for Booking #${job.id.substring(0, 8).toUpperCase()}`,
         prefill: {
           name: customerName,
           email,
@@ -182,7 +182,7 @@ export const JobTrackerPage: React.FC = () => {
     } catch (err: any) {
       setPaymentState('FAILED');
       if (err.message?.includes('cancelled')) {
-        setEscrowMessage('Payment was cancelled. You can deposit escrow whenever you are ready.');
+        setEscrowMessage('Payment was cancelled. You can deposit the payment whenever you are ready.');
       } else {
         setEscrowMessage(err.response?.data?.error?.message || err.message || 'Payment failed.');
       }
@@ -315,7 +315,7 @@ export const JobTrackerPage: React.FC = () => {
         <ShieldCheck className="w-12 h-12 text-black mx-auto" />
         <h2 className="text-2xl font-black text-black">Sign In Required</h2>
         <p className="text-xs text-neutral-500 leading-relaxed font-medium">
-          Please sign in to your account to view this job milestone and tracking details.
+          Please sign in to view this booking and its payment details.
         </p>
         <button
           onClick={() => openAuthModal()}
@@ -349,12 +349,12 @@ export const JobTrackerPage: React.FC = () => {
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
               <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
-                Job #{job.id.substring(0, 8).toUpperCase()}
+                Booking #{job.id.substring(0, 8).toUpperCase()}
               </span>
               {job.paymentProtectionEnabled && (
                 <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
                   <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
-                  Vaziro Payment Protected
+                  Pay through Vaziro
                 </span>
               )}
             </div>
@@ -373,12 +373,12 @@ export const JobTrackerPage: React.FC = () => {
           </div>
 
           <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 shrink-0 text-right">
-            <div className="text-[11px] text-emerald-800 font-semibold uppercase tracking-wider">Agreed Contract Price</div>
+            <div className="text-[11px] text-emerald-800 font-semibold uppercase tracking-wider">Agreed price</div>
             <div className="text-2xl font-extrabold text-emerald-950 mt-0.5">
               ₹{job.agreedPrice.toLocaleString('en-IN')}
             </div>
             <div className="text-xs font-bold text-emerald-700 mt-1">
-              Work: {currentWorkStatus.replace(/_/g, ' ')}
+              Status: {currentWorkStatus.replace(/_/g, ' ')}
             </div>
           </div>
         </div>
@@ -390,7 +390,7 @@ export const JobTrackerPage: React.FC = () => {
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-gray-100 px-4 text-sm font-semibold text-gray-800 transition hover:bg-gray-200"
           >
             <MessageSquare className="w-4 h-4 text-emerald-600" />
-            In-App Chat
+            Message professional
           </Link>
 
           <button
@@ -399,7 +399,7 @@ export const JobTrackerPage: React.FC = () => {
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-gray-100 px-4 text-sm font-semibold text-gray-800 transition hover:bg-gray-200 cursor-pointer"
           >
             <Phone className="w-4 h-4 text-blue-600" />
-            {callLoading ? 'Connecting...' : 'Masked Virtual Call'}
+            {callLoading ? 'Connecting...' : 'Call safely'}
           </button>
 
           <button
@@ -407,7 +407,7 @@ export const JobTrackerPage: React.FC = () => {
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-gray-100 px-4 text-sm font-semibold text-gray-800 transition hover:bg-gray-200 cursor-pointer"
           >
             <FileText className="w-4 h-4 text-gray-600" />
-            GST Tax Invoice
+            Invoice
           </button>
 
           {!isDisputed && currentPaymentStatus !== 'RELEASED' && (
@@ -416,7 +416,7 @@ export const JobTrackerPage: React.FC = () => {
               className="ml-auto inline-flex items-center gap-1 text-xs text-red-600 hover:text-red-700 font-semibold cursor-pointer"
             >
               <AlertTriangle className="w-3.5 h-3.5" />
-              Report Issue / Dispute
+              Report a problem
             </button>
           )}
         </div>
@@ -444,17 +444,17 @@ export const JobTrackerPage: React.FC = () => {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-base font-black text-red-950">Job in Dispute — Escrow Frozen</span>
+                <span className="text-base font-black text-red-950">Problem reported — payment paused</span>
                 <span className="text-[10px] uppercase font-bold bg-red-200 text-red-900 px-2.5 py-0.5 rounded-full">
-                  Under Mediation
+                  Under review
                 </span>
               </div>
               <p className="text-xs text-red-800 mt-1 max-w-2xl leading-relaxed">
-                A formal dispute was raised for this job. Escrow funds of ₹{job.agreedPrice.toLocaleString('en-IN')} are locked securely under Vaziro Payment Protection. A Vaziro mediation officer is reviewing the communication history and photos to resolve this.
+                You reported a problem. The ₹{job.agreedPrice.toLocaleString('en-IN')} payment is paused while Vaziro reviews the chat and details from both sides.
               </p>
               {job.disputeReason && (
                 <div className="mt-2 text-xs text-red-900 font-semibold bg-red-100/70 p-2.5 rounded-xl">
-                  Dispute Reason: {job.disputeReason}
+                  Problem: {job.disputeReason}
                 </div>
               )}
             </div>
@@ -472,20 +472,20 @@ export const JobTrackerPage: React.FC = () => {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-extrabold text-white">Milestone payment protection active</span>
+                  <span className="text-sm font-extrabold text-white">Payment held safely by Vaziro</span>
                   <span className="text-[10px] uppercase font-bold bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-500/40">
-                    {currentPaymentStatus === 'RELEASED' ? 'Released to Partner' : 'Secured in Escrow'}
+                    {currentPaymentStatus === 'RELEASED' ? 'Paid to professional' : 'Held by Vaziro'}
                   </span>
                 </div>
                 <p className="text-xs text-slate-300 mt-1">
                   {currentPaymentStatus === 'RELEASED'
                     ? 'Payment has been released and transferred to the professional.'
-                    : '₹' + job.agreedPrice.toLocaleString('en-IN') + ' is safely held in Vaziro Escrow. Only the customer can release payment upon work inspection.'}
+                    : '₹' + job.agreedPrice.toLocaleString('en-IN') + ' is held by Vaziro. It is released only after you confirm the work is done.'}
                 </p>
               </div>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2.5 border border-white/10 text-right shrink-0">
-              <span className="text-[10px] uppercase tracking-wider text-emerald-300 font-semibold block">Escrow Amount</span>
+              <span className="text-[10px] uppercase tracking-wider text-emerald-300 font-semibold block">Amount held</span>
               <span className="text-xl font-black text-white">₹{job.agreedPrice.toLocaleString('en-IN')}</span>
             </div>
           </div>
@@ -502,13 +502,13 @@ export const JobTrackerPage: React.FC = () => {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-extrabold text-amber-950">Escrow Deposit Required</span>
+                  <span className="text-sm font-extrabold text-amber-950">Next step: deposit payment</span>
                   <span className="text-[10px] uppercase font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">
-                    Customer Action
+                    Your turn
                   </span>
                 </div>
                 <p className="text-xs text-amber-800 mt-1 max-w-xl leading-relaxed">
-                  Deposit the agreed contract amount of <strong className="font-bold text-amber-950">₹{job.agreedPrice.toLocaleString('en-IN')}</strong> via Razorpay. Your money stays 100% protected in Vaziro Escrow and cannot be released without your approval.
+                  Deposit <strong className="font-bold text-amber-950">₹{job.agreedPrice.toLocaleString('en-IN')}</strong> through Vaziro. We hold it and release it only after you confirm the work is done.
                 </p>
               </div>
             </div>
@@ -543,13 +543,13 @@ export const JobTrackerPage: React.FC = () => {
               </div>
               <div>
                 <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-300">
-                  Verification Required
+                  Your turn
                 </span>
                 <h3 className="text-lg font-black text-gray-900 mt-1">
                   Has the work been completed?
                 </h3>
                 <p className="text-xs text-gray-600 mt-1 max-w-xl leading-relaxed">
-                  The professional marked this service as finished. Please verify the completed work before releasing escrow payment. If satisfied, confirm completion below to authorize payment release.
+                  The professional says the work is finished. Check it first. Release payment only if you are satisfied.
                 </p>
               </div>
             </div>
@@ -562,7 +562,7 @@ export const JobTrackerPage: React.FC = () => {
                   className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-6 py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  Release Payment (₹{job.agreedPrice.toLocaleString('en-IN')})
+                  Release ₹{job.agreedPrice.toLocaleString('en-IN')}
                 </button>
               ) : (
                 <>
@@ -572,7 +572,7 @@ export const JobTrackerPage: React.FC = () => {
                     className="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs px-6 py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Check className="w-4 h-4" />
-                    Confirm Work Completed
+                    Yes, work is done
                   </button>
                   <button
                     onClick={() => setDisputeModal(true)}
@@ -580,7 +580,7 @@ export const JobTrackerPage: React.FC = () => {
                     className="bg-white hover:bg-red-50 text-red-700 border border-red-300 font-bold text-xs px-4 py-3 rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <AlertTriangle className="w-4 h-4 text-red-600" />
-                    Work Not Completed / Report Issue
+                    Not done — report problem
                   </button>
                 </>
               )}
@@ -590,15 +590,15 @@ export const JobTrackerPage: React.FC = () => {
       )}
 
       {/* CUSTOMER ACTION 3: RELEASE PAYMENT BUTTON (When confirmed and ready) */}
-      {isCustomer && currentPaymentStatus === 'READY_FOR_RELEASE' && !isDisputed && (
+      {isCustomer && currentPaymentStatus === 'READY_FOR_RELEASE' && currentWorkStatus !== 'WORK_COMPLETED' && !isDisputed && (
         <div className="bg-white rounded-2xl border-2 border-emerald-500 p-6 shadow-sm mb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider block">Ready for Release</span>
+            <span className="text-xs font-bold text-emerald-800 uppercase tracking-wider block">Ready to pay</span>
             <h4 className="text-base font-extrabold text-gray-900 mt-0.5">
-              Work Confirmed by You • Release Escrow
+              Work confirmed — release payment
             </h4>
             <p className="text-xs text-gray-500 mt-1">
-              Click below to transfer the ₹{job.agreedPrice.toLocaleString('en-IN')} escrow balance directly to the professional's account.
+              Release ₹{job.agreedPrice.toLocaleString('en-IN')} to the professional. Vaziro's fee is deducted from their payout.
             </p>
           </div>
           <button
@@ -607,7 +607,7 @@ export const JobTrackerPage: React.FC = () => {
             className="w-full sm:w-auto px-7 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow-lg transition flex items-center justify-center gap-2 cursor-pointer"
           >
             <CheckCircle2 className="w-4 h-4" />
-            Release Payment (₹{job.agreedPrice.toLocaleString('en-IN')})
+            Release ₹{job.agreedPrice.toLocaleString('en-IN')}
           </button>
         </div>
       )}
@@ -617,18 +617,18 @@ export const JobTrackerPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-gray-900">Service Work Execution Stages</h2>
+              <h2 className="text-lg font-bold text-gray-900">Work progress</h2>
               <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                Operational Tracking
+                Live status
               </span>
             </div>
             <p className="text-xs text-gray-500 mt-0.5">
-              Strictly updated by the hired service professional at each physical phase of delivery.
+              The professional updates this as work progresses.
             </p>
           </div>
 
           <div className="text-right self-start sm:self-auto">
-            <span className="text-[10px] uppercase font-bold text-gray-400 block">Current Work Phase</span>
+            <span className="text-[10px] uppercase font-bold text-gray-400 block">Current status</span>
             <span className="text-sm font-extrabold text-emerald-700">
               {currentWorkStatus.replace(/_/g, ' ')}
             </span>
@@ -722,7 +722,7 @@ export const JobTrackerPage: React.FC = () => {
               {currentWorkStatus === 'WORK_COMPLETED' && (
                 <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-800 bg-emerald-50 px-4 py-2 rounded-xl border border-emerald-200">
                   <Check className="w-4 h-4 text-emerald-600" />
-                  Work Completed! Waiting for customer confirmation & escrow release.
+                  Work completed. Waiting for the customer to confirm and release payment.
                 </div>
               )}
             </div>
@@ -805,7 +805,7 @@ export const JobTrackerPage: React.FC = () => {
             <strong>Vaziro Escrow Safety Guarantee:</strong>
             {isHiredProfessional ? (
               <span className="ml-1">
-                Your payment of ₹{job.agreedPrice.toLocaleString('en-IN')} is locked in escrow. Once the customer confirms work completion, funds are immediately routed to your bank account. Service professionals do not have access to manually release escrow funds.
+                Your payment of ₹{job.agreedPrice.toLocaleString('en-IN')} is held safely by Vaziro. Once the customer confirms the work is done, it is released to your bank account.
               </span>
             ) : (
               <span className="ml-1">
@@ -836,7 +836,7 @@ export const JobTrackerPage: React.FC = () => {
             ))}
           </div>
         ) : (
-          <p className="text-xs text-gray-400">Job milestones and timestamped audits will appear here.</p>
+          <p className="text-xs text-gray-400">Work updates will appear here.</p>
         )}
       </div>
 
@@ -905,7 +905,7 @@ export const JobTrackerPage: React.FC = () => {
                   rows={4}
                   value={disputeDesc}
                   onChange={(e) => setDisputeDesc(e.target.value)}
-                  placeholder="Explain what occurred in detail. A Vaziro Support Specialist will arbitrate and hold escrow funds..."
+                  placeholder="Tell us what happened. Vaziro support will review it and pause the payment while checking..."
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs"
                   required
                 />
@@ -1014,7 +1014,7 @@ export const JobTrackerPage: React.FC = () => {
                 </div>
                 <div>
                   <span className="text-gray-400 font-semibold block text-[10px]">JOB REFERENCE</span>
-                  <span className="font-bold text-gray-900">Job #{job.id.substring(0, 8)}</span>
+                  <span className="font-bold text-gray-900">Booking #{job.id.substring(0, 8)}</span>
                   <p className="text-[11px] text-gray-500">Date: {new Date(invoiceData.invoice.invoiceDate).toLocaleDateString('en-IN')}</p>
                 </div>
               </div>

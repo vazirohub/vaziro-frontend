@@ -34,6 +34,7 @@ export const IshaChatWidget: React.FC = () => {
   const { user } = useAuth();
   const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
   if (pathname === '/login' || pathname === '/signup') return null;
+  const isProfessionalProfile = /^\/(professionals|professional)\/[^/]+/.test(pathname);
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputMessage, setInputMessage] = useState('');
@@ -262,7 +263,7 @@ export const IshaChatWidget: React.FC = () => {
     <>
       {/* Floating Launcher Button */}
       {!isOpen && (
-        <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] lg:bottom-6 right-3 sm:right-4 md:right-6 z-40">
+        <div className={`fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] lg:bottom-6 right-3 sm:right-4 md:right-6 z-40 ${isProfessionalProfile ? 'hidden lg:block' : ''}`}>
           <button
             type="button"
             onClick={() => setIsOpen(true)}

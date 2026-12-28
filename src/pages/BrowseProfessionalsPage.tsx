@@ -25,7 +25,7 @@ import { dedupeProfessionals } from '../utils/professionals';
 import { ProfessionalCard } from '../components/ProfessionalCard';
 
 const CATEGORIES = [
-  { label: 'All Domains', slug: '' },
+  { label: 'All services', slug: '' },
   { label: 'Elderly Caregiver', slug: 'elderly-caregiver' },
   { label: 'Physiotherapist', slug: 'physiotherapist' },
   { label: 'Home Nurse', slug: 'home-nurse' },
@@ -64,6 +64,8 @@ export const BrowseProfessionalsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [professionals, setProfessionals] = useState<PublicProfessionalProfile[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   // Sync state from URL
   useEffect(() => {
@@ -81,6 +83,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
     let isMounted = true;
     const fetchPros = async () => {
       setLoading(true);
+      setLoadError(false);
       try {
         const res = await api.getProfessionals({
           q: queryParam || undefined,
@@ -103,6 +106,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
         if (isMounted) {
           setProfessionals([]);
           setTotalCount(0);
+          setLoadError(true);
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -114,7 +118,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
     return () => {
       isMounted = false;
     };
-  }, [queryParam, categoryParam, cityParam, verifiedOnlyParam, sortParam, rateRangeParam, expParam]);
+  }, [queryParam, categoryParam, cityParam, verifiedOnlyParam, sortParam, rateRangeParam, expParam, reloadKey]);
 
   // URL updating helper
   const updateFilter = (updates: Record<string, string | null>) => {
@@ -155,7 +159,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
             ? `Search "${searchQuery}" — Verified Professionals | Vaziro`
             : 'Find Verified Home Care, Nurses, Physio, Tutors & Cooks — Delhi NCR | Vaziro'
         }
-        description="Browse pre-verified independent home care attendants, nurses, physiotherapists, home tutors, and cooks in Delhi, Noida, and Gurugram. Compare ratings, rates, and hire with milestone payment protection."
+        description="Browse home care attendants, nurses, physiotherapists, home tutors, and cooks in Delhi, Noida, and Gurugram. Compare ratings and rates, then post a free request."
         canonical="https://vaziro.in/professionals"
         keywords="verified professionals Delhi NCR, hire caregiver, home nurse, physiotherapist, home tutor, home cook, Vaziro"
       />
@@ -174,8 +178,8 @@ export const BrowseProfessionalsPage: React.FC = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder='Search verified professionals (e.g. "Physiotherapist", "Elderly Care", "Cook", "Maths Tutor")...'
-                  className="w-full text-sm font-semibold text-neutral-900 placeholder:text-neutral-400 placeholder:font-normal focus:outline-none bg-transparent"
+                  placeholder="Search: cook, nurse, tutor…"
+                  className="min-h-11 w-full text-base font-semibold text-neutral-900 placeholder:text-neutral-400 placeholder:font-normal focus:outline-none bg-transparent"
                 />
                 {searchQuery && (
                   <button
@@ -202,13 +206,13 @@ export const BrowseProfessionalsPage: React.FC = () => {
             {/* Professional vs Jobs Tabs Toggle */}
             <div className="flex items-center gap-1 bg-neutral-100 p-1 rounded-full self-start md:self-auto shrink-0 border border-neutral-200">
               <span className="px-4 py-1.5 rounded-full text-xs font-bold bg-white text-neutral-900 shadow-xs">
-                Professional
+                Find a professional
               </span>
               <Link
                 to={queryParam ? `/requirements?q=${encodeURIComponent(queryParam)}` : '/requirements'}
                 className="px-4 py-1.5 rounded-full text-xs font-bold text-neutral-600 hover:text-neutral-900 transition"
               >
-                Jobs
+                I'm a professional
               </Link>
             </div>
           </div>
@@ -247,10 +251,10 @@ export const BrowseProfessionalsPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-neutral-200">
           <div>
             <h1 className="text-xl sm:text-2xl font-black text-neutral-900 tracking-tight">
-              {queryParam ? `Verified Professionals for "${queryParam}"` : 'Browse Verified Independent Professionals'}
+              {queryParam ? `Professionals for "${queryParam}"` : 'Professionals near you'}
             </h1>
             <p className="text-xs sm:text-sm text-neutral-500 font-medium mt-0.5">
-              {loading ? 'Finding top professionals...' : `${totalCount} service partners across Delhi NCR`}
+              {loading ? 'Finding top professionals...' : `${totalCount} professionals in Delhi NCR`}
             </p>
           </div>
 
@@ -277,11 +281,11 @@ export const BrowseProfessionalsPage: React.FC = () => {
                   }}
                   className="bg-white border border-neutral-300 rounded-xl px-3 py-2 pr-8 text-xs font-bold text-neutral-900 focus:outline-none focus:border-emerald-600 appearance-none cursor-pointer shadow-xs"
                 >
-                  <option value="rating">Highest Rating</option>
-                  <option value="jobs">Most Completed Jobs</option>
-                  <option value="experience">Years of Experience</option>
-                  <option value="rate_asc">Hourly Rate: Low to High</option>
-                  <option value="rate_desc">Hourly Rate: High to Low</option>
+                  <option value="rating">Highest rating</option>
+                  <option value="jobs">Most jobs done</option>
+                  <option value="experience">Most experience</option>
+                  <option value="rate_asc">Price: low to high</option>
+                  <option value="rate_desc">Price: high to low</option>
                 </select>
                 <ChevronDown className="w-3.5 h-3.5 text-neutral-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
@@ -327,15 +331,15 @@ export const BrowseProfessionalsPage: React.FC = () => {
                 />
                 <span className="flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                  DigiLocker Verified Only
+                  ID-verified only (DigiLocker)
                 </span>
               </label>
             </div>
 
-            {/* Service Zone / City */}
+            {/* City / City */}
             <div className="space-y-2">
               <label className="text-xs font-bold text-neutral-900 uppercase tracking-wider block">
-                Service Zone
+                City
               </label>
               <select
                 value={selectedCity}
@@ -420,7 +424,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
                 <span>Contact Protection</span>
               </div>
               <p className="text-[11px] text-emerald-800 leading-relaxed font-normal">
-                To prevent spam and ensure 100% Payment Protection, professional phone and email unlock automatically after you hire.
+                Phone and email stay private to prevent spam. They unlock after you hire.
               </p>
             </div>
 
@@ -430,7 +434,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
           <main className="lg:col-span-3 space-y-4">
             
             {loading ? (
-              <div className="space-y-4" aria-busy="true" aria-label="Loading verified professionals">
+              <div className="space-y-4" aria-busy="true" aria-label="Loading professionals">
                 {[0,1,2].map(i=>(<div key={i} className="bg-white rounded-3xl border border-neutral-200 p-6 space-y-4"><div className="flex gap-4"><div className="vz-skeleton w-16 h-16 rounded-2xl"/><div className="flex-1 space-y-2"><div className="vz-skeleton h-5 w-1/2 rounded"/><div className="vz-skeleton h-4 w-1/3 rounded"/></div></div><div className="vz-skeleton h-4 w-full rounded"/><div className="vz-skeleton h-10 w-40 rounded-xl"/></div>))}
               </div>
             ) : professionals.length === 0 ? (
@@ -438,10 +442,11 @@ export const BrowseProfessionalsPage: React.FC = () => {
                 <div className="w-14 h-14 rounded-2xl bg-neutral-100 flex items-center justify-center mx-auto text-neutral-400">
                   <UserCheck className="w-7 h-7" />
                 </div>
-                <h3 className="text-lg font-black text-neutral-900">No professionals found</h3>
+                <h3 className="text-lg font-black text-neutral-900">{loadError ? 'Could not load professionals' : 'No professionals found'}</h3>
                 <p className="text-xs text-neutral-500 max-w-md mx-auto">
-                  We couldn't find any professionals matching your exact criteria. Try clearing some filters or searching a different term.
+                  {loadError ? 'Check your connection and try again.' : 'Try clearing some filters, or post your request free and professionals will send you prices.'}
                 </p>
+                {loadError && <button type="button" onClick={() => setReloadKey((key) => key + 1)} className="mr-2 inline-flex items-center gap-2 rounded-xl bg-[#0b7a43] px-5 py-2.5 text-xs font-bold text-white">Retry</button>}
                 <button
                   type="button"
                   onClick={clearAllFilters}
@@ -496,7 +501,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
                   }}
                   className="w-4 h-4 text-emerald-600 rounded"
                 />
-                <span>DigiLocker Verified Only</span>
+                <span>ID-verified only (DigiLocker)</span>
               </label>
             </div>
 
@@ -547,12 +552,30 @@ export const BrowseProfessionalsPage: React.FC = () => {
               </div>
             </div>
 
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-neutral-900 uppercase">Experience</label>
+              <div className="space-y-1.5 text-xs text-neutral-700">
+                {[
+                  { id: 'any', label: 'Any experience' },
+                  { id: '3plus', label: '3+ years' },
+                  { id: '5plus', label: '5+ years' },
+                  { id: '10plus', label: '10+ years' },
+                ].map((exp) => (
+                  <label key={exp.id} className="flex min-h-10 items-center gap-2">
+                    <input type="radio" name="m-exp" value={exp.id} checked={expRange === exp.id} onChange={() => { setExpRange(exp.id); updateFilter({ exp: exp.id }); }} className="text-emerald-600" />
+                    <span>{exp.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <button type="button" onClick={clearAllFilters} className="min-h-11 w-full rounded-xl border border-neutral-300 bg-white py-3 text-xs font-bold text-neutral-800">Clear all filters</button>
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(false)}
-              className="w-full bg-[#0b7a43] text-white py-3 rounded-xl font-bold text-xs"
+              className="min-h-12 w-full bg-[#0b7a43] text-white py-3 rounded-xl font-bold text-sm"
             >
-              Apply Filters
+              Show {professionals.length} professionals
             </button>
           </div>
         </div>
