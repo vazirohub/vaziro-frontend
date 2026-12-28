@@ -17,9 +17,12 @@ import {
   RotateCcw,
   Save,
   Search,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { api } from '../../services/api';
+import { AdminFeaturedProfessional } from '../../types';
+import { featuredSourceLabel, formatFeaturedUntil, initials, isFeaturedActive } from '../../utils/professionals';
 import {
   CmsBlog,
   PolicyKey,
@@ -38,13 +41,14 @@ import {
  * only adds owner-level controls on top of the same APIs.
  */
 
-type Section = 'content' | 'blogs' | 'policies' | 'pricing' | 'quotes' | 'refunds' | 'cities' | 'audit';
+type Section = 'content' | 'blogs' | 'policies' | 'pricing' | 'featured' | 'quotes' | 'refunds' | 'cities' | 'audit';
 
 const SECTIONS: { id: Section; label: string; icon: React.FC<any>; hint: string }[] = [
   { id: 'content', label: 'Website Content', icon: Globe, hint: 'Banner, home page, about, contact & social links' },
   { id: 'blogs', label: 'Blogs', icon: BookOpen, hint: 'Add, edit, publish or remove blog posts' },
   { id: 'policies', label: 'Policies', icon: FileText, hint: 'Extra owner text shown on policy pages' },
   { id: 'pricing', label: 'Pricing & Fees', icon: IndianRupee, hint: 'Platform fee, credit plans & boost prices' },
+  { id: 'featured', label: 'Featured Listing', icon: Sparkles, hint: 'Choose which professionals show first on the home page and Find Professionals' },
   { id: 'quotes', label: 'Quotes', icon: MessageSquareText, hint: 'All professional quotations' },
   { id: 'refunds', label: 'Refunds', icon: RotateCcw, hint: 'Refund requests and their status' },
   { id: 'cities', label: 'Cities', icon: MapPin, hint: 'Add or edit service cities' },
@@ -175,6 +179,50 @@ const personName = (p: any): string => {
   );
 };
 
+/** Normalise the featured-professionals list, whatever nesting the API uses. */
+const normalizeFeaturedPro = (raw: any): AdminFeaturedProfessional | null => {
+  if (!raw || typeof raw !== 'object') return null;
+  const pro = raw.professional || raw.professionalProfile || raw.profile || raw;
+  const user = pro.user || raw.user || {};
+  const id = String(pro.id || raw.professionalProfileId || raw.professionalId || raw.id || '');
+  if (!id) return null;
+  const featuredUntil =
+    pro.featuredUntil ?? raw.featuredUntil ?? pro.featuredExpiresAt ?? raw.featuredExpiresAt ?? null;
+  const orderRaw = pro.featuredOrder ?? raw.featuredOrder ?? pro.order ?? raw.order ?? null;
+  const orderNum = orderRaw == null || orderRaw === '' ? null : Number(orderRaw);
+  return {
+    id,
+    name:
+      pro.name ||
+      raw.name ||
+      [user.firstName, user.lastName].filter(Boolean).join(' ') ||
+      [pro.firstName, pro.lastName].filter(Boolean).join(' ') ||
+      'Professional',
+    title: pro.title || raw.title || '',
+    categoryName: pro.category?.name || raw.category?.name || pro.categoryName || raw.categoryName || '',
+    avatarUrl: pro.avatarUrl || user.avatarUrl || raw.avatarUrl || null,
+    serviceAreas: Array.isArray(pro.serviceAreas) ? pro.serviceAreas.filter(Boolean) : [],
+    isVerified: Boolean(pro.isVerified ?? raw.isVerified),
+    isFeatured: Boolean(pro.isFeatured ?? raw.isFeatured ?? pro.featured ?? raw.featured),
+    featuredUntil: featuredUntil ? String(featuredUntil) : null,
+    featuredOrder: orderNum != null && Number.isFinite(orderNum) ? orderNum : null,
+    featuredSource: pro.featuredSource ?? raw.featuredSource ?? pro.source ?? raw.source ?? null,
+  };
+};
+
+interface FeaturedDraft {
+  featured: boolean;
+  /** 0 = keep current expiry (only offered when already featured). */
+  days: number;
+  order: string;
+}
+
+const draftForPro = (pro: AdminFeaturedProfessional): FeaturedDraft => ({
+  featured: pro.isFeatured,
+  days: isFeaturedActive(pro) ? 0 : 7,
+  order: pro.featuredOrder != null ? String(pro.featuredOrder) : '',
+});
+
 interface ListState {
   items: any[];
   loading: boolean;
@@ -223,6 +271,12 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
   const [planEdits, setPlanEdits] = useState<Record<string, { price: string; credits: string }>>({});
   const [boostEdits, setBoostEdits] = useState<Record<string, { price: string; days: string }>>({});
   const [settingEdits, setSettingEdits] = useState<Record<string, string>>({});
+  const [featuredPros, setFeaturedPros] = useState<AdminFeaturedProfessional[]>([]);
+  const [featuredLoading, setFeaturedLoading] = useState(false);
+  const [featuredLoaded, setFeaturedLoaded] = useState(false);
+  const [featuredError, setFeaturedError] = useState<string | null>(null);
+  const [featuredSearch, setFeaturedSearch] = useState('');
+  const [featuredDrafts, setFeaturedDrafts] = useState<Record<string, FeaturedDraft>>({});
   const [cityForm, setCityForm] = useState({ name: '', slug: '', stateId: '', isActive: true });
   const [cityEdit, setCityEdit] = useState<{ id: string; name: string; slug: string; stateId: string; isActive: boolean } | null>(null);
   const [deleteCityId, setDeleteCityId] = useState<string | null>(null);
@@ -445,6 +499,66 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
     }
   };
 
+  // ---------- Featured Listing ----------
+  const loadFeatured = useCallback(async () => {
+    setFeaturedLoading(true);
+    setFeaturedError(null);
+    try {
+      const res = await api.getAdminFeaturedProfessionals();
+      const list = extractList(res, ['professionals', 'featuredProfessionals', 'featured'])
+        .map(normalizeFeaturedPro)
+        .filter(Boolean) as AdminFeaturedProfessional[];
+      // Featured first (by order), then the rest by name — easy to scan.
+      list.sort((a, b) => {
+        const af = isFeaturedActive(a);
+        const bf = isFeaturedActive(b);
+        if (af !== bf) return af ? -1 : 1;
+        if (af && bf) return (a.featuredOrder ?? Number.MAX_SAFE_INTEGER) - (b.featuredOrder ?? Number.MAX_SAFE_INTEGER);
+        return a.name.localeCompare(b.name);
+      });
+      setFeaturedPros(list);
+      setFeaturedDrafts(Object.fromEntries(list.map((pro) => [pro.id, draftForPro(pro)])));
+      setFeaturedLoaded(true);
+    } catch (err: any) {
+      setFeaturedError(errMessage(err, 'Could not load professionals for Featured Listing.'));
+    } finally {
+      setFeaturedLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (section === 'featured' && !featuredLoaded && !featuredLoading) loadFeatured();
+  }, [section, featuredLoaded, featuredLoading, loadFeatured]);
+
+  const saveFeatured = async (pro: AdminFeaturedProfessional) => {
+    const draft = featuredDrafts[pro.id] || draftForPro(pro);
+    const orderValue = draft.order.trim() === '' ? undefined : Number(draft.order);
+    if (orderValue !== undefined && (!Number.isFinite(orderValue) || orderValue < 0)) {
+      notify('error', 'Order must be 0 or more. Lower number shows first.');
+      return;
+    }
+    setBusyId(`featured-${pro.id}`);
+    try {
+      await api.updateAdminFeaturedProfessional(pro.id, {
+        featured: draft.featured,
+        // days 0 = keep the current expiry, so omit it instead of resetting the period.
+        ...(draft.featured && draft.days > 0 ? { days: draft.days } : {}),
+        ...(orderValue !== undefined ? { order: orderValue } : {}),
+      });
+      notify(
+        'success',
+        draft.featured
+          ? `${pro.name} is now featured${draft.days > 0 ? ` for ${draft.days} days` : ''}.`
+          : `${pro.name} is no longer featured.`
+      );
+      await loadFeatured();
+    } catch (err: any) {
+      notify('error', errMessage(err, 'Could not save featured listing. Please try again.'));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   // ---------- Cities ----------
   const allCities = useMemo(
     () =>
@@ -580,6 +694,11 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
             {id === 'blogs' && content.blogs.length > 0 && (
               <span className={`rounded-full px-1.5 text-[10px] font-extrabold ${section === id ? 'bg-white/25 text-white' : 'bg-neutral-200 text-neutral-800'}`}>
                 {content.blogs.length}
+              </span>
+            )}
+            {id === 'featured' && featuredPros.filter((pro) => isFeaturedActive(pro)).length > 0 && (
+              <span className={`rounded-full px-1.5 text-[10px] font-extrabold ${section === id ? 'bg-white/25 text-white' : 'bg-amber-200 text-amber-900'}`}>
+                {featuredPros.filter((pro) => isFeaturedActive(pro)).length}
               </span>
             )}
             {id === 'quotes' && quotes.items.length > 0 && (
@@ -918,6 +1037,173 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
               </div>
             )}
           </Card>
+        </div>
+      )}
+
+
+      {/* ================= FEATURED LISTING ================= */}
+      {section === 'featured' && (
+        <div className="space-y-5">
+          <Card
+            title="Featured Listing — how it works"
+            hint="Simple: turn Featured ON for a professional, pick days and order, then Save."
+            action={
+              <button type="button" onClick={loadFeatured} className={ghostBtn}>
+                <RefreshCw className={`h-3.5 w-3.5 ${featuredLoading ? 'animate-spin' : ''}`} /> Refresh
+              </button>
+            }
+          >
+            <ul className="list-disc space-y-1.5 pl-5 text-xs leading-5 text-neutral-600">
+              <li>Featured professionals show <strong className="text-neutral-900">first</strong> on the home page and on Find Professionals, with a yellow <strong className="text-amber-800">Featured</strong> badge.</li>
+              <li><strong className="text-neutral-900">Order:</strong> lower number shows first (1, then 2, then 3…).</li>
+              <li>Professionals can also buy Featured themselves with credits from their Credits page: 7 days = 20 credits, 15 days = 35, 30 days = 60. Owner-set featured is free.</li>
+              <li>Featured is a promoted listing only. It does <strong className="text-neutral-900">not</strong> mean the professional is verified or top-rated, and customers see that note.</li>
+              <li>When the expiry date passes, the badge and first position stop automatically.</li>
+            </ul>
+            <p className="mt-3 text-xs font-bold text-neutral-800">
+              {featuredPros.filter((pro) => isFeaturedActive(pro)).length} featured now · {featuredPros.length} professionals total
+            </p>
+          </Card>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {searchBox(featuredSearch, setFeaturedSearch, 'Search professionals…')}
+          </div>
+
+          {featuredLoading && !featuredLoaded ? (
+            <EmptyState text="Loading professionals…" />
+          ) : featuredError ? (
+            <EmptyState text="" error={featuredError} onRetry={loadFeatured} />
+          ) : featuredPros.filter((pro) => matches(pro, featuredSearch)).length === 0 ? (
+            <EmptyState text={featuredPros.length === 0 ? 'No professionals yet. They will appear here once they join Vaziro.' : 'No professional matches this search.'} />
+          ) : (
+            <div className="space-y-3">
+              {featuredPros
+                .filter((pro) => matches(pro, featuredSearch))
+                .map((pro) => {
+                  const draft = featuredDrafts[pro.id] || draftForPro(pro);
+                  const active = isFeaturedActive(pro);
+                  const expired = pro.isFeatured && !active;
+                  const original = draftForPro(pro);
+                  const changed =
+                    draft.featured !== original.featured ||
+                    (draft.featured && draft.days !== original.days) ||
+                    draft.order !== original.order;
+                  const source = featuredSourceLabel(pro.featuredSource);
+                  return (
+                    <div key={pro.id} className={`rounded-3xl border bg-white p-5 shadow-2xs ${active ? 'border-amber-300' : 'border-neutral-200/90'}`}>
+                      <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
+                        <div className="flex min-w-0 flex-1 items-start gap-3.5">
+                          {pro.avatarUrl ? (
+                            <img src={pro.avatarUrl} alt="" className="h-14 w-14 shrink-0 rounded-2xl object-cover ring-2 ring-emerald-100" />
+                          ) : (
+                            <div aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-500 text-lg font-black text-white ring-2 ring-emerald-100">
+                              {initials(pro.name)}
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h4 className="text-sm font-extrabold text-neutral-900">{pro.name}</h4>
+                              {active ? (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-black text-amber-900 ring-1 ring-inset ring-amber-300">
+                                  <Sparkles className="h-3 w-3" /> Featured
+                                </span>
+                              ) : expired ? (
+                                <span className="inline-flex rounded-full bg-neutral-200 px-2.5 py-0.5 text-[10px] font-black text-neutral-700">Featured expired</span>
+                              ) : (
+                                <span className="inline-flex rounded-full bg-neutral-100 px-2.5 py-0.5 text-[10px] font-black text-neutral-500">Not featured</span>
+                              )}
+                              {pro.isVerified && <span className="text-[10px] font-bold text-emerald-700">DigiLocker Verified</span>}
+                            </div>
+                            <p className="mt-0.5 truncate text-xs text-neutral-500">
+                              {[pro.title, pro.categoryName, pro.serviceAreas.slice(0, 2).join(', ')].filter(Boolean).join(' · ') || 'Professional'}
+                            </p>
+                            <p className="mt-1 text-xs font-semibold text-neutral-600">
+                              {active
+                                ? `Featured until ${formatFeaturedUntil(pro.featuredUntil) || '—'}${source ? ` · ${source}` : ''}${pro.featuredOrder != null ? ` · Order ${pro.featuredOrder}` : ''}`
+                                : expired
+                                  ? `Was featured until ${formatFeaturedUntil(pro.featuredUntil)}${source ? ` · ${source}` : ''}`
+                                  : 'Not featured yet'}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-end gap-3">
+                          <label className="flex cursor-pointer items-center gap-2 pb-2.5 text-sm font-bold text-neutral-800">
+                            <button
+                              type="button"
+                              role="switch"
+                              aria-checked={draft.featured}
+                              aria-label={`Featured for ${pro.name}`}
+                              onClick={() =>
+                                setFeaturedDrafts((d) => ({
+                                  ...d,
+                                  [pro.id]: { ...draft, featured: !draft.featured, days: !draft.featured && draft.days === 0 && !active ? 7 : draft.days },
+                                }))
+                              }
+                              className={`relative h-7 w-12 shrink-0 rounded-full transition cursor-pointer ${draft.featured ? 'bg-amber-400' : 'bg-neutral-300'}`}
+                            >
+                              <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${draft.featured ? 'left-6' : 'left-1'}`} />
+                            </button>
+                            Featured
+                          </label>
+
+                          <div className="w-36">
+                            <label className={labelCls}>Days</label>
+                            <select
+                              value={draft.days}
+                              disabled={!draft.featured}
+                              onChange={(e) => setFeaturedDrafts((d) => ({ ...d, [pro.id]: { ...draft, days: Number(e.target.value) } }))}
+                              className={`${inputCls} disabled:opacity-40`}
+                              aria-label={`Featured days for ${pro.name}`}
+                            >
+                              {active && <option value={0}>Keep expiry</option>}
+                              <option value={7}>7 days</option>
+                              <option value={15}>15 days</option>
+                              <option value={30}>30 days</option>
+                            </select>
+                          </div>
+
+                          <div className="w-28">
+                            <label className={labelCls}>Order</label>
+                            <input
+                              type="number"
+                              min={0}
+                              inputMode="numeric"
+                              value={draft.order}
+                              disabled={!draft.featured}
+                              placeholder="e.g. 1"
+                              onChange={(e) => setFeaturedDrafts((d) => ({ ...d, [pro.id]: { ...draft, order: e.target.value } }))}
+                              className={`${inputCls} disabled:opacity-40`}
+                              aria-label={`Featured order for ${pro.name}`}
+                            />
+                          </div>
+
+                          <button
+                            type="button"
+                            disabled={busyId === `featured-${pro.id}` || !changed}
+                            onClick={() => saveFeatured(pro)}
+                            className={primaryBtn}
+                          >
+                            {busyId === `featured-${pro.id}` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+                            Save
+                          </button>
+                        </div>
+                      </div>
+                      {draft.featured && draft.days > 0 && (
+                        <p className="mt-3 text-[11px] font-semibold text-amber-800">
+                          Saving will feature {pro.name} for {draft.days} days from today{draft.order.trim() ? `, order ${draft.order.trim()}` : ''}.
+                        </p>
+                      )}
+                      {!draft.featured && active && (
+                        <p className="mt-3 text-[11px] font-semibold text-red-700">
+                          Saving will remove Featured now, before its expiry date.
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+            </div>
+          )}
         </div>
       )}
 

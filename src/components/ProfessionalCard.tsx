@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, Star, MapPin, Briefcase, BadgeCheck, Lock, Clock3, Languages } from 'lucide-react';
+import { ShieldCheck, Star, MapPin, Briefcase, BadgeCheck, Lock, Clock3, Languages, Sparkles } from 'lucide-react';
 import { PublicProfessionalProfile } from '../types';
-import { initials, quoteLink, inferCategorySlug } from '../utils/professionals';
+import { initials, quoteLink, inferCategorySlug, isFeaturedActive } from '../utils/professionals';
 
 const CATEGORY_LABELS: Record<string, string> = {
   'home-nurse': 'Home Nurse',
@@ -44,7 +44,7 @@ export const ProfessionalCard: React.FC<{
   return (
     <article className="vz-card vz-card-hover group h-full bg-white">
       {/* Accent strip */}
-      <div aria-hidden="true" className="h-1 w-full shrink-0 bg-[#0b7a43]" />
+      <div aria-hidden="true" className={`h-1 w-full shrink-0 ${isFeaturedActive(pro) ? 'bg-amber-400' : 'bg-[#0b7a43]'}`} />
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         {/* Header: photo, name, category, price */}
@@ -101,6 +101,15 @@ export const ProfessionalCard: React.FC<{
             <p className="mt-0.5 line-clamp-1 text-[13px] font-semibold text-neutral-600">{pro.title}</p>
 
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
+              {isFeaturedActive(pro) && (
+                <span
+                  className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-black text-amber-900 ring-1 ring-inset ring-amber-300"
+                  title="Featured listing — this professional may be promoted. Featured is not a verification or a top-rating claim."
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Featured
+                </span>
+              )}
               {categoryLabel && (
                 <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800 ring-1 ring-inset ring-emerald-200">
                   {categoryLabel}

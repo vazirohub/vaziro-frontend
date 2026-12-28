@@ -24,6 +24,7 @@ import {
   TrustScoreResult,
   PublicProfessionalProfile,
   Employee,
+  FeaturedStatus,
 } from '../types';
 
 const isLocal = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
@@ -311,6 +312,9 @@ export const api = {
   getProfileStrength: () => apiClient.get<ApiResponse<ProfileStrengthResult>>('/professionals/profile/strength'),
   getTrustScore: () => apiClient.get<ApiResponse<TrustScoreResult>>('/professionals/profile/trust-score'),
   getProfilePreview: () => apiClient.get<ApiResponse<PublicProfessionalProfile>>('/professionals/profile/preview'),
+  getFeaturedStatus: () => apiClient.get<ApiResponse<FeaturedStatus>>('/professionals/featured/status'),
+  buyFeatured: (days: number) =>
+    apiClient.post<ApiResponse<FeaturedStatus & { balance?: number }>>('/professionals/featured/buy', { days }),
   uploadAvatar: (avatarUrl: string) => apiClient.post<ApiResponse<{ avatarUrl: string }>>('/professionals/avatar', { avatarUrl }),
   getVerificationStatus: () => apiClient.get<ApiResponse<any>>('/professionals/verification/status'),
   startVerification: () =>
@@ -331,6 +335,7 @@ export const api = {
     subcategory?: string;
     city?: string;
     verifiedOnly?: boolean;
+    featured?: boolean;
     minRate?: number;
     maxRate?: number;
     minExperience?: number;
@@ -448,6 +453,13 @@ export const api = {
     apiClient.post<ApiResponse<any>>(`/admin/reports/${encodeURIComponent(id)}/resolve`, data),
   bulkAdminReportsAction: (data: { reportIds: string[]; action: 'RESOLVE' | 'DISMISS' | 'DELETE'; adminNotes?: string }) =>
     apiClient.post<ApiResponse<{ affectedCount: number }>>('/admin/reports/bulk-action', data),
+
+  // Owner Control: featured professionals
+  getAdminFeaturedProfessionals: () => apiClient.get<ApiResponse<any>>('/admin/featured-professionals'),
+  updateAdminFeaturedProfessional: (
+    id: string,
+    data: { featured: boolean; days?: number; order?: number }
+  ) => apiClient.put<ApiResponse<any>>(`/admin/featured-professionals/${encodeURIComponent(id)}`, data),
 
   // Owner Control: website CMS, quotes, refunds, audit log, cities
   getSiteContent: () => apiClient.get<ApiResponse<any>>('/site-content'),

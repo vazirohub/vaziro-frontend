@@ -40,6 +40,10 @@ export interface User {
     serviceDescription?: string | null;
     experienceDescription?: string | null;
     visibility?: 'PUBLIC' | 'HIDDEN';
+    isFeatured?: boolean;
+    featuredUntil?: string | null;
+    featuredOrder?: number | null;
+    featuredSource?: string | null;
     creditWallet?: {
       balance: number;
     } | null;
@@ -127,6 +131,11 @@ export interface PublicProfessionalProfile {
   completedJobsCount: number;
   responseRatePercentage: number;
   isVerified: boolean;
+  /** Promoted listing (owner-set or bought with credits). Not a verification or quality claim. */
+  isFeatured?: boolean;
+  featuredUntil?: string | null;
+  featuredOrder?: number | null;
+  featuredSource?: string | null;
   verificationBadge?: string | null;
   memberSince?: string;
   skills: string[];
@@ -707,3 +716,32 @@ export interface Employee {
   updatedAt?: string;
 }
 
+
+/** Featured listing: a promoted placement, never a verification/quality claim. */
+export interface FeaturedPlan {
+  days: number;
+  credits: number;
+}
+
+export interface FeaturedStatus {
+  isFeatured: boolean;
+  featuredUntil: string | null;
+  featuredOrder: number | null;
+  featuredSource: string | null;
+  balance?: number | null;
+  plans?: FeaturedPlan[];
+}
+
+export interface AdminFeaturedProfessional {
+  id: string;
+  name: string;
+  title: string;
+  categoryName: string;
+  avatarUrl?: string | null;
+  serviceAreas: string[];
+  isVerified: boolean;
+  isFeatured: boolean;
+  featuredUntil: string | null;
+  featuredOrder: number | null;
+  featuredSource: string | null;
+}

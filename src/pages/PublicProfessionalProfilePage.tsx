@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { PublicProfessionalProfile } from '../types';
-import { quoteLink } from '../utils/professionals';
+import { quoteLink, isFeaturedActive } from '../utils/professionals';
 import { useAuth } from '../context/AuthContext';
 import {
   ShieldCheck,
@@ -230,6 +230,15 @@ export const PublicProfessionalProfilePage: React.FC = () => {
 
                 {/* Verified Badges */}
                 <div className="flex flex-wrap items-center gap-2 pt-1">
+                  {isFeaturedActive(profile) && (
+                    <span
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-100 text-amber-900 border border-amber-300"
+                      title="Featured listing — this professional may be promoted. Featured is not a verification or a top-rating claim."
+                    >
+                      <Sparkles className="w-3 h-3" />
+                      Featured
+                    </span>
+                  )}
                   {isVerified && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
                       <Check className="w-3 h-3 text-emerald-600" />
