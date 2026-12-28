@@ -16,9 +16,7 @@ import {
   PlusCircle,
   ChevronRight,
   User as UserIcon,
-  Search,
   CreditCard,
-  History,
   ArrowUpRight,
   ArrowRight,
   FileText,
@@ -282,30 +280,6 @@ export const DashboardPage: React.FC = () => {
         <ProfileVerificationCard className="mb-6" />
       )}
 
-      {!showJobsView && !showRequestsView && (
-        <nav aria-label="Quick actions" className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {(isProfessional
-            ? [
-                { to: '/profile', label: 'Complete profile', hint: 'Save and Next steps' },
-                { to: '/requirements', label: 'Find work', hint: 'Customer requests' },
-                { to: '/dashboard?tab=jobs', label: 'My jobs', hint: 'Active contracts' },
-                { to: '/credits', label: 'Credits', hint: 'Wallet & refunds' },
-              ]
-            : [
-                { to: '/post-requirement', label: 'Post request', hint: 'Free to post' },
-                { to: '/professionals', label: 'Find professionals', hint: 'Verified pros' },
-                { to: '/dashboard?tab=requests', label: 'My requests', hint: 'Proposals & status' },
-                { to: '/profile', label: 'My profile', hint: 'Details & security' },
-              ]
-          ).map((a) => (
-            <Link key={a.to + a.label} to={a.to} className="group rounded-2xl border border-[#e7e8df] bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
-              <span className="flex items-center justify-between text-sm font-extrabold text-[#183e33]">{a.label}<ArrowRight className="h-4 w-4 text-emerald-700 transition group-hover:translate-x-0.5" /></span>
-              <span className="mt-1 block text-xs text-neutral-500">{a.hint}</span>
-            </Link>
-          ))}
-        </nav>
-      )}
-
       {!showJobsView && !showRequestsView && <MarketplaceWorkflow
         isProfessional={Boolean(isProfessional)}
         isVerified={Boolean(user.professionalProfile?.isVerified || verificationSuccess)}
@@ -411,21 +385,6 @@ export const DashboardPage: React.FC = () => {
                 Buy Professional Plan
               </Link>
 
-              <Link
-                to="/credits"
-                className="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold uppercase tracking-wider transition border border-white/10 flex items-center justify-center gap-2"
-              >
-                <History className="w-4 h-4" />
-                Transaction History
-              </Link>
-
-              <Link
-                to="/requirements"
-                className="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold uppercase tracking-wider transition border border-slate-700 flex items-center justify-center gap-2"
-              >
-                <Search className="w-4 h-4" />
-                Find New Leads
-              </Link>
             </div>
           </div>
         </div>
