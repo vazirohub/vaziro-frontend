@@ -46,6 +46,10 @@ export const DashboardPage: React.FC = () => {
   const [verificationSuccess, setVerificationSuccess] = useState(false);
 
   const isProfessional = user?.roles?.includes('PROFESSIONAL');
+  // /requirements/my is customer-only on the API; professionals get a 403 there.
+  const canViewPostedRequests = Boolean(
+    user?.roles?.some((role) => ['CUSTOMER', 'ADMIN', 'SUPER_ADMIN'].includes(role))
+  );
   const showJobsView = Boolean(isProfessional && searchParams.get('tab') === 'jobs');
   const showRequestsView = Boolean(!isProfessional && searchParams.get('tab') === 'requests');
 
@@ -54,10 +58,12 @@ export const DashboardPage: React.FC = () => {
       setLoading(true);
       setDashboardError(null);
       const promises: Promise<any>[] = [
-        api.getMyRequirements().catch(() => {
-          setDashboardError('Your posted requests could not be loaded. Retry to check again.');
-          return null;
-        }),
+        canViewPostedRequests
+          ? api.getMyRequirements().catch(() => {
+              setDashboardError('Your posted requests could not be loaded. Retry to check again.');
+              return null;
+            })
+          : Promise.resolve(null),
         api.getMyJobs().catch(() => {
           setDashboardError('Some dashboard information could not be loaded. Retry to check again.');
           return null;
