@@ -69,7 +69,7 @@ export const BlogPostPage: React.FC = () => {
     { '@type': 'BlogPosting', headline: b.title, description: b.description, image: `https://vaziro.in${blogImage(b.slug)}`,
       datePublished: '2026-12-27', dateModified: '2026-12-27', mainEntityOfPage: url, articleSection: b.category,
       author: { '@type': 'Organization', name: 'Vaziro', url: 'https://vaziro.in/' },
-      publisher: { '@type': 'Organization', name: 'Vaziro', logo: { '@type': 'ImageObject', url: 'https://vaziro.in/logo.png' } } },
+      publisher: { '@type': 'Organization', name: 'Vaziro', logo: { '@type': 'ImageObject', url: 'https://vaziro.in/logo-dark-v3.png' } } },
     { '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://vaziro.in/' },
       { '@type': 'ListItem', position: 2, name: 'Blog', item: 'https://vaziro.in/blog' },

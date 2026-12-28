@@ -564,9 +564,9 @@ export const PhoneOtpModal: React.FC = () => {
         {/* Brand Header */}
         <div className="mb-5 pr-9 sm:pr-0 sm:text-center">
           <img
-            src="/logo-dark-v2.png"
+            src="/logo-dark-v3.png"
             alt="Vaziro"
-            className="mb-2 h-9 object-contain sm:mx-auto sm:h-10"
+            className="mb-2 h-9 object-contain bg-transparent sm:mx-auto sm:h-10"
           />
           <h3 id="auth-title" className="text-2xl font-semibold tracking-tight text-[#29382e]">
             {viewMode === 'FORGOT_PASSWORD'

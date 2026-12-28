@@ -44,7 +44,7 @@ export const GoogleCallbackPage: React.FC = () => {
   return (
     <div className="min-h-[70vh] bg-[#fcfbf8] px-4 py-12 flex items-center justify-center">
       <div className="w-full max-w-md rounded-[10px] border border-[#e7e8df] bg-[#fffefa] p-8 text-center shadow-sm">
-        <img src="/logo-dark-v2.png" alt="Vaziro" className="h-11 mx-auto mb-4 object-contain" />
+        <img src="/logo-dark-v3.png" alt="Vaziro" className="h-11 mx-auto mb-4 object-contain bg-transparent" />
         {error ? (
           <>
             <h2 className="text-xl font-semibold text-[#29382e]">Google sign-in</h2>
