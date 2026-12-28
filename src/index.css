@@ -140,7 +140,9 @@ input:focus, select:focus, textarea:focus {
 .vz-btn-primary { background:#0b7a43; box-shadow:0 6px 16px -8px rgba(11,122,67,.55); }
 .vz-btn-primary:hover { background:#09663a; }
 section { scroll-margin-top:5.5rem; }
-img { background:#eef1ea; }
+/* Placeholder tint only behind card photos — never behind transparent logos/icons */
+.vz-card-img { background:#eef1ea; }
+img[src*="logo-"], img[src*="favicon-"] { background:transparent !important; }
 @media (max-width:640px){
   .vz-section { padding-top:2.75rem; padding-bottom:2.75rem; }
 }

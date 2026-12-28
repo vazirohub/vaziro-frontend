@@ -260,7 +260,7 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/92 border-b border-neutral-200/80 shadow-[0_1px_12px_rgba(24,62,51,0.06)] backdrop-blur-xl">
+      <header className="sticky top-0 z-40 bg-white border-b border-neutral-200/80 shadow-[0_1px_12px_rgba(24,62,51,0.06)] backdrop-blur-xl">
         {/* ==================================================================== */}
         {/* 1. TOP HEADER ROW (Upwork Style)                                     */}
         {/* ==================================================================== */}
@@ -272,9 +272,9 @@ export const Navbar: React.FC = () => {
               {/* Brand Logo */}
               <Link to="/" className="flex items-center shrink-0 group">
                 <img
-                  src="/logo-dark-v2.png"
+                  src="/logo-dark-v3.png"
                   alt="Vaziro"
-                  className="h-8 sm:h-9 w-auto object-contain transition-transform group-hover:scale-[1.02]"
+                  className="h-8 sm:h-9 w-auto object-contain bg-transparent transition-transform group-hover:scale-[1.02]"
                 />
               </Link>
 
@@ -1119,7 +1119,7 @@ export const Navbar: React.FC = () => {
             {/* Drawer Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-200 shrink-0">
               <Link to="/" onClick={() => setMobileMenuOpen(false)} className="flex items-center">
-                <img src="/logo-dark-v2.png" alt="Vaziro" className="h-8 w-auto object-contain" />
+                <img src="/logo-dark-v3.png" alt="Vaziro" className="h-8 w-auto object-contain bg-transparent" />
               </Link>
               <button
                 type="button"

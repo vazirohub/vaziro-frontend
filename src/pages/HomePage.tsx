@@ -48,7 +48,7 @@ export const HomePage: React.FC = () => {
         '@id': 'https://vaziro.in/#organization',
         'name': 'Vaziro',
         'url': 'https://vaziro.in/',
-        'logo': 'https://vaziro.in/logo.png',
+        'logo': 'https://vaziro.in/logo-dark-v3.png',
         'sameAs': [
           'https://www.linkedin.com/company/vaziro',
           'https://twitter.com/vazirohub',
@@ -59,7 +59,7 @@ export const HomePage: React.FC = () => {
         '@id': 'https://vaziro.in/#localbusiness',
         'name': 'Vaziro Verified Home Services',
         'url': 'https://vaziro.in/',
-        'image': 'https://vaziro.in/logo.png',
+        'image': 'https://vaziro.in/logo-dark-v3.png',
         'priceRange': '₹₹',
         'areaServed': [
           'Delhi',
