@@ -48,6 +48,7 @@ import {
 import { exportToExcel, exportToCSV } from '../utils/excel';
 import { Employee, StaffRole } from '../types';
 import { OwnerControl } from '../components/admin/OwnerControl';
+import { UserActivityModal } from '../components/admin/UserActivityModal';
 
 const defaultAdminLocations = [
   {
@@ -113,6 +114,9 @@ export const AdminDashboardPage: React.FC = () => {
   // Platform Data States
   const [metrics, setMetrics] = useState<any>(null);
   const [users, setUsers] = useState<any[]>([]);
+  const [activityUser, setActivityUser] = useState<any>(null);
+  const [newCityName, setNewCityName] = useState('');
+  const [newCityStateId, setNewCityStateId] = useState('');
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [requirements, setRequirements] = useState<any[]>([]);
   const [jobs, setJobs] = useState<any[]>([]);
@@ -292,7 +296,7 @@ export const AdminDashboardPage: React.FC = () => {
         api.getAdminSettings().catch(() => null),
         api.getAdminLocations().catch(() => null),
         api.getPaymentTransactions().catch(() => null),
-        api.getCategories().catch(() => null),
+        api.getAdminCategories().catch(() => api.getCategories().catch(() => null)),
         api.getAdminPlans().catch(() => null),
         api.getAdminBoostPackages().catch(() => null),
         api.getAdminReports().catch(() => null),
@@ -1563,7 +1567,7 @@ export const AdminDashboardPage: React.FC = () => {
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-1.5">
                 <span className="text-[10px] font-black uppercase tracking-[1.8px] text-[#0b7a43]">
-                  Vaziro Command Center
+                  Vaziro Admin
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#0b7a43]">
                   <span className="w-2 h-2 rounded-full bg-[#0b7a43] animate-pulse" />
@@ -1571,15 +1575,15 @@ export const AdminDashboardPage: React.FC = () => {
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-neutral-100 px-2.5 py-0.5 text-[11px] font-bold text-neutral-700">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#0b7a43]" />
-                  <span>Escrow Active</span>
+                  <span>Payments Protected</span>
                 </span>
               </div>
 
               <h1 className="text-2xl sm:text-3xl font-extrabold text-neutral-900 tracking-tight">
-                Governance, Marketplace & Escrow Vault
+                Owner Dashboard
               </h1>
               <p className="text-xs text-neutral-500 mt-0.5">
-                Oversee verified professionals, dispute arbitration, payment milestones, and city expansion.
+                Users, jobs, payments, website content, categories and locations — everything in one place.
               </p>
             </div>
 
@@ -1618,7 +1622,7 @@ export const AdminDashboardPage: React.FC = () => {
                     onClick={handleExportPayments}
                     className="w-full text-left px-3.5 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 flex items-center gap-2"
                   >
-                    <CreditCard className="w-3.5 h-3.5 text-neutral-400" /> Escrow Vault
+                    <CreditCard className="w-3.5 h-3.5 text-neutral-400" /> Payments
                   </button>
                   <button
                     type="button"
@@ -1635,7 +1639,7 @@ export const AdminDashboardPage: React.FC = () => {
       </div>
 
       {/* Main Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <div className="mx-auto max-w-[1440px] px-4 pt-6 sm:px-6 lg:px-8">
         
         {/* Alerts & Notifications */}
         {(loadError || feedback) && (
@@ -1669,7 +1673,9 @@ export const AdminDashboardPage: React.FC = () => {
         {/* =================================================================== */}
         {/* NAVIGATION TABS WITH LIVE COUNTER BADGES                            */}
         {/* =================================================================== */}
-        <div className="relative mb-3 max-w-sm">
+        <div className="items-start gap-6 lg:flex">
+        <aside className="mb-5 shrink-0 lg:sticky lg:top-4 lg:mb-0 lg:w-60">
+        <div className="relative mb-3">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
           <input
             type="search"
@@ -1682,7 +1688,7 @@ export const AdminDashboardPage: React.FC = () => {
         </div>
         <nav
           aria-label="Admin Navigation"
-          className="mb-7 flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl bg-white p-1.5 border border-neutral-200/90 shadow-2xs"
+          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl bg-white p-1.5 border border-neutral-200/90 shadow-2xs lg:flex-col lg:items-stretch lg:overflow-visible [&>button]:lg:justify-start [&>button]:lg:w-full"
         >
           {/* 1. Overview / Metrics (All staff) */}
           {tabMatches('overview metrics dashboard home') && (
@@ -1904,6 +1910,8 @@ export const AdminDashboardPage: React.FC = () => {
             </button>
           )}
         </nav>
+        </aside>
+        <main className="min-w-0 flex-1">
 
         {/* =================================================================== */}
         {/* TAB 1: OVERVIEW & REAL-TIME KPIS                                    */}
@@ -1922,7 +1930,7 @@ export const AdminDashboardPage: React.FC = () => {
                 <div className="text-2xl font-black text-neutral-900">
                   ₹{(metrics?.financials?.totalGmvInr || 0).toLocaleString('en-IN')}
                 </div>
-                <p className="text-[11px] text-neutral-500 mt-1">Escrow orders & completed contracts</p>
+                <p className="text-[11px] text-neutral-500 mt-1">Payments received for completed jobs</p>
               </div>
 
               <div className="bg-white p-5 rounded-2xl border border-neutral-200/90 shadow-2xs">
@@ -1973,9 +1981,30 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Quick Command Shortcuts */}
+
+            {/* Recent users widget */}
             <div className="bg-white p-6 rounded-3xl border border-neutral-200/90 shadow-2xs">
-              <h3 className="font-extrabold text-sm text-neutral-900 mb-4">Operational Shortcuts</h3>
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="font-extrabold text-sm text-neutral-900">New users</h3>
+                <button type="button" onClick={() => setActiveTab('users')} className="text-xs font-bold text-[#0b7a43] hover:underline cursor-pointer">See all users</button>
+              </div>
+              {users.length === 0 ? <p className="text-xs text-neutral-400">No users yet.</p> : users.slice(0, 6).map((u: any) => (
+                <button key={u.id} type="button" disabled={!isAdmin} onClick={() => isAdmin && setActivityUser(u)}
+                  className="flex w-full items-center justify-between gap-3 border-b border-neutral-100 py-2.5 text-left last:border-0 hover:bg-neutral-50 cursor-pointer disabled:cursor-default">
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-bold text-neutral-900">{u.firstName} {u.lastName}</span>
+                    <span className="block truncate text-[11px] text-neutral-500">{u.email || u.phone || ''}</span>
+                  </span>
+                  <span className="shrink-0 text-[11px] font-semibold text-neutral-500">
+                    Joined {u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
+                  </span>
+                </button>
+              ))}
+            </div>
+
+            {/* Quick actions */}
+            <div className="bg-white p-6 rounded-3xl border border-neutral-200/90 shadow-2xs">
+              <h3 className="font-extrabold text-sm text-neutral-900 mb-4">Quick actions</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <button
                   type="button"
@@ -1993,8 +2022,8 @@ export const AdminDashboardPage: React.FC = () => {
                   className="p-3.5 rounded-2xl bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 text-left transition cursor-pointer"
                 >
                   <Coins className="w-5 h-5 text-amber-600 mb-2" />
-                  <div className="font-bold text-xs text-neutral-900">Manage Proposal Credits</div>
-                  <div className="text-[11px] text-neutral-500 mt-0.5">Top-up, deduct & inspect ledger</div>
+                  <div className="font-bold text-xs text-neutral-900">Users & credits</div>
+                  <div className="text-[11px] text-neutral-500 mt-0.5">See joining date, jobs, transactions</div>
                 </button>
 
                 <button
@@ -2003,7 +2032,7 @@ export const AdminDashboardPage: React.FC = () => {
                   className="p-3.5 rounded-2xl bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 text-left transition cursor-pointer"
                 >
                   <CreditCard className="w-5 h-5 text-neutral-700 mb-2" />
-                  <div className="font-bold text-xs text-neutral-900">Inspect Escrow Vault</div>
+                  <div className="font-bold text-xs text-neutral-900">Payments</div>
                   <div className="text-[11px] text-neutral-500 mt-0.5">{payments.length} transactions recorded</div>
                 </button>
 
@@ -2013,8 +2042,8 @@ export const AdminDashboardPage: React.FC = () => {
                   className="p-3.5 rounded-2xl bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 text-left transition cursor-pointer"
                 >
                   <Tag className="w-5 h-5 text-neutral-700 mb-2" />
-                  <div className="font-bold text-xs text-neutral-900">Service Taxonomy</div>
-                  <div className="text-[11px] text-neutral-500 mt-0.5">{categories.length} active categories</div>
+                  <div className="font-bold text-xs text-neutral-900">Categories & locations</div>
+                  <div className="text-[11px] text-neutral-500 mt-0.5">{categories.filter((c: any) => c.isActive !== false).length} categories on website</div>
                 </button>
               </div>
             </div>
@@ -2511,6 +2540,7 @@ export const AdminDashboardPage: React.FC = () => {
                       </th>
                       <th className="p-4">User</th>
                       <th className="p-4">Contact</th>
+                      <th className="p-4">Joined</th>
                       <th className="p-4">Role & KYC</th>
                       <th className="p-4">Credits</th>
                       <th className="p-4">Status</th>
@@ -2558,6 +2588,10 @@ export const AdminDashboardPage: React.FC = () => {
                           <td className="p-4 text-neutral-600">
                             <div>{u.email || '—'}</div>
                             <div className="text-[11px] text-neutral-400 mt-0.5">{u.phone || '—'}</div>
+                          </td>
+
+                          <td className="p-4 whitespace-nowrap text-neutral-600">
+                            {u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
                           </td>
 
                           <td className="p-4">
@@ -2614,6 +2648,16 @@ export const AdminDashboardPage: React.FC = () => {
 
                           <td className="p-4 text-right">
                             <div className="flex items-center justify-end gap-1.5">
+                              {isAdmin && (
+                                <button
+                                  type="button"
+                                  onClick={() => setActivityUser(u)}
+                                  className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 font-bold text-[#0b7a43] hover:bg-emerald-100 transition cursor-pointer"
+                                  title="Full details, jobs, transactions and activity"
+                                >
+                                  <Eye className="w-3.5 h-3.5" /> View
+                                </button>
+                              )}
                               {/* Adjust Credits Button */}
                               {isPro && (
                                 <button
@@ -3186,8 +3230,8 @@ export const AdminDashboardPage: React.FC = () => {
           <div className="space-y-5 animate-in fade-in duration-200">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-extrabold text-base text-neutral-900">Service Categories Taxonomy</h3>
-                <p className="text-xs text-neutral-500">Configure marketplace domains and pricing hint thresholds.</p>
+                <h3 className="font-extrabold text-base text-neutral-900">Categories</h3>
+                <p className="text-xs text-neutral-500">Add or remove services shown on the website. Removing keeps old jobs and profiles safe.</p>
               </div>
 
               <div className="flex items-center gap-2">
@@ -3252,8 +3296,18 @@ export const AdminDashboardPage: React.FC = () => {
                   </div>
 
                   <div className="mt-4 pt-3 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-400">
-                    <span>{cat.subcategories?.length || 0} subcategories</span>
-                    <span className="text-[#0b7a43] font-bold">Active in NCR</span>
+                    <span>{cat.subcategories?.length || 0} subcategories{cat._count ? ` · ${cat._count.professionals} pros · ${cat._count.requirements} jobs` : ''}</span>
+                    {cat.isActive === false ? (
+                      <button type="button" className="font-bold text-[#0b7a43] hover:underline cursor-pointer"
+                        onClick={async () => { try { await api.updateAdminCategory(cat.id, { isActive: true }); setFeedback({ type: 'success', message: `${cat.name} is back on the website.` }); fetchAdminData(true); } catch { setFeedback({ type: 'error', message: 'Could not restore category.' }); } }}>
+                        Removed · Restore
+                      </button>
+                    ) : (
+                      <button type="button" className="font-bold text-red-600 hover:underline cursor-pointer"
+                        onClick={async () => { if (!window.confirm(`Remove ${cat.name} from the website? Old jobs and profiles stay safe. You can restore it anytime.`)) return; try { await api.deleteAdminCategory(cat.id); setFeedback({ type: 'success', message: `${cat.name} removed from the website.` }); fetchAdminData(true); } catch { setFeedback({ type: 'error', message: 'Could not remove category.' }); } }}>
+                        Remove
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -3581,8 +3635,27 @@ export const AdminDashboardPage: React.FC = () => {
         {activeTab === 'locations' && (
           <div className="space-y-6 animate-in fade-in duration-200">
             <div>
-              <h3 className="font-extrabold text-base text-neutral-900">Service Locations Governance</h3>
-              <p className="text-xs text-neutral-500">Toggle operational availability for Delhi NCR cities.</p>
+              <h3 className="font-extrabold text-base text-neutral-900">Locations</h3>
+              <p className="text-xs text-neutral-500">Add a city, remove a city, or switch a city on/off.</p>
+            </div>
+
+            <div className="flex flex-col gap-2 rounded-3xl border border-neutral-200 bg-white p-4 sm:flex-row sm:items-center">
+              <input value={newCityName} onChange={(e) => setNewCityName(e.target.value)} placeholder="New city name, e.g. Faridabad"
+                className="flex-1 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" />
+              <select value={newCityStateId} onChange={(e) => setNewCityStateId(e.target.value)}
+                className="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm font-bold cursor-pointer">
+                <option value="">Select state</option>
+                {states.map((st: any) => <option key={st.id} value={st.id}>{st.name}</option>)}
+              </select>
+              <button type="button" className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0b7a43] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#09663a] cursor-pointer"
+                onClick={async () => {
+                  const stateId = newCityStateId || states[0]?.id;
+                  if (!newCityName.trim() || !stateId) { setFeedback({ type: 'error', message: 'City name and state are required.' }); return; }
+                  try { await api.createAdminCity({ name: newCityName.trim(), stateId }); setNewCityName(''); setFeedback({ type: 'success', message: 'City added.' }); fetchAdminData(true); }
+                  catch (err: any) { setFeedback({ type: 'error', message: err.response?.data?.error?.message || 'Could not add city.' }); }
+                }}>
+                <Plus className="h-4 w-4" /> Add City
+              </button>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -3614,6 +3687,11 @@ export const AdminDashboardPage: React.FC = () => {
                         className="flex items-center justify-between p-2.5 rounded-xl bg-neutral-50 text-xs font-semibold text-neutral-800"
                       >
                         <span>{ct.name}</span>
+                        <span className="flex items-center gap-2">
+                        <button type="button" title={`Remove ${ct.name}`} className="text-neutral-400 hover:text-red-600 cursor-pointer"
+                          onClick={async () => { if (!window.confirm(`Remove ${ct.name}? If users or jobs use it, switch it off instead.`)) return; try { await api.deleteAdminCity(ct.id); setFeedback({ type: 'success', message: `${ct.name} removed.` }); fetchAdminData(true); } catch (err: any) { setFeedback({ type: 'error', message: err.response?.data?.error?.message || 'Could not remove city. Switch it off instead.' }); } }}>
+                          <Trash2 className="h-4 w-4" />
+                        </button>
                         <button
                           type="button"
                           onClick={() => handleToggleLocation('city', ct.id, ct.isActive)}
@@ -3625,6 +3703,7 @@ export const AdminDashboardPage: React.FC = () => {
                             <ToggleLeft className="w-5 h-5 text-neutral-300" />
                           )}
                         </button>
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -3695,8 +3774,11 @@ export const AdminDashboardPage: React.FC = () => {
             onNavigate={(tab) => setActiveTab(tab as TabType)}
           />
         )}
-
+        </main>
+        </div>
       </div>
+
+      {activityUser && <UserActivityModal user={activityUser} onClose={() => setActivityUser(null)} />}
 
       {/* ===================================================================== */}
       {/* MODAL 1: ADJUST CREDITS MODAL                                         */}
