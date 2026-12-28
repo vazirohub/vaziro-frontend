@@ -46,7 +46,7 @@ export const initMsg91Sdk = (identifier?: string): Promise<boolean> => {
         if (import.meta.env.DEV) {
           console.log('[Auth] Verification success:', data);
         }
-        window.__lastMsg91Token = typeof data === 'string' ? data : (data?.token || data?.['access-token'] || data?.message || data);
+        window.__lastMsg91Token = data;
         window.dispatchEvent(new CustomEvent('msg91:success', { detail: data }));
       },
       failure: (error: any) => {
@@ -57,15 +57,10 @@ export const initMsg91Sdk = (identifier?: string): Promise<boolean> => {
       },
     };
 
-    // If script and methods are already loaded, re-init with config
+    // If the SDK is already loaded, do NOT re-initialise it. Re-init
+    // resets the widget session/identifier, which made verifyOtp fail
+    // for the OTP that sendOtp had just dispatched.
     if (typeof window.sendOtp === 'function') {
-      if (typeof window.initSendOTP === 'function') {
-        try {
-          window.initSendOTP(window.configuration);
-        } catch (e) {
-          console.warn('[Auth] Re-init warning:', e);
-        }
-      }
       return resolve(true);
     }
 
@@ -121,6 +116,26 @@ export const formatMsg91Identifier = (input: string): string => {
 };
 
 /**
+ * Extract the MSG91 access token (JWT) from a widget success payload.
+ * The widget returns it as data.message; our backend verifies it with
+ * MSG91 verifyAccessToken before trusting the mobile number.
+ */
+export const extractMsg91AccessToken = (data: any): string | null => {
+  const candidates = [
+    typeof data === 'string' ? data : null,
+    data?.message,
+    data?.token,
+    data?.['access-token'],
+    data?.data?.message,
+    data?.data?.token,
+  ];
+  for (const c of candidates) {
+    if (typeof c === 'string' && c.split('.').length === 3 && c.length > 40) return c;
+  }
+  return null;
+};
+
+/**
  * Send OTP to phone number or email using MSG91 Web SDK
  */
 export const sendMsg91Otp = async (identifier: string): Promise<any> => {
@@ -130,21 +145,24 @@ export const sendMsg91Otp = async (identifier: string): Promise<any> => {
 
   return new Promise((resolve, reject) => {
     if (typeof window.sendOtp !== 'function') {
-      return reject(new Error('Verification service is initializing. Please try again.'));
+      return reject(new Error('OTP service could not load. Check your connection and try again.'));
     }
+    const timer = setTimeout(
+      () => reject(new Error('OTP sending timed out. Please try again.')),
+      20000
+    );
+    const done = (fn: (v: any) => void) => (v: any) => { clearTimeout(timer); fn(v); };
 
     window.sendOtp(
       formattedId,
-      (data: any) => {
-        resolve(data);
-      },
-      (error: any) => {
+      done((data: any) => resolve(data)),
+      done((error: any) => {
         const errorMsg =
           typeof error === 'string'
             ? error
             : error?.message || error?.description || 'Failed to dispatch OTP. Please check the number.';
         reject(new Error(errorMsg));
-      }
+      })
     );
   });
 };

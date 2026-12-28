@@ -16,6 +16,9 @@ import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import {
   sendMsg91Otp,
+  verifyMsg91Otp,
+  retryMsg91Otp,
+  extractMsg91AccessToken,
 } from '../utils/msg91';
 
 export const PhoneOtpModal: React.FC = () => {
@@ -226,12 +229,12 @@ export const PhoneOtpModal: React.FC = () => {
         }
       } else {
         const cleanMobile = signupMobile.replace(/\D/g, '').slice(-10);
-        const res = await api.sendOtp(`+91${cleanMobile}`, 'signup');
-        setSuccessMessage(`A 6-digit verification code has been dispatched to +91 ${cleanMobile}.`);
-        setSignupCountdown(res.data?.data?.cooldownSeconds || 30);
-        if (res.data?.data?.devOtp) {
-          setSignupDevOtp(res.data.data.devOtp);
-        }
+        // Mobile OTP goes through the MSG91 widget only. The backend
+        // REST route needs a DLT template and generated a second,
+        // different OTP, so the code the user received never verified.
+        await sendMsg91Otp(cleanMobile);
+        setSuccessMessage(`An OTP has been sent to +91 ${cleanMobile}.`);
+        setSignupCountdown(30);
       }
     } catch (err: any) {
       setErrorMessage(err.response?.data?.error?.message || err.message || 'Failed to dispatch verification code.');
@@ -310,8 +313,8 @@ export const PhoneOtpModal: React.FC = () => {
     setSuccessMessage(null);
 
     const fullCode = signupOtpDigits.join('').trim();
-    if (fullCode.length < 6) {
-      setErrorMessage('Please enter the complete 6-digit verification code.');
+    if (fullCode.length < (signupVerifyChannel === 'MOBILE' ? 4 : 6)) {
+      setErrorMessage('Please enter the complete verification code.');
       return;
     }
 
@@ -319,15 +322,42 @@ export const PhoneOtpModal: React.FC = () => {
       setIsLoading(true);
       const cleanMobile = signupMobile.replace(/\D/g, '').slice(-10);
 
-      await register({
-        name: signupName.trim(),
-        email: signupEmail.trim().toLowerCase(),
-        phone: cleanMobile,
-        password: signupPassword,
-        role: selectedRole,
-        verificationChannel: signupVerifyChannel,
-        otpCode: fullCode,
-      });
+      if (signupVerifyChannel === 'MOBILE') {
+        // Widget verifies the OTP, backend verifies the widget token
+        // and issues a signup token bound to this mobile number.
+        const widgetResult = await verifyMsg91Otp(fullCode);
+        const msg91Token = extractMsg91AccessToken(widgetResult);
+        if (!msg91Token) throw new Error('OTP verified but session token missing. Please request a new OTP.');
+        const verifyRes = await api.verifyOtp({
+          mobile: `+91${cleanMobile}`,
+          phone: `+91${cleanMobile}`,
+          msg91Token,
+          role: selectedRole,
+        });
+        const signupToken = verifyRes.data?.data?.signupToken;
+        if (!signupToken) {
+          throw new Error('An account with this mobile number already exists. Please sign in.');
+        }
+        await register({
+          name: signupName.trim(),
+          email: signupEmail.trim().toLowerCase(),
+          phone: cleanMobile,
+          password: signupPassword,
+          role: selectedRole,
+          verificationChannel: 'MOBILE',
+          signupToken,
+        });
+      } else {
+        await register({
+          name: signupName.trim(),
+          email: signupEmail.trim().toLowerCase(),
+          phone: cleanMobile,
+          password: signupPassword,
+          role: selectedRole,
+          verificationChannel: signupVerifyChannel,
+          otpCode: fullCode,
+        });
+      }
 
       navigateAfterAuth(selectedRole);
     } catch (err: any) {
@@ -458,10 +488,11 @@ export const PhoneOtpModal: React.FC = () => {
 
     try {
       setIsLoading(true);
-      try {
-        await sendMsg91Otp(clean);
-      } catch {}
-      await api.sendOtp(clean, 'login');
+      // One OTP only, from the MSG91 widget. Previously a second,
+      // different OTP was also sent by the backend and the widget
+      // code the user entered could never match the backend hash.
+      await sendMsg91Otp(clean);
+      setOtpDigits(['', '', '', '', '', '']);
       setOtpStep('ENTER_OTP');
       setCountdown(30);
       setSuccessMessage(`OTP sent to +91 ${clean.slice(0, 2)}XXXXXX${clean.slice(8)}`);
@@ -488,12 +519,24 @@ export const PhoneOtpModal: React.FC = () => {
       const clean = otpMobile.replace(/\D/g, '').slice(-10);
       const formatted = `+91${clean}`;
 
-      await loginWithOtp({
+      const widgetResult = await verifyMsg91Otp(fullCode);
+      const msg91Token = extractMsg91AccessToken(widgetResult);
+      if (!msg91Token) throw new Error('OTP verified but session token missing. Please request a new OTP.');
+
+      const data = await loginWithOtp({
         mobile: formatted,
         phone: formatted,
-        otp: fullCode,
+        msg91Token,
         role: selectedRole,
       });
+
+      if (data?.isNewUser) {
+        setSignupMobile(clean);
+        setViewMode('SIGNUP');
+        setSignupStep('DETAILS');
+        setErrorMessage('No account found with this mobile number. Please sign up first.');
+        return;
+      }
 
       navigateAfterAuth(selectedRole);
     } catch (err: any) {
@@ -1227,7 +1270,7 @@ export const PhoneOtpModal: React.FC = () => {
               <form onSubmit={handleOtpVerify} className="space-y-4">
                 <div>
                   <label className="block text-xs font-bold text-black uppercase tracking-wider mb-2 text-center">
-                    Enter 6-Digit OTP
+                    Enter OTP
                   </label>
                   <div className="flex justify-center gap-2">
                     {otpDigits.map((digit, idx) => (
@@ -1270,6 +1313,33 @@ export const PhoneOtpModal: React.FC = () => {
                     <span>Verify & Sign In</span>
                   )}
                 </button>
+                <div className="flex items-center justify-between text-xs font-bold">
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => { setOtpStep('ENTER_MOBILE'); setOtpDigits(['', '', '', '', '', '']); setErrorMessage(null); }}
+                    className="text-neutral-600 hover:text-black cursor-pointer"
+                  >
+                    Change number
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isLoading || countdown > 0}
+                    onClick={async () => {
+                      setErrorMessage(null);
+                      try {
+                        await retryMsg91Otp('text');
+                        setCountdown(30);
+                        setSuccessMessage('A new OTP has been sent.');
+                      } catch (err: any) {
+                        setErrorMessage(err.message || 'Could not resend OTP. Please wait and try again.');
+                      }
+                    }}
+                    className="text-emerald-700 hover:text-emerald-900 disabled:opacity-50 cursor-pointer"
+                  >
+                    {countdown > 0 ? `Resend OTP in ${countdown}s` : 'Resend OTP'}
+                  </button>
+                </div>
               </form>
             )}
 
