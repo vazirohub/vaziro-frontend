@@ -65,7 +65,8 @@ app.use(
     setHeaders: (res, filePath) => {
       if (/[/\\]assets[/\\].+-[A-Za-z0-9_-]{8,}\.(js|css|png|jpe?g|webp|svg|woff2?)$/.test(filePath)) {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-      } else if (/\.(html|xml|txt)$/.test(filePath)) {
+      } else if (/\.(html|xml|txt|webmanifest)$/.test(filePath) || /[/\\]sw\.js$/.test(filePath)) {
+        // PWA manifest + service worker must always revalidate so updates land.
         res.setHeader('Cache-Control', 'no-cache');
       } else {
         res.setHeader('Cache-Control', 'public, max-age=86400');
