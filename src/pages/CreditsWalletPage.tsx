@@ -59,7 +59,7 @@ export const CreditsWalletPage: React.FC = () => {
         setWallet(walletRes.data.data);
       }
       if (plansRes?.data?.data) {
-        setPlans(plansRes.data.data);
+        setPlans(Array.isArray(plansRes.data.data) ? plansRes.data.data : []);
       }
       if (batchesRes?.data?.data) {
         setBatches(batchesRes.data.data);
@@ -141,7 +141,7 @@ export const CreditsWalletPage: React.FC = () => {
     return (
       <div className="max-w-6xl mx-auto py-16 px-4 text-center">
         <div className="inline-block animate-spin rounded-full h-10 w-10 border-4 border-emerald-600 border-t-transparent"></div>
-        <p className="mt-4 text-sm text-gray-500 font-medium">Loading Vaziro Credit Wallet & History...</p>
+        <p className="mt-4 text-sm text-gray-500 font-medium">Loading credits...</p>
       </div>
     );
   }
@@ -240,7 +240,7 @@ export const CreditsWalletPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-              Professional Credit Wallet & History
+              Credits
             </h1>
             <span className="text-[11px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
               {tier} Visibility
@@ -273,9 +273,9 @@ export const CreditsWalletPage: React.FC = () => {
             <Wallet className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-xs text-slate-300 font-medium">Wallet Quick Actions</div>
+            <div className="text-xs text-slate-300 font-medium">Your Credits</div>
             <div className="text-sm font-bold text-white">
-              {balance} Available Credits (₹{creditValue.toLocaleString('en-IN')} Value)
+              {balance} Credits (₹{creditValue.toLocaleString('en-IN')} Value)
             </div>
           </div>
         </div>
@@ -292,7 +292,7 @@ export const CreditsWalletPage: React.FC = () => {
             className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold uppercase tracking-wider transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <CreditCard className="w-3.5 h-3.5" />
-            Buy Professional Plan
+            Buy Credits
           </button>
           <button
             type="button"
@@ -300,7 +300,7 @@ export const CreditsWalletPage: React.FC = () => {
             className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold uppercase tracking-wider transition border border-slate-700 flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <History className="w-3.5 h-3.5" />
-            View Transaction History
+            History
           </button>
         </div>
       </div>
@@ -384,7 +384,7 @@ export const CreditsWalletPage: React.FC = () => {
           }`}
         >
           <History className="w-4 h-4" />
-          Transaction History ({transactions.length})
+          History ({transactions.length})
         </button>
 
         <button

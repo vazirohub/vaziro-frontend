@@ -81,7 +81,7 @@ export const TrustScoreCard: React.FC<TrustScoreCardProps> = ({ trust, compact =
 
       {/* Verified Badges Pills */}
       <div className="flex flex-wrap gap-2 mb-4">
-        {publicSummary.digilockerVerified ? (
+        {publicSummary?.digilockerVerified ? (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-800 text-[11px] font-bold border border-emerald-200/80">
             <Check className="w-3 h-3 text-emerald-600" />
             DigiLocker Verified
@@ -92,14 +92,14 @@ export const TrustScoreCard: React.FC<TrustScoreCardProps> = ({ trust, compact =
           </span>
         )}
 
-        {publicSummary.mobileVerified && (
+        {publicSummary?.mobileVerified && (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-sky-50 text-sky-800 text-[11px] font-bold border border-sky-200/80">
             <Check className="w-3 h-3 text-sky-600" />
             Mobile Verified
           </span>
         )}
 
-        {publicSummary.emailVerified && (
+        {publicSummary?.emailVerified && (
           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-800 text-[11px] font-bold border border-indigo-200/80">
             <Check className="w-3 h-3 text-indigo-600" />
             Email Verified
@@ -113,20 +113,20 @@ export const TrustScoreCard: React.FC<TrustScoreCardProps> = ({ trust, compact =
           <div className="text-[11px] text-slate-500 font-medium">Rating</div>
           <div className="text-xs font-black text-slate-900 flex items-center justify-center gap-1 mt-0.5">
             <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-            {publicSummary.rating > 0 ? publicSummary.rating.toFixed(1) : 'New'}
+            {publicSummary?.rating > 0 ? publicSummary?.rating.toFixed(1) : 'New'}
           </div>
         </div>
         <div>
           <div className="text-[11px] text-slate-500 font-medium">Jobs</div>
           <div className="text-xs font-black text-slate-900 flex items-center justify-center gap-1 mt-0.5">
             <Briefcase className="w-3 h-3 text-slate-500" />
-            {publicSummary.completedJobsCount}
+            {publicSummary?.completedJobsCount}
           </div>
         </div>
         <div>
           <div className="text-[11px] text-slate-500 font-medium">Experience</div>
           <div className="text-xs font-black text-slate-900 mt-0.5">
-            {publicSummary.yearsOfExperience} yrs
+            {publicSummary?.yearsOfExperience} yrs
           </div>
         </div>
       </div>

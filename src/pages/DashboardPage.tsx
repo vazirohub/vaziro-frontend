@@ -97,12 +97,12 @@ export const DashboardPage: React.FC = () => {
       const trustRes = isProfessional ? results[4] : null;
       const quotationsRes = isProfessional ? results[5] : null;
 
-      if (reqRes?.data?.data) setRequirements(reqRes.data.data);
-      if (jobRes?.data?.data) setJobs(jobRes.data.data);
+      if (Array.isArray(reqRes?.data?.data)) setRequirements(reqRes.data.data); else if (Array.isArray(reqRes?.data?.data?.requirements)) setRequirements(reqRes.data.data.requirements);
+      if (Array.isArray(jobRes?.data?.data)) setJobs(jobRes.data.data);
       if (walletRes?.data?.data) setWallet(walletRes.data.data);
       if (strengthRes?.data?.data) setStrength(strengthRes.data.data);
       if (trustRes?.data?.data) setTrust(trustRes.data.data);
-      if (quotationsRes?.data?.data) setQuotations(quotationsRes.data.data);
+      if (Array.isArray(quotationsRes?.data?.data)) setQuotations(quotationsRes.data.data);
     } catch (err) {
       setDashboardError('Your dashboard data could not be loaded. Check your connection and retry.');
     } finally {
@@ -487,11 +487,11 @@ export const DashboardPage: React.FC = () => {
         </section>
       )}
 
-      {/* Active Service Contracts (Jobs) */}
+      {/* Active My Jobs (Jobs) */}
       {!showRequestsView && <div className="mb-10">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">{showJobsView ? `My Jobs (${jobs.length})` : `Recent Service Contracts${jobs.length ? ` (${jobs.length})` : ''}`}</h2>
+            <h2 className="text-lg font-bold text-gray-900">{showJobsView ? `My Jobs (${jobs.length})` : `My Jobs${jobs.length ? ` (${jobs.length})` : ''}`}</h2>
             <p className="text-xs text-gray-500">{showJobsView ? 'All your active service contracts. Open one to review progress and manage the service.' : 'A quick look at your latest work. Open My Jobs to see every contract.'}</p>
           </div>
           {!showJobsView && isProfessional && jobs.length > 0 && <Link to="/dashboard?tab=jobs" className="inline-flex min-h-10 shrink-0 items-center gap-1 self-start text-sm font-semibold text-emerald-800 hover:text-emerald-950 sm:self-auto">View all jobs <ArrowRight className="h-4 w-4" /></Link>}
@@ -540,7 +540,7 @@ export const DashboardPage: React.FC = () => {
         <div className="mb-10">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-lg font-bold text-gray-900">{showRequestsView ? `My Posted Requests (${requirements.length})` : `Recent Requests${requirements.length ? ` (${requirements.length})` : ''}`}</h2>
+              <h2 className="text-lg font-bold text-gray-900">{showRequestsView ? `My Requests (${requirements.length})` : `My Requests${requirements.length ? ` (${requirements.length})` : ''}`}</h2>
               <p className="text-xs text-gray-500">Open a request to review its proposals and next steps.</p>
             </div>
             <div className="flex items-center gap-3">

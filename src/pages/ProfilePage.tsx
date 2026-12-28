@@ -30,7 +30,7 @@ import { ConsentSettings } from '../components/ConsentSettings';
 import { CONSENT_VERSION } from '../components/ConsentChoices';
 
 export const ProfilePage: React.FC = () => {
-  const { user, isAuthenticated, updateUser, openAuthModal } = useAuth();
+  const { user, isAuthenticated, updateUser, openAuthModal, logout } = useAuth();
 
   const isProfessional = user?.roles?.includes('PROFESSIONAL');
   const isAdmin = user?.roles?.some((r) => ['ADMIN', 'SUPER_ADMIN'].includes(r));
@@ -38,24 +38,24 @@ export const ProfilePage: React.FC = () => {
   // Active Tab
   const [activeTab, setActiveTab] = useState<
     'overview' | 'about' | 'services' | 'experience' | 'availability' | 'areas' | 'preferences' | 'verification' | 'security'
->('overview');
+>(() => { const tab = new URLSearchParams(window.location.search).get('tab'); const valid = ['overview','about','services','experience','availability','areas','preferences','verification','security']; return (valid.includes(tab || '') ? tab : 'overview') as any; });
 
   type ProfileTab = typeof activeTab;
   const profileTabs: { id: ProfileTab; label: string }[] = isProfessional
     ? [
-        { id: 'overview', label: 'Basic Info & Photo' },
-        { id: 'about', label: 'About Me (Bio)' },
-        { id: 'services', label: 'Services & Category' },
-        { id: 'experience', label: 'Experience & Skills' },
-        { id: 'availability', label: 'Availability' },
-        { id: 'areas', label: 'Service Areas' },
-        { id: 'preferences', label: 'Preferences & Visibility' },
-        { id: 'verification', label: 'DigiLocker Verification' },
+        { id: 'overview', label: 'Photo & Name' },
+        { id: 'about', label: 'About You' },
+        { id: 'services', label: 'Your Work' },
+        { id: 'experience', label: 'Experience' },
+        { id: 'availability', label: 'Work Time' },
+        { id: 'areas', label: 'Your City' },
+        { id: 'preferences', label: 'Show Profile' },
+        { id: 'verification', label: 'Verify ID' },
         { id: 'security', label: 'Password' },
       ]
     : [
-        { id: 'overview', label: 'Personal Information' },
-        { id: 'security', label: 'Password & Security' },
+        { id: 'overview', label: 'Your Details' },
+        { id: 'security', label: 'Password' },
       ];
   const activeTabIndex = Math.max(0, profileTabs.findIndex((t) => t.id === activeTab));
   const nextTab = profileTabs[activeTabIndex + 1];
@@ -82,7 +82,7 @@ export const ProfilePage: React.FC = () => {
   const [title, setTitle] = useState('');
   const [bio, setBio] = useState('');
   const [hourlyRate, setHourlyRate] = useState<number | ''>('');
-  const [yearsOfExperience, setYearsOfExperience] = useState<number | ''>(3);
+  const [yearsOfExperience, setYearsOfExperience] = useState<number | ''>('');
   const [languages, setLanguages] = useState('Hindi, English');
   const [categoryId, setCategoryId] = useState('');
   const [subcategoryId, setSubcategoryId] = useState('');
@@ -150,7 +150,7 @@ export const ProfilePage: React.FC = () => {
   useEffect(() => {
     api.getCategories().then((res) => {
       if (res.data?.data) {
-        setCategories(res.data.data);
+        setCategories(Array.isArray(res.data.data) ? res.data.data : []);
       }
     }).catch(() => {});
   }, []);
@@ -182,7 +182,7 @@ export const ProfilePage: React.FC = () => {
           setTitle(p.title || '');
           setBio(p.bio || '');
           setHourlyRate(p.hourlyRate || '');
-          setYearsOfExperience(p.yearsOfExperience ?? 3);
+          setYearsOfExperience(p.yearsOfExperience ?? '');
           setLanguages(p.languages || 'Hindi, English');
           setCategoryId(p.categoryId || '');
           setSubcategoryId(p.subcategoryId || '');
@@ -222,7 +222,7 @@ export const ProfilePage: React.FC = () => {
           }
 
           setProfileLoaded(true);
-          if (p.serviceAreas?.[0]?.area?.city?.name) setCity(p.serviceAreas[0].area.city.name);
+          if (p.serviceAreas?.[0]?.area?.city?.name) setCity(p.serviceAreas[0].area.city.name); else if (p.serviceAreas?.[0]?.area?.name) setCity(p.serviceAreas[0].area.name);
           if (p.profileStrength) setStrength(p.profileStrength);
           if (p.trustScore) setTrust(p.trustScore);
         }
@@ -497,7 +497,6 @@ export const ProfilePage: React.FC = () => {
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isProfessional && !profileLoaded) { setErrorMessage('Your profile is still loading. Please wait a moment and try again.'); return; }
-    if (isProfessional && visibility === 'PUBLIC' && !publicProfileConsent) { setErrorMessage('Please tick the public-profile consent box, or choose Hidden, before saving.'); return; }
     if (isProfessional && activeTab === 'preferences' && visibility === 'PUBLIC' && !publicProfileConsent) {
       setErrorMessage('Please tick the public-profile consent box, or choose Hidden, before saving.');
       return;
@@ -541,7 +540,7 @@ export const ProfilePage: React.FC = () => {
         const profRes = await api.updateProfessionalProfile({
           title,
           bio,
-          yearsOfExperience: Number(yearsOfExperience || 1),
+          yearsOfExperience: Number(yearsOfExperience || 0),
           hourlyRate: hourlyRate ? Number(hourlyRate) : undefined,
           languages,
           avatarUrl: avatarToSave,
@@ -556,6 +555,7 @@ export const ProfilePage: React.FC = () => {
           workingPreferences,
           visibility,
           skills: skillsArray,
+          serviceAreas: city ? [{ name: city }] : [],
         });
 
         if (avatarToSave) syncAvatarToHeader(avatarToSave);
@@ -682,7 +682,7 @@ export const ProfilePage: React.FC = () => {
                   )}
                   {isProfessional ? (
                     <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-300">
-                      Verified Partner
+                      {user?.professionalProfile?.isVerified ? 'Verified Professional' : 'Professional'}
                     </span>
                   ) : (
                     <span className="text-[10px] font-black uppercase tracking-wider bg-neutral-100 text-neutral-800 px-2.5 py-0.5 rounded-full border border-neutral-300">
@@ -706,13 +706,13 @@ export const ProfilePage: React.FC = () => {
 
                 {isProfessional && (
                   <p className="text-xs font-semibold text-emerald-700 mt-1">
-                    {title || 'Professional Service Partner'}
+                    {title || 'Add your work title'}
                   </p>
                 )}
               </div>
             </div>
 
-            {/* Quick Actions (Preview Public Profile & Copy Link) */}
+            {/* Quick Actions (See My Profile & Copy Link) */}
             {isProfessional && (
               <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
                 <button
@@ -721,7 +721,7 @@ export const ProfilePage: React.FC = () => {
                   className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-black hover:bg-neutral-800 text-white text-xs font-bold shadow-sm transition cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  <span>Preview Public Profile</span>
+                  <span>See My Profile</span>
                   <ExternalLink className="w-3 h-3 text-neutral-400" />
                 </button>
 
@@ -734,6 +734,9 @@ export const ProfilePage: React.FC = () => {
                   {linkCopied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-neutral-600" />}
                   <span>{linkCopied ? 'Link Copied!' : 'Share'}</span>
                 </button>
+                <button type="button" onClick={() => { logout(); window.location.href = '/'; }} className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold transition cursor-pointer">
+                  <span>Log out</span>
+                </button>
               </div>
             )}
           </div>
@@ -742,7 +745,7 @@ export const ProfilePage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3 pt-4 text-xs font-semibold text-neutral-600">
             <div className="flex items-center gap-1.5 text-neutral-700">
               <MapPin className="w-3.5 h-3.5 text-black" />
-              <span>{city} NCR (Active)</span>
+              <span>{city}</span>
             </div>
 
             {isProfessional && user?.professionalProfile?.isVerified ? (
@@ -757,7 +760,7 @@ export const ProfilePage: React.FC = () => {
                 className="flex items-center gap-1 font-bold text-amber-700 bg-amber-50 hover:bg-amber-100 px-2.5 py-1 rounded-xl border border-amber-200 transition cursor-pointer"
               >
                 <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
-                <span>DigiLocker Unverified (Verify Now)</span>
+                <span>Verify ID with DigiLocker</span>
               </button>
             ) : null}
 
@@ -826,112 +829,18 @@ export const ProfilePage: React.FC = () => {
         {/* Tab Navigation */}
         <div ref={tabsRef} className="scroll-mt-28 bg-white rounded-2xl p-1.5 border border-neutral-200 shadow-sm overflow-x-auto scrollbar-none">
           <div className="flex items-center gap-1 min-w-max">
-            {isProfessional ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('overview')}
-                  className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'overview' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
-                  }`}
-                >
-                  Basic Info & Photo
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('about')}
-                  className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'about' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
-                  }`}
-                >
-                  About Me (Bio)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('services')}
-                  className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'services' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
-                  }`}
-                >
-                  Services & Category
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('experience')}
-                  className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'experience' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
-                  }`}
-                >
-                  Experience & Skills
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('availability')}
-                  className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'availability' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
-                  }`}
-                >
-                  Availability
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('areas')}
-                  className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'areas' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
-                  }`}
-                >
-                  Service Areas
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('preferences')}
-                  className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'preferences' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
-                  }`}
-                >
-                  Preferences & Visibility
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('verification')}
-                  className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'verification' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
-                  }`}
-                >
-                  DigiLocker Verification
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('security')}
-                  className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'security' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
-                  }`}
-                >
-                  Password
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('overview')}
-                  className={`px-4 py-2.5 text-xs font-black rounded-xl transition ${
-                    activeTab === 'overview' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black'
-                  }`}
-                >
-                  Personal Information
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('security')}
-                  className={`px-4 py-2.5 text-xs font-black rounded-xl transition ${
-                    activeTab === 'security' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black'
-                  }`}
-                >
-                  Password & Security
-                </button>
-              </>
-            )}
+            {profileTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-3.5 py-2 text-xs font-black rounded-xl transition whitespace-nowrap ${
+                  activeTab === tab.id ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -985,7 +894,7 @@ export const ProfilePage: React.FC = () => {
                   <div className="flex-1 space-y-2">
                     <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold cursor-pointer transition border border-neutral-300">
                       <Camera className="w-4 h-4 text-neutral-600" />
-                      <span>{isUploadingPhoto ? 'Uploading...' : 'Upload Image from Computer / Phone'}</span>
+                      <span>{isUploadingPhoto ? 'Uploading...' : 'Upload Photo'}</span>
                       <input
                         type="file"
                         accept="image/*"
@@ -993,37 +902,10 @@ export const ProfilePage: React.FC = () => {
                         className="hidden"
                       />
                     </label>
-                    <p className="text-[11px] text-neutral-500">Max size 3.5MB. PNG, JPG or WebP supported.</p>
+                    <p className="text-[11px] text-neutral-500">Your photo will show in the header and on your profile.</p>
                   </div>
                 </div>
 
-                <div className="space-y-2 pt-2">
-                  <div className="text-[11px] font-bold text-neutral-600">Or choose a professional avatar preset:</div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    {presetAvatars.map((url, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => setAvatarUrl(url)}
-                        className={`relative rounded-full overflow-hidden w-11 h-11 border-2 transition cursor-pointer ${
-                          avatarUrl === url ? 'ring-2 ring-black border-black scale-105' : 'border-neutral-300 opacity-70 hover:opacity-100'
-                        }`}
-                      >
-                        <img src={url} alt="Preset" className="w-full h-full object-cover" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <input
-                    type="url"
-                    placeholder="Or enter direct image URL (https://...)"
-                    value={avatarUrl}
-                    onChange={(e) => setAvatarUrl(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-neutral-300 text-xs font-semibold text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-black"
-                  />
-                </div>
               </div>
 
               {/* Names */}
@@ -1488,14 +1370,14 @@ export const ProfilePage: React.FC = () => {
               <div className="border-b border-neutral-100 pb-4">
                 <h2 className="text-lg font-black text-neutral-900">Service Location & Operating Zones</h2>
                 <p className="text-xs text-neutral-500 mt-0.5">
-                  Define your primary operating cities and coverage areas across Delhi NCR.
+                  Choose the city where you want work.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-neutral-800 uppercase tracking-wider mb-1.5">
-                    Primary NCR Zone / City
+                    Your City
                   </label>
                   <select
                     value={city}

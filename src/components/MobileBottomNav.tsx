@@ -45,19 +45,19 @@ export const MobileBottomNav: React.FC = () => {
           // Professional Navigation
           <>
             <Link
-              to="/"
-              aria-current={isActive('/') ? 'page' : undefined}
+              to="/dashboard"
+              aria-current={isActive('/dashboard') ? 'page' : undefined}
               className={`relative flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] transition touch-manipulation active:scale-95 ${
-                isActive('/')
+                isActive('/dashboard') && !location.search.includes('tab=jobs')
                   ? 'text-[#0b7a43] font-extrabold'
                   : 'text-neutral-500 hover:text-neutral-900 font-medium'
               }`}
             >
-              {isActive('/') && (
+              {isActive('/dashboard') && !location.search.includes('tab=jobs') && (
                 <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#0b7a43]" />
               )}
               <Home className="w-5 h-5 mb-0.5 shrink-0" />
-              <span className="truncate max-w-[62px]">Home</span>
+              <span className="truncate max-w-[62px]">Dashboard</span>
             </Link>
 
             <Link
@@ -98,16 +98,16 @@ export const MobileBottomNav: React.FC = () => {
               to="/credits"
               aria-current={isActive('/credits') ? 'page' : undefined}
               className={`relative flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] transition touch-manipulation active:scale-95 ${
-                isActive('/credits')
-                  ? 'text-amber-800 font-extrabold'
+                isActive('/chat')
+                  ? 'text-[#0b7a43] font-extrabold'
                   : 'text-neutral-500 hover:text-neutral-900 font-medium'
               }`}
             >
-              {isActive('/credits') && (
-                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-amber-500" />
+              {isActive('/chat') && (
+                <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#0b7a43]" />
               )}
-              <Coins className="w-5 h-5 mb-0.5 text-amber-500 shrink-0" />
-              <span className="truncate max-w-[62px]">Credits</span>
+              <MessageSquare className="w-5 h-5 mb-0.5 shrink-0" />
+              <span className="truncate max-w-[62px]">Chat</span>
             </Link>
 
             <Link

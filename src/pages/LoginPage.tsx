@@ -23,7 +23,7 @@ export const LoginPage: React.FC = () => {
       if (isAdmin) {
         navigate('/admin', { replace: true });
       } else if (isProfessional) {
-        navigate('/requirements', { replace: true });
+        navigate(user.professionalProfile?.title ? '/dashboard' : '/profile', { replace: true });
       } else {
         const savedDraft = localStorage.getItem('vaziro_pending_requirement_draft');
         if (savedDraft) {
@@ -93,7 +93,7 @@ export const LoginPage: React.FC = () => {
             <img src="/logo-dark-v3.png" alt="Vaziro" className="h-11 mx-auto mb-3 object-contain bg-transparent" />
           </Link>
           <p className="mb-2 text-[10px] font-bold uppercase tracking-[1.6px] text-[#718044]">Welcome back</p>
-          <h2 className="text-2xl font-semibold tracking-tight text-[#29382e]">Sign in to Vaziro</h2>
+          <h2 className="text-2xl font-semibold tracking-tight text-[#29382e]">Log in</h2>
           <p className="mt-2 text-sm leading-5 text-[#737c73]">
             Enter your registered email or 10-digit mobile number and password
           </p>
@@ -174,7 +174,7 @@ export const LoginPage: React.FC = () => {
                 <span>Signing in...</span>
               </>
             ) : (
-              <span>Sign In</span>
+              <span>Log in</span>
             )}
           </button>
         </form>
@@ -193,7 +193,7 @@ export const LoginPage: React.FC = () => {
             className="inline-flex min-h-11 items-center justify-center gap-1.5 px-2 text-sm font-semibold text-[#59645b] hover:text-[#355e3e] cursor-pointer"
           >
             <Phone className="w-3 h-3 text-neutral-400" />
-            <span>Sign in with SMS OTP instead</span>
+            <span>Log in with mobile OTP</span>
           </button>
         </div>
       </div>
