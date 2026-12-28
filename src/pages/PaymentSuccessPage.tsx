@@ -52,10 +52,10 @@ export const PaymentSuccessPage: React.FC = () => {
             </div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-700/60 text-emerald-100 text-xs font-bold tracking-wide uppercase mb-2">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
-              <span>Razorpay Verified Transaction</span>
+              <span>Payment reference received</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-              Payment Successful!
+              Payment submitted
             </h1>
             <p className="mt-2 text-sm text-emerald-100 max-w-md mx-auto">
               Your transaction has been securely captured and verified by Proanta Technologies Private Limited.
@@ -115,7 +115,7 @@ export const PaymentSuccessPage: React.FC = () => {
               <div className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 text-xs text-emerald-900 flex items-start gap-3">
                 <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-bold">100% Escrow Protection Active</p>
+                  <p className="font-bold">Check dashboard for confirmed status</p>
                   <p className="mt-0.5 text-emerald-800">
                     Your funds are held securely in Vaziro Escrow. The service partner will only be paid once the service is completed to your satisfaction and you release payment.
                   </p>

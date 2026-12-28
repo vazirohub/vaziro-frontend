@@ -213,7 +213,7 @@ export const CreditsWalletPage: React.FC = () => {
     );
   }
 
-  const balance = wallet?.balance ?? 10;
+  const balance = wallet?.balance ?? 0;
   const creditValue = wallet?.creditValueInr ?? balance * 10;
   const purchased = wallet?.purchasedCredits ?? 0;
   const bonus = wallet?.bonusCredits ?? 0;

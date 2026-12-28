@@ -88,11 +88,13 @@ export const BrowseProfessionalsPage: React.FC = () => {
           city: cityParam !== 'All Delhi NCR' ? cityParam : undefined,
           verifiedOnly: verifiedOnlyParam || undefined,
           sortBy: sortParam,
-          limit: 30,
+          limit: 100,
         });
 
         if (isMounted) {
-          const list = dedupeProfessionals(res.data?.data?.professionals || []);
+          let list = dedupeProfessionals(res.data?.data?.professionals || []);
+          if (rateRangeParam==='under500') list=list.filter((p:any)=>(p.hourlyRate||0)<500); else if (rateRangeParam==='500to1000') list=list.filter((p:any)=>(p.hourlyRate||0)>=500 && (p.hourlyRate||0)<=1000); else if (rateRangeParam==='above1000') list=list.filter((p:any)=>(p.hourlyRate||0)>1000);
+          if (expParam !== 'any') { const min=parseInt(expParam,10)||0; list=list.filter((p:any)=>(p.yearsOfExperience||0)>=min); }
           setProfessionals(list);
           const removed = (res.data?.data?.professionals?.length || 0) - list.length;
           setTotalCount(Math.max(list.length, (res.data?.data?.total ?? list.length) - removed));
@@ -248,7 +250,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
               {queryParam ? `Verified Professionals for "${queryParam}"` : 'Browse Verified Independent Professionals'}
             </h1>
             <p className="text-xs sm:text-sm text-neutral-500 font-medium mt-0.5">
-              {loading ? 'Finding top professionals...' : `${totalCount} verified service partners across Delhi NCR`}
+              {loading ? 'Finding top professionals...' : `${totalCount} service partners across Delhi NCR`}
             </p>
           </div>
 

@@ -75,8 +75,8 @@ export const openRazorpayCheckout = async (
     };
 
     const rzp = new (window as any).Razorpay(razorpayOptions);
-    rzp.on('payment.failed', function (resp: any) {
-      reject(new Error(resp.error?.description || 'Payment failed. Please try again.'));
+    rzp.on('payment.failed', function () {
+      // Razorpay keeps checkout open for retry; do not reject yet.
     });
     rzp.open();
   });

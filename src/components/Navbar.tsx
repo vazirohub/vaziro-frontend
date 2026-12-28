@@ -79,7 +79,7 @@ export const Navbar: React.FC = () => {
 
   const isAdmin = user?.roles?.some((r) => ['ADMIN', 'SUPER_ADMIN', 'SUPPORT', 'FINANCE', 'VERIFICATION_ADMIN'].includes(r));
   const isProfessional = user?.roles?.includes('PROFESSIONAL');
-  const effectiveCredits = proBalance !== null ? proBalance : (user?.professionalProfile?.creditWallet?.balance ?? 10);
+  const effectiveCredits = proBalance !== null ? proBalance : (user?.professionalProfile?.creditWallet?.balance ?? 0);
 
   // Handle Search Submission
   const handleSearchSubmit = (e: React.FormEvent) => {

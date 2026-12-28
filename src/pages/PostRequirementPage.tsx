@@ -234,6 +234,7 @@ export const PostRequirementPage: React.FC = () => {
 
   // Form State
   const queryCategory = searchParams.get('category');
+  const prefProfessional = searchParams.get('prefProfessional');
   const initialCategory = findCategory(defaultMasterCategories, queryCategory) || defaultMasterCategories[0];
   const [selectedCategory, setSelectedCategory] = useState<Category>(initialCategory);
   const [selectedSubcategory, setSelectedSubcategory] = useState<Subcategory>(initialCategory.subcategories[0]);
@@ -519,7 +520,7 @@ export const PostRequirementPage: React.FC = () => {
         preferredTime: targetTime,
         frequency: targetFreq,
         genderPreference: targetGender,
-        specialInstructions: targetInstructions,
+        specialInstructions: [targetInstructions, prefProfessional ? `Preferred professional profile: ${prefProfessional}` : ''].filter(Boolean).join('\n'),
         consent: makeConsent(true, overrideData?.marketingConsent ?? marketingConsent, 'booking-post-requirement'),
       };
 
@@ -720,6 +721,7 @@ export const PostRequirementPage: React.FC = () => {
         </ol>
       </div>
 
+      {prefProfessional && (<div role="status" className="mb-6 rounded-md border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900">You are requesting a quote from your selected professional. Your requirement will also be visible to other matching professionals.</div>)}
       {autoPublishing && (
         <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center gap-3 shadow-sm animate-in fade-in duration-200">
           <Loader2 className="w-5 h-5 text-emerald-600 animate-spin shrink-0" />

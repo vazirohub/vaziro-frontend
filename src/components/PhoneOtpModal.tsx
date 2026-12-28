@@ -147,7 +147,9 @@ export const PhoneOtpModal: React.FC = () => {
 
   const navigateAfterAuth = (userRole?: string) => {
     closeAuthModal();
-    const isProf = userRole === 'PROFESSIONAL' || selectedRole === 'PROFESSIONAL';
+    let savedRoles: string[] = [];
+    try { savedRoles = JSON.parse(localStorage.getItem('vaziro_user') || '{}').roles || []; } catch {}
+    const isProf = savedRoles.length ? savedRoles.includes('PROFESSIONAL') : (userRole === 'PROFESSIONAL' || selectedRole === 'PROFESSIONAL');
     if (isProf) {
       navigate('/requirements');
       return;

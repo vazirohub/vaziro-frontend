@@ -164,7 +164,7 @@ export const DashboardPage: React.FC = () => {
     );
   }
 
-  const balance = wallet?.balance ?? user.professionalProfile?.creditWallet?.balance ?? 10;
+  const balance = wallet?.balance ?? user.professionalProfile?.creditWallet?.balance ?? 0;
   const creditValueInr = wallet?.creditValueInr ?? balance * 10;
   const pendingRefund = wallet?.creditsPendingRefund ?? 0;
   const refunded = wallet?.creditsRefunded ?? 0;
