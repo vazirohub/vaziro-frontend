@@ -2,6 +2,7 @@ import React, { Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
+import { SiteBanner } from './components/SiteContentBlocks';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
 const DashboardPage = React.lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
@@ -112,6 +113,7 @@ const AppShell: React.FC = () => {
   return (
     <div className="min-h-screen min-h-[100dvh] flex flex-col overflow-x-clip text-[#1e2824] selection:bg-[#c9f27d] selection:text-[#183e33]">
           <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold">Skip to main content</a>
+          <SiteBanner />
           <Navbar />
           <main id="main-content" tabIndex={-1} className={`min-w-0 flex-1 bg-[#fcfbf8] ${hasMobileNavigation ? 'pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0' : 'pb-0'}`}>
             <ErrorBoundary>

@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { Scale } from 'lucide-react';
+import { PolicyOverride } from './SiteContentBlocks';
+import type { PolicyKey } from '../services/siteContent';
 
 export const POLICY_VERSION = '2026-12-28';
 export const COMPANY = {
@@ -60,12 +62,28 @@ export const GrievanceCard: React.FC = () => (
   </div>
 );
 
+const policyKeyForTitle = (title: string): PolicyKey | null => {
+  const t = title.toLowerCase();
+  if (t.includes('terms')) return 'terms';
+  if (t.includes('privacy')) return 'privacy';
+  if (t.includes('consent')) return 'consent';
+  if (t.includes('refund')) return 'refund';
+  if (t.includes('grievance')) return 'grievance';
+  if (t.includes('cookie')) return 'cookie';
+  if (t.includes('disclaimer')) return 'disclaimer';
+  return null;
+};
+
 export const PolicyLayout: React.FC<{
   title: string;
   subtitle: string;
   intro: React.ReactNode;
   children: React.ReactNode;
-}> = ({ title, subtitle, intro, children }) => (
+  /** Owner Control policy override key; inferred from the title when omitted. */
+  policyKey?: PolicyKey;
+}> = ({ title, subtitle, intro, children, policyKey }) => {
+  const overrideKey = policyKey ?? policyKeyForTitle(title);
+  return (
   <div className="min-h-screen bg-white">
     <section className="border-b border-neutral-800 bg-black py-12 text-white sm:py-16">
       <div className="mx-auto max-w-4xl space-y-3 px-4 text-center sm:px-6 lg:px-8">
@@ -92,6 +110,7 @@ export const PolicyLayout: React.FC<{
       </div>
     </section>
     <div className="mx-auto max-w-4xl space-y-10 px-4 py-12 sm:px-6 lg:px-8">
+      {overrideKey && <PolicyOverride policy={overrideKey} />}
       <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-6 text-sm leading-7 text-neutral-700">
         {intro}
       </div>
@@ -106,3 +125,4 @@ export const PolicyLayout: React.FC<{
     </div>
   </div>
 );
+};

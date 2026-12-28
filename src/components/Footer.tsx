@@ -6,9 +6,12 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  Phone,
+  Share2,
   ShieldCheck,
   Wallet,
 } from 'lucide-react';
+import { useSiteContent } from '../services/siteContent';
 
 const trustItems = [
   {
@@ -122,7 +125,19 @@ const LinkColumn: React.FC<{
   </section>
 );
 
-export const Footer: React.FC = () => (
+export const Footer: React.FC = () => {
+  const { contact, social } = useSiteContent();
+  const contactEmail = contact.email.trim() || 'support@vaziro.in';
+  const contactPhone = contact.phone.trim();
+  const whatsapp = contact.whatsapp.replace(/[^0-9]/g, '');
+  const socialLinks = [
+    { label: 'Instagram', href: social.instagram.trim() },
+    { label: 'Facebook', href: social.facebook.trim() },
+    { label: 'YouTube', href: social.youtube.trim() },
+    { label: 'LinkedIn', href: social.linkedin.trim() },
+    { label: 'X', href: social.x.trim() },
+  ].filter((l) => l.href);
+  return (
   <footer className="relative overflow-hidden bg-gradient-to-b from-[#1a4536] via-[#183e33] to-[#0f2a20] pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-[#dce5da] lg:pb-0">
     {/* Accent line + soft glows */}
     <div aria-hidden="true" className="h-1 bg-gradient-to-r from-[#c9f27d] via-[#7fb069] to-[#183e33]" />
@@ -189,12 +204,48 @@ export const Footer: React.FC = () => (
             Vaziro helps families in Delhi NCR hire local home-care and personal-service
             professionals — and helps professionals find genuine work near home.
           </p>
-          <a
-            href="mailto:support@vaziro.in"
-            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-white transition hover:border-[#c9f27d]/60 hover:bg-white/5 focus-visible:outline-white"
-          >
-            <Mail className="h-4 w-4 text-[#c9f27d]" aria-hidden="true" /> support@vaziro.in
-          </a>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <a
+              href={`mailto:${contactEmail}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-white transition hover:border-[#c9f27d]/60 hover:bg-white/5 focus-visible:outline-white"
+            >
+              <Mail className="h-4 w-4 text-[#c9f27d]" aria-hidden="true" /> {contactEmail}
+            </a>
+            {contactPhone && (
+              <a
+                href={`tel:${contactPhone.replace(/[^+0-9]/g, '')}`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-white transition hover:border-[#c9f27d]/60 hover:bg-white/5 focus-visible:outline-white"
+              >
+                <Phone className="h-4 w-4 text-[#c9f27d]" aria-hidden="true" /> {contactPhone}
+              </a>
+            )}
+            {whatsapp && (
+              <a
+                href={`https://wa.me/${whatsapp}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-4 text-sm font-semibold text-white transition hover:border-[#c9f27d]/60 hover:bg-white/5 focus-visible:outline-white"
+              >
+                <MessageCircle className="h-4 w-4 text-[#c9f27d]" aria-hidden="true" /> WhatsApp
+              </a>
+            )}
+          </div>
+          {socialLinks.length > 0 && (
+            <div className="mt-4 flex flex-wrap items-center gap-2" aria-label="Vaziro on social media">
+              <Share2 className="h-4 w-4 text-[#c9f27d]" aria-hidden="true" />
+              {socialLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-8 items-center rounded-full border border-white/15 px-3 text-xs font-semibold text-[#dce5da] transition hover:border-[#c9f27d]/60 hover:text-white focus-visible:outline-white"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          )}
           <div className="mt-6">
             <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#b4c5b6]">
               <MapPin className="h-3.5 w-3.5 text-[#c9f27d]" aria-hidden="true" /> Serving
@@ -269,6 +320,7 @@ export const Footer: React.FC = () => (
       </div>
     </div>
   </footer>
-);
+  );
+};
 
 export default Footer;

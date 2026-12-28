@@ -449,6 +449,22 @@ export const api = {
   bulkAdminReportsAction: (data: { reportIds: string[]; action: 'RESOLVE' | 'DISMISS' | 'DELETE'; adminNotes?: string }) =>
     apiClient.post<ApiResponse<{ affectedCount: number }>>('/admin/reports/bulk-action', data),
 
+  // Owner Control: website CMS, quotes, refunds, audit log, cities
+  getSiteContent: () => apiClient.get<ApiResponse<any>>('/site-content'),
+  getAdminSiteContent: () => apiClient.get<ApiResponse<any>>('/admin/site-content'),
+  updateAdminSiteContent: (data: any) => apiClient.put<ApiResponse<any>>('/admin/site-content', data),
+  getAdminQuotes: (params?: any) => apiClient.get<ApiResponse<any>>('/admin/quotes', { params }),
+  updateAdminQuoteStatus: (id: string, status: string, notes?: string) =>
+    apiClient.patch<ApiResponse<any>>(`/admin/quotes/${encodeURIComponent(id)}/status`, { status, notes }),
+  getAdminRefunds: (params?: any) => apiClient.get<ApiResponse<any>>('/admin/refunds', { params }),
+  updateAdminRefundStatus: (id: string, status: string, notes?: string) =>
+    apiClient.patch<ApiResponse<any>>(`/admin/refunds/${encodeURIComponent(id)}/status`, { status, notes }),
+  getAdminAuditLogs: (params?: any) => apiClient.get<ApiResponse<any>>('/admin/audit-logs', { params }),
+  createAdminCity: (data: any) => apiClient.post<ApiResponse<any>>('/admin/cities', data),
+  updateAdminCity: (id: string, data: any) =>
+    apiClient.put<ApiResponse<any>>(`/admin/cities/${encodeURIComponent(id)}`, data),
+  deleteAdminCity: (id: string) => apiClient.delete<ApiResponse<any>>(`/admin/cities/${encodeURIComponent(id)}`),
+
   // Isha AI Assistant Endpoints
   aiChat: (message: string, history?: any[]) =>
     apiClient.post<ApiResponse<{ reply: string; isAccountSpecific?: boolean; source?: string; suggestHandover?: boolean }>>('/ai/chat', { message, history }),
