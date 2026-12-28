@@ -167,7 +167,7 @@ const AppShell: React.FC = () => {
       <Suspense fallback={null}><PhoneOtpModal /></Suspense>
       <MobileBottomNav />
       <PwaInstallCard />
-      <Suspense fallback={null}><IshaChatWidget /></Suspense>
+      {!pathname.startsWith('/admin') && <Suspense fallback={null}><IshaChatWidget /></Suspense>}
     </div>
   );
 };
