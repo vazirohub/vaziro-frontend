@@ -55,7 +55,7 @@ apiClient.interceptors.response.use(
       const code = error.response?.data?.error?.code;
       const message = error.response?.data?.error?.message || '';
       const requestUrl = error.config?.url || '';
-      const isCredentialAttempt = /\/auth\/(login|register|send-otp|resend-otp|verify-otp|complete-signup|forgot-password|verify-reset-code|reset-password|send-email-otp|verify-email-otp|check-mobile)/.test(requestUrl);
+      const isCredentialAttempt = /\/auth\/(login|register|google\/exchange|send-otp|resend-otp|verify-otp|complete-signup|forgot-password|verify-reset-code|reset-password|send-email-otp|verify-email-otp|check-mobile)/.test(requestUrl);
       if (
         !isCredentialAttempt &&
         (code === 'TOKEN_EXPIRED_OR_INVALID' ||
@@ -75,6 +75,8 @@ apiClient.interceptors.response.use(
 
 export const api = {
   // Auth
+  googleExchange: (code: string) =>
+    apiClient.post<ApiResponse<{ accessToken: string; user: User }>>('/auth/google/exchange', { code }),
   login: (identifier: string, password: string) =>
     apiClient.post<ApiResponse<{ accessToken: string; user: User }>>('/auth/login', { identifier, password }),
 

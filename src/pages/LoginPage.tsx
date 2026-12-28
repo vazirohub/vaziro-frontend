@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff, Loader2, Phone } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { GoogleSignInButton, GOOGLE_ERROR_MESSAGES } from '../components/GoogleSignInButton';
 
 export const LoginPage: React.FC = () => {
   const { user, login, openAuthModal } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const googleError = GOOGLE_ERROR_MESSAGES[searchParams.get('google_error') || ''];
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -96,6 +99,11 @@ export const LoginPage: React.FC = () => {
           </p>
         </div>
 
+        {googleError && !errorMessage && (
+          <div role="alert" className="mb-5 rounded-md border border-red-200 bg-red-50 p-3.5 text-sm font-medium leading-relaxed text-red-800">{googleError}</div>
+        )}
+        <GoogleSignInButton role="LOGIN" />
+        <div className="my-5 flex items-center gap-3" aria-hidden="true"><span className="h-px flex-1 bg-[#e7e8df]" /><span className="text-xs font-semibold uppercase tracking-wide text-[#8b928c]">or</span><span className="h-px flex-1 bg-[#e7e8df]" /></div>
         {errorMessage && (
           <div role="alert" className="mb-5 rounded-md border border-red-200 bg-red-50 p-3.5 text-sm font-medium leading-relaxed text-red-800 animate-in fade-in">
             {errorMessage}

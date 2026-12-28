@@ -22,6 +22,7 @@ const PaymentSuccessPage = React.lazy(() => import('./pages/PaymentSuccessPage')
 const PaymentFailedPage = React.lazy(() => import('./pages/PaymentFailedPage').then((m) => ({ default: m.PaymentFailedPage })));
 const LoginPage = React.lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
 const SignupPage = React.lazy(() => import('./pages/SignupPage').then((m) => ({ default: m.SignupPage })));
+const GoogleCallbackPage = React.lazy(() => import('./pages/GoogleCallbackPage').then((m) => ({ default: m.GoogleCallbackPage })));
 const DigiLockerCallbackPage = React.lazy(() => import('./pages/DigiLockerCallbackPage').then((m) => ({ default: m.DigiLockerCallbackPage })));
 const PublicProfessionalProfilePage = React.lazy(() => import('./pages/PublicProfessionalProfilePage').then((m) => ({ default: m.PublicProfessionalProfilePage })));
 const BrowseProfessionalsPage = React.lazy(() => import('./pages/BrowseProfessionalsPage').then((m) => ({ default: m.BrowseProfessionalsPage })));
@@ -130,6 +131,7 @@ const AppShell: React.FC = () => {
               <Route path="/payment/failed" element={<PaymentFailedPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
+              <Route path="/auth/google/callback" element={<GoogleCallbackPage />} />
               <Route path="/verify/callback" element={<DigiLockerCallbackPage />} />
               
               {/* Corporate and Legal Policy Pages */}
