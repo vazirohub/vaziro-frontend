@@ -17,6 +17,9 @@ const TermsPage = React.lazy(() => import('./pages/TermsPage').then((m) => ({ de
 const PrivacyPolicyPage = React.lazy(() => import('./pages/PrivacyPolicyPage').then((m) => ({ default: m.PrivacyPolicyPage })));
 const RefundPolicyPage = React.lazy(() => import('./pages/RefundPolicyPage').then((m) => ({ default: m.RefundPolicyPage })));
 const DisclaimerPage = React.lazy(() => import('./pages/DisclaimerPage').then((m) => ({ default: m.DisclaimerPage })));
+const CookiePolicyPage = React.lazy(() => import('./pages/PolicyExtraPages').then((m) => ({ default: m.CookiePolicyPage })));
+const GrievancePolicyPage = React.lazy(() => import('./pages/PolicyExtraPages').then((m) => ({ default: m.GrievancePolicyPage })));
+const ConsentPolicyPage = React.lazy(() => import('./pages/PolicyExtraPages').then((m) => ({ default: m.ConsentPolicyPage })));
 const ProfilePage = React.lazy(() => import('./pages/ProfilePage').then((m) => ({ default: m.ProfilePage })));
 const PaymentSuccessPage = React.lazy(() => import('./pages/PaymentSuccessPage').then((m) => ({ default: m.PaymentSuccessPage })));
 const PaymentFailedPage = React.lazy(() => import('./pages/PaymentFailedPage').then((m) => ({ default: m.PaymentFailedPage })));
@@ -65,6 +68,9 @@ const AppShell: React.FC = () => {
       '/privacy': 'Privacy Policy | Vaziro',
       '/refund-policy': 'Refund Policy | Vaziro',
       '/disclaimer': 'Disclaimer | Vaziro',
+      '/cookie-policy': 'Cookie Policy | Vaziro',
+      '/grievance': 'Grievance Policy | Vaziro',
+      '/consent': 'Consent Policy | Vaziro',
       '/credits': 'Credits Wallet | Vaziro',
       '/chat': 'Chat | Vaziro',
       '/admin': 'Admin | Vaziro',
@@ -141,6 +147,9 @@ const AppShell: React.FC = () => {
               <Route path="/privacy" element={<PrivacyPolicyPage />} />
               <Route path="/refund-policy" element={<RefundPolicyPage />} />
               <Route path="/disclaimer" element={<DisclaimerPage />} />
+              <Route path="/cookie-policy" element={<CookiePolicyPage />} />
+              <Route path="/grievance" element={<GrievancePolicyPage />} />
+              <Route path="/consent" element={<ConsentPolicyPage />} />
 
               <Route path="*" element={<NotFoundPage />} />
             </Routes>

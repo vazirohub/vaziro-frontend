@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { CONSENT_VERSION } from '../components/ConsentChoices';
 
 /** Lands here after Google sign-in; exchanges the one-time code for a session. */
 export const GoogleCallbackPage: React.FC = () => {
@@ -30,6 +31,15 @@ export const GoogleCallbackPage: React.FC = () => {
         localStorage.setItem('vaziro_token', data.accessToken);
         localStorage.setItem('vaziro_user', JSON.stringify(data.user));
         updateUser(data.user);
+        // Record the consent choices ticked on the signup screen.
+        try {
+          const pending = JSON.parse(localStorage.getItem('vaziro_pending_consent') || 'null');
+          if (pending?.service) {
+            void api.recordConsent({ purpose: 'service', granted: true, version: CONSENT_VERSION, source: pending.source || 'google-signup' });
+            void api.recordConsent({ purpose: 'marketing', granted: Boolean(pending.marketing), version: CONSENT_VERSION, source: pending.source || 'google-signup' });
+          }
+          localStorage.removeItem('vaziro_pending_consent');
+        } catch {}
         const roles: string[] = data.user.roles || [];
         if (roles.some((r) => ['ADMIN', 'SUPER_ADMIN'].includes(r))) navigate('/admin', { replace: true });
         else if (roles.includes('PROFESSIONAL')) navigate('/profile', { replace: true });

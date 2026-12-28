@@ -89,7 +89,10 @@ const companyLinks = [
 const policyLinks = [
   { label: 'Terms & conditions', href: '/terms' },
   { label: 'Privacy policy', href: '/privacy' },
-  { label: 'Refund policy', href: '/refund-policy' },
+  { label: 'Consent policy', href: '/consent' },
+  { label: 'Refund & cancellation', href: '/refund-policy' },
+  { label: 'Grievance', href: '/grievance' },
+  { label: 'Cookie policy', href: '/cookie-policy' },
   { label: 'Disclaimer', href: '/disclaimer' },
 ];
 
@@ -247,7 +250,7 @@ export const Footer: React.FC = () => (
       <div className="flex flex-col gap-4 border-t border-white/10 py-6 text-xs leading-5 text-[#b4c5b6] lg:flex-row lg:items-center lg:justify-between lg:pr-40 2xl:pr-0">
         <p>
           © {new Date().getFullYear()} Proanta Technologies Private Limited. All rights reserved.
-          <span className="mt-0.5 block sm:mt-0 sm:inline"> Vaziro is a brand of Proanta Technologies Private Limited.</span>
+          <span className="mt-0.5 block sm:mt-0 sm:inline"> Vaziro is a brand of Proanta Technologies Private Limited (CIN U58202UW2026PTC253366), H No. 18, Gali 2, Salarpur, Sector 107, Maharishi Nagar, Noida, UP 201304. Grievance Officer: Dileep Singh · support@vaziro.in · +91 93543 32286.</span>
         </p>
         <nav aria-label="Policies">
           <ul className="flex flex-wrap gap-x-5 gap-y-1">

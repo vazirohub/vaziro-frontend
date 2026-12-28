@@ -89,8 +89,18 @@ export const api = {
     verificationChannel?: 'EMAIL' | 'MOBILE' | 'PHONE';
     otpCode?: string;
     signupToken?: string;
+    consent?: { service: boolean; marketing: boolean; version: string; source: string };
   }) =>
     apiClient.post<ApiResponse<{ accessToken: string; refreshToken?: string; user: User }>>('/auth/register', payload),
+
+  getConsents: () => apiClient.get<ApiResponse<any>>('/auth/consents'),
+  recordConsent: (payload: {
+    purpose: 'service' | 'marketing' | 'public_profile' | 'booking';
+    granted: boolean;
+    version: string;
+    source: string;
+    entityId?: string;
+  }) => apiClient.post<ApiResponse<any>>('/auth/consents', payload),
 
   sendEmailOtp: (email: string, purpose: string = 'verification', name?: string) =>
     apiClient.post<ApiResponse<{ email: string; cooldownSeconds: number; devOtp?: string }>>('/auth/send-email-otp', { email, purpose, name }),
@@ -147,6 +157,7 @@ export const api = {
     city?: string;
     businessName?: string;
     category?: string;
+    consent?: { service: boolean; marketing: boolean; version: string; source: string };
     experience?: number | string;
   }) =>
     apiClient.post<ApiResponse<{ accessToken: string; refreshToken?: string; isNewUser: boolean; user: User }>>('/auth/complete-signup', payload),

@@ -1,92 +1,81 @@
 import React from 'react';
-import { RefreshCw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { PolicyLayout, PolicyList, PolicySection } from '../components/PolicyLayout';
 
-export const RefundPolicyPage: React.FC = () => {
-  return (
-    <div className="bg-white min-h-screen">
-      {/* Header Banner */}
-      <section className="bg-black text-white py-14 sm:py-20 border-b border-neutral-800">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-400 text-xs font-bold uppercase tracking-wider">
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Escrow & Consumer Protection</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-            Refund & Cancellation Policy
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-400">
-            Proanta Technologies Private Limited • vaziro.in
-          </p>
-        </div>
-      </section>
+export const RefundPolicyPage: React.FC = () => (
+  <PolicyLayout
+    title="Refund & Cancellation Policy"
+    subtitle="Clear cancellation and refund rules for jobs, milestones and credits"
+    intro={
+      <p>
+        This policy explains cancellation and refunds on Vaziro. It does not limit your rights under
+        the Consumer Protection Act, 2019. If a service is defective, deficient, not as described or
+        agreed, or delivered late, tell us promptly through support or the{' '}
+        <Link className="font-semibold underline" to="/grievance">Grievance Policy</Link> with the job
+        and payment reference.
+      </p>
+    }
+  >
+    <PolicySection title="1. Before a professional is hired">
+      <PolicyList
+        items={[
+          'Posting a requirement and receiving quotations does not by itself create a charge for the customer.',
+          'You may cancel or close a requirement before hiring. If any amount was paid to Vaziro for that requirement and no service was provided, the eligible amount will be refunded to the original payment method.',
+          'A professional who spends credits to quote follows the credit rules in section 4.',
+        ]}
+      />
+    </PolicySection>
 
-      {/* Content Body */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10 text-neutral-800 text-sm leading-relaxed">
-        
-        <div className="p-6 rounded-2xl bg-neutral-50 border border-neutral-200">
-          <p className="text-xs text-neutral-600">
-            At <strong>Vaziro</strong>, customer trust and fair compensation for service partners are foundational. This Refund & Cancellation Policy outlines the conditions under which escrow payments and platform credits are cancelled and refunded.
-          </p>
-        </div>
+    <PolicySection title="2. Cancelling a confirmed job or milestone">
+      <PolicyList
+        items={[
+          <><strong>At least 12 hours before the scheduled start:</strong> if the customer cancels a milestone-funded job through Vaziro, the unused milestone amount paid to Vaziro is refunded in full, except any non-refundable third-party charge that was clearly disclosed before payment and has actually been incurred.</>,
+          <><strong>Less than 12 hours before start, or after work begins:</strong> completed and verified work may be paid to the professional. Unused milestone money held by Vaziro is refunded after reviewing attendance, work done, agreed cancellation terms and evidence from both sides.</>,
+          <><strong>Professional cancels or does not attend:</strong> the customer may choose a replacement where available or a refund of unused milestone money paid to Vaziro for the unperformed work.</>,
+          <><strong>Vaziro cancels:</strong> if Vaziro cancels a paid job for a reason other than customer misuse, unused money paid to Vaziro for unperformed work is refunded. Vaziro will not charge a consumer a cancellation charge unless a similar charge applies when Vaziro cancels, as required by e-commerce rules.</>,
+          'Cancellation terms agreed in a quotation must be clear before hiring and cannot remove statutory consumer rights.',
+        ]}
+      />
+    </PolicySection>
 
-        {/* Section 1 */}
-        <div className="space-y-3">
-          <h2 className="text-lg font-black text-black border-b border-neutral-200 pb-2">
-            1. Escrow Job Cancellation Before Service Starts
-          </h2>
-          <p className="text-xs text-neutral-600">
-            If a Customer cancels an escrow-funded requirement at least 12 hours prior to the scheduled start time, a <strong>100% full refund</strong> of the deposited service amount will be credited back to the original payment source (bank account/UPI/credit card) within 5–7 banking days.
-          </p>
-        </div>
+    <PolicySection title="3. Deficient, wrong or late service">
+      <p>
+        If work is not as agreed, is deficient, or is not delivered on the agreed schedule, raise a
+        dispute before confirming the milestone complete where possible. We may ask for messages,
+        photos or other evidence, hear both sides, and decide whether to release, partly release or
+        refund the milestone amount held by Vaziro. This platform review does not stop you approaching
+        a consumer commission or other authority.
+      </p>
+    </PolicySection>
 
-        {/* Section 2 */}
-        <div className="space-y-3">
-          <h2 className="text-lg font-black text-black border-b border-neutral-200 pb-2">
-            2. Cancellation During Ongoing Milestones
-          </h2>
-          <p className="text-xs text-neutral-600">
-            If a service requirement is terminated prematurely after work has commenced:
-          </p>
-          <ul className="list-disc pl-5 space-y-1 text-xs text-neutral-600">
-            <li>Any discrete milestones already completed and verified by the customer are disbursed to the Service Partner.</li>
-            <li>All unexecuted, pending milestone balances held in escrow are refunded to the customer.</li>
-            <li>In case of a service dispute, both parties enter the 14-day Vaziro Resolution Arbitration Window.</li>
-          </ul>
-        </div>
+    <PolicySection title="4. Professional credits">
+      <PolicyList
+        items={[
+          'Unused credit packages may be refunded within 7 calendar days of purchase if no credit from that package has been used to quote or unlock a requirement.',
+          'Credits already used are generally not refundable because the lead/quotation service has been provided. If a requirement is confirmed by Vaziro as spam, fraudulent or materially false, the credits used for it will be restored or refunded as appropriate.',
+          'If a payment succeeds but credits are not added, contact support with the transaction reference. We will add the credits or refund the amount after verification.',
+          'Credit expiry, where it applies, is shown in the plan before purchase.',
+        ]}
+      />
+    </PolicySection>
 
-        {/* Section 3 */}
-        <div className="space-y-3">
-          <h2 className="text-lg font-black text-black border-b border-neutral-200 pb-2">
-            3. Professional Credit Wallet Refunds
-          </h2>
-          <p className="text-xs text-neutral-600">
-            Platform credits purchased by Service Partners (Free, Starter, Growth, Pro plans) represent software licensing fees for lead notifications:
-          </p>
-          <ul className="list-disc pl-5 space-y-1 text-xs text-neutral-600">
-            <li><strong>Unused Credit Packages:</strong> Eligible for a 100% refund within 7 calendar days of purchase, provided zero (0) customer quotes have been submitted.</li>
-            <li><strong>Partially Spent Packages:</strong> Once a credit has been consumed to unlock or quote on a customer requirement, credits are non-refundable, except if the customer requirement was definitively audited as spam or fraudulent by our security team.</li>
-          </ul>
-        </div>
+    <PolicySection title="5. How refunds are paid">
+      <PolicyList
+        items={[
+          'Approved refunds are initiated to the original payment method where possible. We do not ask for your card PIN, CVV, OTP or banking password to process a refund.',
+          'After Vaziro initiates an approved refund, banks and payment providers usually take 5–7 business days to reflect it. The exact time depends on the provider and your bank.',
+          'If the original method is closed or cannot receive the refund, support will verify an alternative method in the payer’s name.',
+          'Taxes and charges that were collected and are legally refundable with the service amount will be included. Any deduction will be explained.',
+        ]}
+      />
+    </PolicySection>
 
-        {/* Section 4 */}
-        <div className="space-y-3">
-          <h2 className="text-lg font-black text-black border-b border-neutral-200 pb-2">
-            4. Refund Processing Timeline
-          </h2>
-          <p className="text-xs text-neutral-600">
-            Approved refunds are initiated immediately by Vaziro. The funds typically reflect in the user’s bank account or payment card within <strong>5 to 7 business days</strong>, governed by standard RBI and NPCI banking settlement cycles.
-          </p>
-        </div>
-
-        {/* Support Card */}
-        <div className="p-6 rounded-2xl bg-neutral-900 text-white space-y-2">
-          <h3 className="text-sm font-bold text-emerald-400">Need Assistance with a Refund?</h3>
-          <p className="text-xs text-neutral-300">
-            Please submit your Job ID or Transaction reference to <strong>billing@vaziro.in</strong> or through our 24/7 in-app support chat.
-          </p>
-        </div>
-
-      </div>
-    </div>
-  );
-};
+    <PolicySection title="6. Payments outside Vaziro">
+      <p>
+        If you pay a professional directly in cash or to a personal account outside a Vaziro payment
+        flow, Vaziro does not hold that money and may not be able to refund it. Keep proof of payment
+        and raise a grievance; we will still review account conduct and help with the job record.
+      </p>
+    </PolicySection>
+  </PolicyLayout>
+);

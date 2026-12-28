@@ -15,6 +15,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
+import { ConsentChoices, makeConsent } from '../components/ConsentChoices';
 
 export const SignupPage: React.FC = () => {
   const { user, register } = useAuth();
@@ -33,6 +34,7 @@ export const SignupPage: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
 
   // Verification step state
   const [signupStep, setSignupStep] = useState<'DETAILS' | 'VERIFY_OTP'>('DETAILS');
@@ -121,7 +123,7 @@ export const SignupPage: React.FC = () => {
     }
 
     if (!termsAccepted) {
-      setErrorMessage('Please accept the Terms of Service and Privacy Policy.');
+      setErrorMessage('Please tick the required consent box to create your account. Marketing consent is optional.');
       return false;
     }
 
@@ -223,6 +225,7 @@ export const SignupPage: React.FC = () => {
         role,
         verificationChannel: verifyChannel,
         otpCode: fullCode,
+        consent: makeConsent(termsAccepted, marketingConsent, 'signup-page'),
       });
 
       if (role === 'PROFESSIONAL') {
@@ -376,7 +379,15 @@ export const SignupPage: React.FC = () => {
               </div>
             </div>
 
-            <GoogleSignInButton role={role} label={role === 'PROFESSIONAL' ? 'Sign up with Google as a Professional' : 'Sign up with Google as a Customer'} />
+            <ConsentChoices
+              idPrefix="signup"
+              serviceChecked={termsAccepted}
+              onServiceChange={setTermsAccepted}
+              marketingChecked={marketingConsent}
+              onMarketingChange={setMarketingConsent}
+              serviceLabel={<>I agree to the <Link to="/terms" className="font-semibold text-[#40583d] underline">Terms & Conditions</Link> and consent to Vaziro processing my name, contact and account data to create and secure my account, verify me, and provide matching, quotations, jobs and support. I can withdraw consent as explained in the</>}
+            />
+            <GoogleSignInButton disabled={!termsAccepted} marketingConsent={marketingConsent} role={role} label={role === 'PROFESSIONAL' ? 'Sign up with Google as a Professional' : 'Sign up with Google as a Customer'} />
             <div className="flex items-center gap-3" aria-hidden="true"><span className="h-px flex-1 bg-[#e7e8df]" /><span className="text-xs font-semibold uppercase tracking-wide text-[#8b928c]">or sign up with details</span><span className="h-px flex-1 bg-[#e7e8df]" /></div>
 
             {/* Full Name */}
@@ -494,21 +505,6 @@ export const SignupPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Terms & Conditions Checkbox */}
-            <div className="flex items-start gap-2.5 pt-1">
-              <input
-                type="checkbox"
-                id="termsCheckbox"
-                checked={termsAccepted}
-                onChange={(e) => setTermsAccepted(e.target.checked)}
-                className="mt-1 h-4 w-4 rounded border-[#dfe2d9] accent-[#527346] focus:ring-[#78935f] cursor-pointer"
-                required
-              />
-              <label htmlFor="termsCheckbox" className="text-xs leading-5 text-[#68716b] cursor-pointer">
-                I agree to the <Link to="/terms" className="font-semibold text-[#40583d] underline">Terms of Service</Link> and{' '}
-                <Link to="/privacy" className="font-semibold text-[#40583d] underline">Privacy Policy</Link>.
-              </label>
-            </div>
 
             <button
               type="submit"

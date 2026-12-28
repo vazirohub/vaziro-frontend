@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ConsentChoices, makeConsent } from './ConsentChoices';
 import {
   X,
   Loader2,
@@ -52,6 +53,7 @@ export const PhoneOtpModal: React.FC = () => {
   const [showSignupPassword, setShowSignupPassword] = useState(false);
   const [showSignupConfirmPassword, setShowSignupConfirmPassword] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
 
   // Signup OTP Verification State
   const [signupStep, setSignupStep] = useState<'DETAILS' | 'VERIFY_OTP'>('DETAILS');
@@ -87,6 +89,7 @@ export const PhoneOtpModal: React.FC = () => {
     if (isAuthModalOpen) {
       setSelectedRole(defaultRole || 'CUSTOMER');
       setTermsAccepted(false);
+      setMarketingConsent(false);
       setViewMode(
         initialMode === 'SIGNUP'
           ? 'SIGNUP'
@@ -283,7 +286,7 @@ export const PhoneOtpModal: React.FC = () => {
     }
 
     if (!termsAccepted) {
-      setErrorMessage('Please accept the Terms of Service and Privacy Policy to continue.');
+      setErrorMessage('Please tick the required consent box to create your account. Marketing consent is optional.');
       return;
     }
 
@@ -346,6 +349,7 @@ export const PhoneOtpModal: React.FC = () => {
           role: selectedRole,
           verificationChannel: 'MOBILE',
           signupToken,
+          consent: makeConsent(termsAccepted, marketingConsent, 'auth-modal-signup'),
         });
       } else {
         await register({
@@ -356,6 +360,7 @@ export const PhoneOtpModal: React.FC = () => {
           role: selectedRole,
           verificationChannel: signupVerifyChannel,
           otpCode: fullCode,
+          consent: makeConsent(termsAccepted, marketingConsent, 'auth-modal-signup'),
         });
       }
 
@@ -905,21 +910,14 @@ export const PhoneOtpModal: React.FC = () => {
                 </div>
               </div>
 
-              {/* Terms Checkbox */}
-              <div className="flex items-start gap-2 pt-1">
-                <input
-                  type="checkbox"
-                  id="termsConsent"
-                  checked={termsAccepted}
-                  onChange={(e) => setTermsAccepted(e.target.checked)}
-                  className="mt-1 h-4 w-4 rounded border-[#dfe2d9] accent-[#527346] focus:ring-[#78935f] cursor-pointer"
-                  required
-                />
-                <label htmlFor="termsConsent" className="text-xs leading-5 text-[#68716b] cursor-pointer">
-                  I agree to the <Link to="/terms" className="font-semibold text-[#40583d] underline">Terms of Service</Link> and{' '}
-                  <Link to="/privacy" className="font-semibold text-[#40583d] underline">Privacy Policy</Link>.
-                </label>
-              </div>
+              <ConsentChoices
+                idPrefix="auth-signup"
+                serviceChecked={termsAccepted}
+                onServiceChange={setTermsAccepted}
+                marketingChecked={marketingConsent}
+                onMarketingChange={setMarketingConsent}
+                serviceLabel={<>I agree to the <Link to="/terms" className="font-semibold text-[#40583d] underline">Terms & Conditions</Link> and consent to Vaziro processing my name, contact and account data to create and secure my account, verify me, and provide matching, quotations, jobs and support. I can withdraw consent as explained in the</>}
+              />
 
               <button
                 type="submit"

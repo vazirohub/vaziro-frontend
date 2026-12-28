@@ -11,10 +11,27 @@ const API_BASE =
 export const GoogleSignInButton: React.FC<{
   role?: 'CUSTOMER' | 'PROFESSIONAL' | 'LOGIN';
   label?: string;
-}> = ({ role = 'LOGIN', label = 'Continue with Google' }) => (
+  disabled?: boolean;
+  marketingConsent?: boolean;
+}> = ({ role = 'LOGIN', label = 'Continue with Google', disabled = false, marketingConsent = false }) => (
   <a
-    href={`${API_BASE}/auth/google?role=${role}`}
-    className="flex min-h-12 w-full items-center justify-center gap-3 rounded-md border border-[#dfe2d9] bg-white px-4 py-3 text-sm font-semibold text-[#2e3930] shadow-sm transition hover:border-[#c5d5a8] hover:bg-[#f7f8f2]"
+    href={disabled ? undefined : `${API_BASE}/auth/google?role=${role}`}
+    aria-disabled={disabled}
+    onClick={(e) => {
+      if (disabled) {
+        e.preventDefault();
+        return;
+      }
+      if (role !== 'LOGIN') {
+        // Consent choices made on the signup screen, recorded after the
+        // Google account is created (see GoogleCallbackPage).
+        localStorage.setItem(
+          'vaziro_pending_consent',
+          JSON.stringify({ service: true, marketing: marketingConsent, source: 'google-signup' })
+        );
+      }
+    }}
+    className={`flex min-h-12 w-full items-center justify-center gap-3 rounded-md border border-[#dfe2d9] bg-white px-4 py-3 text-sm font-semibold text-[#2e3930] shadow-sm transition hover:border-[#c5d5a8] hover:bg-[#f7f8f2] ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
   >
     <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
       <path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/>
