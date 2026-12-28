@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { UserAvatar } from '../components/UserAvatar';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import {
@@ -255,9 +256,7 @@ export const DashboardPage: React.FC = () => {
       ) : (
         <div className="mb-6 flex flex-col items-start justify-between gap-5 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:p-7">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-2xl font-black text-white shadow-md">
-              {user.firstName[0]}
-            </div>
+            <UserAvatar user={user} className="h-13 w-13 text-2xl" />
             <div>
               <h1 className="text-xl font-black leading-tight text-gray-900 sm:text-2xl">Welcome, {user.firstName} {user.lastName}!</h1>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-500">

@@ -25,6 +25,7 @@ import { ProfileVerificationCard } from '../components/ProfileVerificationCard';
 import { ProfileStrengthCard } from '../components/ProfileStrengthCard';
 import { TrustScoreCard } from '../components/TrustScoreCard';
 import { Category, ProfileStrengthResult, TrustScoreResult } from '../types';
+import { resizeAvatarFile, resizeAvatarSource } from '../utils/avatar';
 
 export const ProfilePage: React.FC = () => {
   const { user, isAuthenticated, updateUser, openAuthModal } = useAuth();
@@ -58,6 +59,7 @@ export const ProfilePage: React.FC = () => {
   const nextTab = profileTabs[activeTabIndex + 1];
   const prevTab = profileTabs[activeTabIndex - 1];
   const tabsRef = useRef<HTMLDivElement>(null);
+  const avatarSyncRef = useRef(false);
   const goToTab = (tab: ProfileTab) => {
     setActiveTab(tab);
     requestAnimationFrame(() => tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
@@ -184,7 +186,22 @@ export const ProfilePage: React.FC = () => {
           setWorkingPreferences(p.workingPreferences || 'In-person, At customer premises');
           setVisibility(p.visibility || 'PUBLIC');
           setSlug(p.slug || '');
-          if (p.avatarUrl) setAvatarUrl(p.avatarUrl);
+          if (p.avatarUrl) {
+            setAvatarUrl(p.avatarUrl);
+          } else {
+            const localPhoto = localStorage.getItem(`vaziro_avatar_${user.id}`);
+            if (localPhoto && !avatarSyncRef.current) {
+              avatarSyncRef.current = true;
+              resizeAvatarSource(localPhoto)
+                .then(async (resized) => {
+                  await api.uploadAvatar(resized);
+                  localStorage.setItem(`vaziro_avatar_${user.id}`, resized);
+                  setAvatarUrl(resized);
+                  syncAvatarToHeader(resized);
+                })
+                .catch(() => { avatarSyncRef.current = false; });
+            }
+          }
 
           if (p.workingDays) {
             const daysArr = p.workingDays.split(',').map((d: string) => d.trim()).filter(Boolean);
@@ -286,40 +303,39 @@ export const ProfilePage: React.FC = () => {
     }
   };
 
+  const syncAvatarToHeader = (src: string) => {
+    if (!user) return;
+    updateUser({ ...user, professionalProfile: { ...(user.professionalProfile || {}), avatarUrl: src } } as any);
+  };
+
   // Handle Photo File Upload
   const handlePhotoFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-
+    if (!file || !user) return;
     if (file.size > 3.5 * 1024 * 1024) {
-      alert('Photo must be smaller than 3.5 MB');
+      setErrorMessage('Photo must be smaller than 3.5 MB.');
       return;
     }
-
     try {
       setIsUploadingPhoto(true);
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const base64Data = reader.result as string;
-        setAvatarUrl(base64Data);
-        localStorage.setItem(`vaziro_avatar_${user.id}`, base64Data);
-
-        if (isProfessional) {
-          try {
-            await api.uploadAvatar(base64Data);
-            // Refresh strength & trust
-            const stRes = await api.getProfileStrength();
-            if (stRes.data?.data) setStrength(stRes.data.data);
-          } catch (err) {
-            console.error('Avatar sync error:', err);
-          }
-        }
-      };
-      reader.readAsDataURL(file);
+      setErrorMessage(null);
+      // Resize to a small square first so the server can store it and it
+      // loads fast in the header, cards and Find Professionals.
+      const resized = await resizeAvatarFile(file);
+      setAvatarUrl(resized);
+      localStorage.setItem(`vaziro_avatar_${user.id}`, resized);
+      syncAvatarToHeader(resized);
+      if (isProfessional) {
+        await api.uploadAvatar(resized);
+        const stRes = await api.getProfileStrength();
+        if (stRes.data?.data) setStrength(stRes.data.data);
+        setSuccessMessage('Profile photo saved. It now shows in the header and Find Professionals.');
+      }
     } catch (err: any) {
-      alert('Failed to upload image: ' + err.message);
+      setErrorMessage(err.response?.data?.error?.message || err.message || 'Photo could not be saved. Please try another photo.');
     } finally {
       setIsUploadingPhoto(false);
+      e.target.value = '';
     }
   };
 
@@ -493,6 +509,14 @@ export const ProfilePage: React.FC = () => {
 
       // 2. If professional, update professional profile fields
       if (isProfessional) {
+        // A large photo saved on this device earlier must be shrunk before
+        // the server will store it.
+        let avatarToSave = avatarUrl;
+        if (avatarToSave.startsWith('data:image/') && avatarToSave.length > 180000) {
+          avatarToSave = await resizeAvatarSource(avatarToSave);
+          setAvatarUrl(avatarToSave);
+          localStorage.setItem(`vaziro_avatar_${user.id}`, avatarToSave);
+        }
         const skillsArray = skillsText
           .split(',')
           .map((s) => s.trim())
@@ -504,7 +528,7 @@ export const ProfilePage: React.FC = () => {
           yearsOfExperience: Number(yearsOfExperience || 1),
           hourlyRate: hourlyRate ? Number(hourlyRate) : undefined,
           languages,
-          avatarUrl,
+          avatarUrl: avatarToSave,
           categoryId: categoryId || undefined,
           subcategoryId: subcategoryId || undefined,
           serviceDescription,
@@ -518,6 +542,7 @@ export const ProfilePage: React.FC = () => {
           skills: skillsArray,
         });
 
+        if (avatarToSave) syncAvatarToHeader(avatarToSave);
         if (profRes.data?.data) {
           const updated = profRes.data.data;
           if (updated.profileStrength) setStrength(updated.profileStrength);

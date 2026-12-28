@@ -32,6 +32,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import { NotificationItem } from '../types';
+import { UserAvatar } from './UserAvatar';
 
 // Curated Master Categories for Upwork-style Sub-header and Mega Menus
 const MASTER_CATEGORIES = [
@@ -786,9 +787,7 @@ export const Navbar: React.FC = () => {
                       onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
                       className="flex items-center gap-1.5 p-1 rounded-full hover:bg-neutral-100 transition cursor-pointer"
                     >
-                      <div className="w-8 h-8 rounded-full bg-neutral-900 text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                        {user.firstName ? user.firstName[0].toUpperCase() : 'U'}
-                      </div>
+                      <UserAvatar user={user} className="w-8 h-8 text-xs" />
                       <ChevronDown
                         className={`w-3.5 h-3.5 text-neutral-500 transition-transform ${
                           profileDropdownOpen ? 'rotate-180' : ''
@@ -1193,9 +1192,7 @@ export const Navbar: React.FC = () => {
               ) : (
                 <div className="p-4 rounded-2xl bg-neutral-50 border border-neutral-200">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-neutral-900 text-white flex items-center justify-center font-bold text-sm shadow-xs">
-                      {user.firstName ? user.firstName[0].toUpperCase() : 'U'}
-                    </div>
+                    <UserAvatar user={user} className="w-10 h-10 text-sm" />
                     <div className="min-w-0 flex-1">
                       <div className="font-extrabold text-sm text-neutral-900 truncate">
                         {user.firstName} {user.lastName}
