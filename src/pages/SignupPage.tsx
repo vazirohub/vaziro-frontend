@@ -76,7 +76,7 @@ export const SignupPage: React.FC = () => {
     if (user) {
       const isProfessional = user.roles?.includes('PROFESSIONAL');
       if (isProfessional) {
-        navigate('/requirements', { replace: true });
+        navigate('/profile', { replace: true });
       } else {
         const savedDraft = localStorage.getItem('vaziro_pending_requirement_draft');
         if (savedDraft) {
@@ -229,7 +229,7 @@ export const SignupPage: React.FC = () => {
       });
 
       if (role === 'PROFESSIONAL') {
-        navigate('/requirements');
+        navigate('/profile');
       } else {
         const savedDraft = localStorage.getItem('vaziro_pending_requirement_draft');
         if (savedDraft) {
@@ -298,7 +298,7 @@ export const SignupPage: React.FC = () => {
             {signupStep === 'VERIFY_OTP' ? 'Security Verification' : 'A good place to begin'}
           </p>
           <h2 className="text-2xl font-semibold tracking-tight text-[#29382e]">
-            {signupStep === 'VERIFY_OTP' ? 'Verify Your Account' : 'Create your Vaziro account'}
+            {signupStep === 'VERIFY_OTP' ? 'Verify Your Account' : 'Join Vaziro'}
           </h2>
           <p className="mt-2 text-sm leading-5 text-[#737c73]">
             {signupStep === 'VERIFY_OTP'
@@ -360,8 +360,8 @@ export const SignupPage: React.FC = () => {
                       : 'border-[#e7e8df] hover:border-[#c5d5a8]'
                   }`}
                 >
-                  <div className="text-sm font-semibold text-[#344137]">Hire a professional</div>
-                  <div className="mt-1 text-xs leading-4 text-[#737c73]">Post a request and compare quotations</div>
+                  <div className="text-sm font-semibold text-[#344137]">I need help</div>
+                  <div className="mt-1 text-xs leading-4 text-[#737c73]">Post work, compare prices</div>
                 </button>
                 <button
                   type="button"
@@ -373,8 +373,8 @@ export const SignupPage: React.FC = () => {
                       : 'border-[#e7e8df] hover:border-[#c5d5a8]'
                   }`}
                 >
-                  <div className="text-sm font-semibold text-[#344137]">Find professional work</div>
-                  <div className="mt-1 text-xs leading-4 text-[#737c73]">Build a profile and respond to requests</div>
+                  <div className="text-sm font-semibold text-[#344137]">I want work</div>
+                  <div className="mt-1 text-xs leading-4 text-[#737c73]">Make profile, get work</div>
                 </button>
               </div>
             </div>
@@ -387,7 +387,7 @@ export const SignupPage: React.FC = () => {
               onMarketingChange={setMarketingConsent}
               serviceLabel={<>I agree to the <Link to="/terms" className="font-semibold text-[#40583d] underline">Terms & Conditions</Link> and consent to Vaziro processing my name, contact and account data to create and secure my account, verify me, and provide matching, quotations, jobs and support. I can withdraw consent as explained in the</>}
             />
-            <GoogleSignInButton disabled={!termsAccepted} marketingConsent={marketingConsent} role={role} label={role === 'PROFESSIONAL' ? 'Sign up with Google as a Professional' : 'Sign up with Google as a Customer'} />
+            <GoogleSignInButton disabled={!termsAccepted} marketingConsent={marketingConsent} role={role} label={role === 'PROFESSIONAL' ? 'Continue with Google' : 'Continue with Google'} />
             <div className="flex items-center gap-3" aria-hidden="true"><span className="h-px flex-1 bg-[#e7e8df]" /><span className="text-xs font-semibold uppercase tracking-wide text-[#8b928c]">or sign up with details</span><span className="h-px flex-1 bg-[#e7e8df]" /></div>
 
             {/* Full Name */}

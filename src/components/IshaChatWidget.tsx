@@ -32,6 +32,8 @@ const now = () =>
 
 export const IshaChatWidget: React.FC = () => {
   const { user } = useAuth();
+  const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
+  if (pathname === '/login' || pathname === '/signup') return null;
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputMessage, setInputMessage] = useState('');

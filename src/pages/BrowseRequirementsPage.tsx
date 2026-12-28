@@ -59,7 +59,7 @@ export const BrowseRequirementsPage: React.FC = () => {
     try {
       setLoading(true);
       setLoadError(null);
-      const params: any = { status: 'ALL' };
+      const params: any = { status: 'OPEN' };
       if (selectedCategory) params.categoryId = selectedCategory;
 
       const [reqRes, catRes] = await Promise.all([
@@ -228,9 +228,9 @@ export const BrowseRequirementsPage: React.FC = () => {
             <p className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] text-emerald-800">
               <span className="h-2 w-2 rounded-full bg-emerald-600" /> Find work
             </p>
-            <h1 className="mt-2 text-3xl font-black tracking-tight text-[#10241e] sm:text-4xl">Find work that fits your skills.</h1>
+            <h1 className="mt-2 text-3xl font-black tracking-tight text-[#10241e] sm:text-4xl">Find Work</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-[#52665d]">
-              Browse customer requests, compare the scope and budget, then decide where to send a proposal.
+              See open work near you. Send a proposal if it fits.
             </p>
           </div>
 
@@ -255,8 +255,8 @@ export const BrowseRequirementsPage: React.FC = () => {
             <div className="flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#c9f27d]"><BadgeCheck className="h-5 w-5" /></span>
               <div>
-                <h2 className="text-base font-semibold">Make your profile easy to evaluate</h2>
-                <p className="mt-1 max-w-xl text-sm leading-5 text-[#c0d0c2]">Add your services, experience and availability so customers can compare your proposal with confidence.</p>
+                <h2 className="text-base font-semibold">Complete your profile</h2>
+                <p className="mt-1 max-w-xl text-sm leading-5 text-[#c0d0c2]">Add photo, work and city so customers can trust you.</p>
               </div>
             </div>
             <Link to="/profile" className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-md bg-[#c9f27d] px-4 text-sm font-semibold text-[#203c32] transition hover:bg-[#d7f8a0] sm:shrink-0 sm:self-auto">

@@ -88,7 +88,7 @@ export const ChatPage: React.FC = () => {
       setLoadingThreads(true);
       const res = await api.getConversations();
       if (res.data?.data) {
-        setThreads(res.data.data);
+        setThreads(Array.isArray(res.data.data) ? res.data.data : []);
         if (res.data.data.length > 0 && !selectedThread) {
           setSelectedThread(res.data.data[0]);
         }
