@@ -428,7 +428,7 @@ export const Navbar: React.FC = () => {
                               </span>
                             </div>
                             <div className="text-[11px] text-neutral-500 mt-0.5">
-                              Direct leads with zero commission
+                              Direct leads with no placement commission
                             </div>
                           </div>
                         </button>
@@ -507,7 +507,7 @@ export const Navbar: React.FC = () => {
                         </div>
                         <div>
                           <div className="font-bold text-xs text-neutral-900">
-                            100% Escrow Protection
+                            Milestone payment protection
                           </div>
                           <div className="text-[11px] text-neutral-500 mt-0.5">
                             Funds held securely until service satisfaction
@@ -1375,7 +1375,7 @@ export const Navbar: React.FC = () => {
                         onClick={() => setMobileMenuOpen(false)}
                         className="block py-1.5 text-xs text-neutral-700 hover:text-black"
                       >
-                        Escrow Protection & Verification
+                        Milestone payment protection & verification
                       </Link>
                     </div>
                   )}
@@ -1451,7 +1451,7 @@ export const Navbar: React.FC = () => {
                 <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
                   <div className="text-xs font-bold text-emerald-950">Are you a Service Professional?</div>
                   <p className="text-[11px] text-emerald-800 mt-1">
-                    Join Vaziro to get direct customer inquiries with zero commission and free welcome credits.
+                    Join Vaziro to get direct customer inquiries with no placement commission and free welcome credits.
                   </p>
                   <button
                     type="button"
@@ -1471,7 +1471,7 @@ export const Navbar: React.FC = () => {
                 <div className="flex items-center justify-between py-1">
                   <span className="flex items-center gap-1.5 font-semibold text-neutral-700">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#0b7a43]" />
-                    <span>100% Escrow Protection</span>
+                    <span>Milestone payment protection</span>
                   </span>
                   <span>🇮🇳 Delhi NCR</span>
                 </div>

@@ -12,8 +12,8 @@ export const TrustBadges: React.FC = () => {
   const trustPillars = [
     {
       icon: Lock,
-      title: 'Escrow milestone protection',
-      desc: 'Your payment is safely held in escrow. Funds are only released to the professional after you approve milestone completion.',
+      title: 'Milestone payment protection',
+      desc: 'Your milestone payment is held for the job and released to the professional after you approve milestone completion.',
       badge: 'Pay on approval', foot: 'Released only on your approval',
     },
     {
@@ -62,7 +62,7 @@ export const TrustBadges: React.FC = () => {
             Built on transparency, verified trust, and safe payments.
           </h2>
           <p className="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed font-normal">
-            Unlike unorganized agencies with cash advance risks, Vaziro gives Delhi NCR families full control with escrow milestones and verified background checks.
+            Unlike unorganized agencies with cash advance risks, Vaziro gives Delhi NCR families full control with milestone payments and clear verification badges.
           </p>
         </div>
 

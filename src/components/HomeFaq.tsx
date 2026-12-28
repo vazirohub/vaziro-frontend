@@ -17,19 +17,19 @@ const FAQS: FaqItem[] = [
   {
     question: 'What is Vaziro and how does the verified marketplace work?',
     answer:
-      'Vaziro is India’s verified two-sided online marketplace connecting families with pre-verified independent professionals—such as elderly caregivers, home nurses, physiotherapists, home tutors, and cooks across Delhi NCR. You post your service need for free, compare transparent quotations directly from verified professionals, and hire with 100% Escrow milestone protection.',
+      'Vaziro is India’s verified two-sided online marketplace connecting families with pre-verified independent professionals—such as elderly caregivers, home nurses, physiotherapists, home tutors, and cooks across Delhi NCR. You post your service need for free, compare transparent quotations directly from verified professionals, and hire with milestone payment protection.',
     tag: 'Marketplace Basics',
   },
   {
-    question: 'How does the 100% Escrow Milestone Payment Protection guarantee work?',
+    question: 'How does the milestone payment protection work?',
     answer:
-      'When you agree on a quotation and hire a professional, your payment is deposited into a safe escrow milestone holding account. Funds are never released in advance. They are only paid out to the professional after you inspect and confirm that the work or service milestone has been completed to your satisfaction.',
+      'When you agree on a quotation and hire a professional, your milestone payment is recorded as held for that job. It is released to the professional only after you confirm completion. Vaziro charges no placement commission; a 6% platform fee is deducted from the professional payout on release, and professional application credits are separate.',
     tag: 'Payment Security',
   },
   {
     question: 'How are service professionals verified on Vaziro?',
     answer:
-      'All independent professionals undergo DigiLocker-based government identification verification (Aadhaar / PAN), qualification and certificate audits (e.g. BPT degrees for physiotherapists, GNM/B.Sc Nursing for home nurses), and background references. Verified profiles display a prominent green verification badge.',
+      'Professionals can verify identity through DigiLocker; only profiles that complete it show the DigiLocker badge. Check qualifications and reviews on the profile before hiring.',
     tag: 'Trust & Verification',
   },
   {
@@ -41,7 +41,7 @@ const FAQS: FaqItem[] = [
   {
     question: 'Why are contact numbers and email addresses protected initially?',
     answer:
-      'To protect both client privacy and professional safety from spam and unregulated solicitations, personal contact details (phone number, email address) are kept private. Once a client selects a professional and starts an escrow-protected contract, direct phone and communication channels are automatically unlocked.',
+      'To protect both client privacy and professional safety from spam and unregulated solicitations, personal contact details (phone number, email address) are kept private. Once a client selects a professional and confirms a hire on Vaziro, direct phone and communication channels are automatically unlocked.',
     tag: 'Privacy & Safety',
   },
   {
@@ -53,7 +53,7 @@ const FAQS: FaqItem[] = [
   {
     question: 'How do independent professionals join Vaziro and receive direct leads?',
     answer:
-      'Independent professionals can register on Vaziro for free. Upon completing their profile and DigiLocker ID verification, they receive 10 free welcome credits to submit proposals for active client requests across Delhi NCR with zero commission deductions.',
+      'Independent professionals can register on Vaziro for free. Upon completing their profile and DigiLocker ID verification, they receive 10 free welcome credits to submit proposals for active client requests across Delhi NCR with no placement commission deduction (application credits are separate).',
     tag: 'For Professionals',
   },
 ];
@@ -90,7 +90,7 @@ export const HomeFaq: React.FC = () => {
             <div className="vz-card mt-6 space-y-3 p-5">
               <div className="flex items-center gap-2 text-xs font-bold text-neutral-900">
                 <ShieldCheck className="w-4 h-4 text-[#0b7a43]" />
-                <span>100% Escrow Milestone Protected</span>
+                <span>Milestone payment protection</span>
               </div>
               <p className="text-xs text-neutral-500 leading-relaxed">
                 Have a unique requirement or need assistance? Our team and Isha AI support are available 24/7.

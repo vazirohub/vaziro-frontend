@@ -14,12 +14,12 @@ Vaziro is a verified two-sided online marketplace in India (operating across Del
 7. **Yoga Trainer**: Mindful yoga teachers, Pranayama, Ashtanga, corporate wellness, stress relief, therapeutic yoga.
 8. **Baby Caregiver / Japa**: Postpartum newborn care, infant feeding assistance, mother care, trained Japa maids.
 
-## Trust, Safety & Escrow Guarantees
-- **DigiLocker Verification**: Independent professionals undergo Aadhaar, government ID, and background checks.
-- **100% Escrow Milestone Protection**: Clients deposit funds into an escrow milestone holding account. Payments are only released to the professional after the client inspects and approves the service.
-- **Zero Commission for Direct Hiring**: Unlike unorganized agencies charging 30-50% markups, Vaziro empowers independent professionals to keep 100% of their earnings with complete quote transparency.
-- **Contact Privacy Safeguards**: Contact details (phone number, email address) are strictly protected. They are only revealed to a hiring client after a formal hire contract is created and funded in escrow.
-- **24/7 Isha AI & Support**: AI-powered conversational mediation, requirement drafting, and customer assistance.
+## Trust and safety
+- **DigiLocker Verification**: Professionals can verify identity through DigiLocker; verified profiles show a badge.
+- **Milestone payment protection**: Milestone payments are held for the job and released to the professional after the client inspects and approves the service.
+- **No placement commission**: Vaziro does not deduct a placement commission from the agreed job amount. Professionals use separate application credits/plans to quote.
+- **Contact Privacy Safeguards**: Contact details (phone number, email address) are strictly protected. They are only revealed to a hiring client after a formal hire contract is created and confirmed.
+- **Isha AI support**: AI-powered conversational mediation, requirement drafting, and customer assistance.
 
 ## Coverage Areas
 - Delhi (South Delhi, Central Delhi, West Delhi, East Delhi, North Delhi)

@@ -155,7 +155,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
             ? `Search "${searchQuery}" — Verified Professionals | Vaziro`
             : 'Find Verified Home Care, Nurses, Physio, Tutors & Cooks — Delhi NCR | Vaziro'
         }
-        description="Browse pre-verified independent home care attendants, nurses, physiotherapists, home tutors, and cooks in Delhi, Noida, and Gurugram. Compare ratings, rates, and hire with 100% Escrow protection."
+        description="Browse pre-verified independent home care attendants, nurses, physiotherapists, home tutors, and cooks in Delhi, Noida, and Gurugram. Compare ratings, rates, and hire with milestone payment protection."
         canonical="https://vaziro.in/professionals"
         keywords="verified professionals Delhi NCR, hire caregiver, home nurse, physiotherapist, home tutor, home cook, Vaziro"
       />

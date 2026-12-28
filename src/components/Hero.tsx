@@ -157,7 +157,7 @@ export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
               <p className="text-sm sm:text-base lg:text-lg text-neutral-200 font-normal leading-relaxed max-w-xl">
                 {service ? service.intro : searchMode === 'HIRE'
                   ? 'Connect directly with independent, DigiLocker-verified caregivers, nurses, tutors, cooks, and trainers across Delhi NCR. Compare transparent quotes and hire on your terms.'
-                  : 'Find verified client requirements across Delhi NCR, send quotations directly with zero commission cuts, and get hired on your own schedule.'}
+                  : 'Find verified client requirements across Delhi NCR, send quotations directly with no placement commission (application credits are separate), and get hired on your own schedule.'}
               </p>
 
               {/* MOBILE CALL TO ACTION (Exact Upwork Mobile Reference: Full-width glowing green pill button) */}

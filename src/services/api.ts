@@ -102,10 +102,10 @@ export const api = {
     entityId?: string;
   }) => apiClient.post<ApiResponse<any>>('/auth/consents', payload),
 
-  sendEmailOtp: (email: string, purpose: string = 'verification', name?: string) =>
+  sendEmailOtp: (email: string, purpose: string = 'signup', name?: string) =>
     apiClient.post<ApiResponse<{ email: string; cooldownSeconds: number; devOtp?: string }>>('/auth/send-email-otp', { email, purpose, name }),
 
-  verifyEmailOtp: (email: string, otp: string, purpose: string = 'verification') =>
+  verifyEmailOtp: (email: string, otp: string, purpose: string = 'signup') =>
     apiClient.post<ApiResponse<{ verified: boolean; email: string }>>('/auth/verify-email-otp', { email, otp, purpose }),
 
   profileSendEmailOtp: (email?: string) =>
@@ -129,7 +129,7 @@ export const api = {
   sendOtp: (mobile: string, purpose: string = 'login', widgetDispatched?: boolean) =>
     apiClient.post<ApiResponse<{ mobile: string; cooldownSeconds: number; devOtp?: string }>>('/auth/send-otp', { mobile, purpose, widgetDispatched }),
 
-  resendOtp: (mobile: string, purpose: string = 'resend', widgetDispatched?: boolean) =>
+  resendOtp: (mobile: string, purpose: string = 'login', widgetDispatched?: boolean) =>
     apiClient.post<ApiResponse<{ mobile: string; cooldownSeconds: number; devOtp?: string }>>('/auth/resend-otp', { mobile, purpose, widgetDispatched }),
 
   requestOtp: (phone: string) =>
@@ -252,7 +252,7 @@ export const api = {
   // Chat, Messaging & Call Requests
   getConversations: (params?: { status?: string; search?: string }) =>
     apiClient.get<ApiResponse<ChatThread[]>>('/conversations', { params }),
-  createConversation: (data: { jobId?: string; requirementId?: string; otherUserId: string }) =>
+  createConversation: (data: { jobId?: string; requirementId?: string; otherUserId?: string; professionalProfileId?: string }) =>
     apiClient.post<ApiResponse<ChatThread>>('/conversations', data),
   getConversation: (id: string) =>
     apiClient.get<ApiResponse<ChatThread>>(`/conversations/${encodeURIComponent(id)}`),

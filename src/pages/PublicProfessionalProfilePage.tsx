@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { PublicProfessionalProfile } from '../types';
 import { quoteLink } from '../utils/professionals';
+import { useAuth } from '../context/AuthContext';
 import {
   ShieldCheck,
   Star,
@@ -22,11 +23,15 @@ import {
   Phone,
   Mail,
   Lock,
+  MessageCircle,
 } from 'lucide-react';
 
 export const PublicProfessionalProfilePage: React.FC = () => {
   const { idOrSlug } = useParams<{ idOrSlug: string }>();
   const navigate = useNavigate();
+  const { user, isAuthenticated, openAuthModal } = useAuth();
+  const [startingChat, setStartingChat] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
 
   const [profile, setProfile] = useState<PublicProfessionalProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -57,6 +62,23 @@ export const PublicProfessionalProfilePage: React.FC = () => {
 
     loadProfile();
   }, [idOrSlug]);
+
+  const handleStartChat = async () => {
+    if (!profile) return;
+    if (!isAuthenticated) { openAuthModal('CUSTOMER', undefined, 'LOGIN'); return; }
+    if (user?.roles?.includes('PROFESSIONAL') && !user?.roles?.includes('CUSTOMER')) {
+      setChatError('Chat before hiring is for customer accounts. Please sign in as a customer to message this professional.');
+      return;
+    }
+    try {
+      setStartingChat(true); setChatError(null);
+      const res = await api.createConversation({ professionalProfileId: profile.id });
+      const threadId = res.data?.data?.id;
+      navigate(threadId ? `/chat?thread=${encodeURIComponent(threadId)}` : '/chat');
+    } catch (err: any) {
+      setChatError(err.response?.data?.error?.message || 'Chat could not be started. Please try again.');
+    } finally { setStartingChat(false); }
+  };
 
   const handleShare = () => {
     if (navigator.clipboard) {
@@ -266,6 +288,9 @@ export const PublicProfessionalProfilePage: React.FC = () => {
                   <Share2 className="w-4 h-4" />
                 </button>
 
+                <button type="button" onClick={handleStartChat} disabled={startingChat} className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-emerald-700 px-4 py-3 text-xs font-bold uppercase tracking-wider text-emerald-800 transition hover:bg-emerald-50 disabled:opacity-60">
+                  {startingChat ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />}<span>Chat</span>
+                </button>
                 <Link
                   to={quoteLink(profile)}
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider shadow-md hover:shadow-lg transition cursor-pointer"
@@ -275,6 +300,7 @@ export const PublicProfessionalProfilePage: React.FC = () => {
                 </Link>
               </div>
 
+              {chatError && <span role="alert" className="max-w-xs text-right text-xs font-semibold text-red-700">{chatError}</span>}
               {copied && <span className="text-[11px] font-semibold text-emerald-600">Link copied!</span>}
             </div>
           </div>
@@ -618,7 +644,10 @@ export const PublicProfessionalProfilePage: React.FC = () => {
           </div>
         </div>
       </div>
-      <div className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 lg:hidden">
+      <div className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 grid grid-cols-[auto_1fr] gap-2 lg:hidden">
+        <button type="button" onClick={handleStartChat} disabled={startingChat} className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-emerald-700 bg-white px-5 text-sm font-bold text-emerald-800 shadow-lg disabled:opacity-60">
+          {startingChat ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />}Chat
+        </button>
         <Link to={quoteLink(profile)} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0b7a43] px-6 text-sm font-bold text-white shadow-[0_10px_30px_rgba(11,122,67,0.45)]">
           Request quote{hourlyRate > 0 ? ` · ₹${hourlyRate}/hr` : ''}<ArrowRight className="h-4 w-4" />
         </Link>

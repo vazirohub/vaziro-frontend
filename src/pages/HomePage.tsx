@@ -77,7 +77,7 @@ export const HomePage: React.FC = () => {
       {/* 1. Dynamic SEO & AEO Head Directives */}
       <SEOHead
         title="Vaziro™ — Verified Home Care, Nurses, Physio, Tutors & Cooks in Delhi NCR"
-        description="Hire pre-verified independent home caregivers, nurses, physiotherapists, home tutors, and cooks in Delhi, Noida, Gurugram. 100% Escrow milestone protection and DigiLocker ID checks."
+        description="Hire pre-verified independent home caregivers, nurses, physiotherapists, home tutors, and cooks in Delhi, Noida, Gurugram. milestone payment protection and DigiLocker ID checks."
         keywords="home care Delhi, elderly caregiver Noida, home nurse Gurugram, physiotherapist at home Delhi NCR, home tutor Delhi, home cook, fitness trainer, yoga instructor, verified professionals India, Vaziro"
         canonical="https://vaziro.in/"
         schema={homeSchema}
@@ -115,7 +115,7 @@ export const HomePage: React.FC = () => {
               <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#52665d] sm:text-base">
                 {workflowRole === 'CUSTOMER'
                   ? 'Post your need for free, compare transparent quotations from verified independent professionals, and release payments only after satisfaction.'
-                  : 'Build your DigiLocker verified profile, browse real client requests across Delhi NCR, submit direct quotes, and get paid with zero commissions.'}
+                  : 'Build your DigiLocker verified profile, browse real client requests across Delhi NCR, submit direct quotes, and get paid with no placement commission.'}
               </p>
             </div>
 
@@ -175,9 +175,9 @@ export const HomePage: React.FC = () => {
                     icon: MessagesSquare,
                   },
                   {
-                    title: '3. Hire with 100% Escrow Protection',
+                    title: '3. Hire with Milestone payment protection',
                     body: 'Fund the milestone safely in escrow. Discuss details directly, and release the payment only after you confirm satisfactory service.',
-                    action: 'Learn about escrow protection',
+                    action: 'Learn about milestone payment protection',
                     href: '/workflow-preview',
                     icon: UserRoundCheck,
                   },
@@ -199,7 +199,7 @@ export const HomePage: React.FC = () => {
                   },
                   {
                     title: '3. Quote directly & keep 100%',
-                    body: 'Send custom quotations with your price and terms. Manage delivery, complete milestones, and receive payouts with zero commissions.',
+                    body: 'Send custom quotations with your price and terms. Manage delivery, complete milestones, and receive payouts with no placement commission.',
                     action: 'Browse active requests',
                     href: '/requirements',
                     icon: MessagesSquare,
@@ -261,7 +261,7 @@ export const HomePage: React.FC = () => {
 
           <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl leading-tight">
             The right care. The right help.<br />
-            <span className="text-[#c9f27d]">100% Escrow Protected.</span>
+            <span className="text-[#c9f27d]">Milestone payment protection.</span>
           </h2>
 
           <p className="mx-auto mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-[#c0d0c2]">
@@ -304,11 +304,11 @@ export const HomePage: React.FC = () => {
             </div>
             <div className="flex items-center gap-1.5">
               <Lock className="w-4 h-4 text-[#c9f27d]" />
-              <span>Escrow Milestone Holding</span>
+              <span>Milestone payment holding</span>
             </div>
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-[#c9f27d]" />
-              <span>Zero Placement Commission</span>
+              <span>No placement commission</span>
             </div>
           </div>
         </div>

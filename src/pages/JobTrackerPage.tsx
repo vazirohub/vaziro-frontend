@@ -155,7 +155,7 @@ export const JobTrackerPage: React.FC = () => {
         orderId,
         amount,
         name: 'Vaziro™ Escrow Deposit',
-        description: `100% Escrow Protection for Job #${job.id.substring(0, 8).toUpperCase()}`,
+        description: `Milestone payment protection for Job #${job.id.substring(0, 8).toUpperCase()}`,
         prefill: {
           name: customerName,
           email,
@@ -472,7 +472,7 @@ export const JobTrackerPage: React.FC = () => {
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-extrabold text-white">100% Escrow Protection Active</span>
+                  <span className="text-sm font-extrabold text-white">Milestone payment protection active</span>
                   <span className="text-[10px] uppercase font-bold bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full border border-emerald-500/40">
                     {currentPaymentStatus === 'RELEASED' ? 'Released to Partner' : 'Secured in Escrow'}
                   </span>

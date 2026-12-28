@@ -49,7 +49,7 @@ export const AboutUsPage: React.FC = () => {
                   01
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-black">0% Commission on Wages</h4>
+                  <h4 className="text-sm font-bold text-black">No placement commission on wages</h4>
                   <p className="text-xs text-neutral-500 mt-0.5">Service partners keep 100% of their earned service fees.</p>
                 </div>
               </div>
@@ -69,7 +69,7 @@ export const AboutUsPage: React.FC = () => {
                   03
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-black">Milestone Escrow Protection</h4>
+                  <h4 className="text-sm font-bold text-black">Milestone payment protection</h4>
                   <p className="text-xs text-neutral-500 mt-0.5">Client payments remain protected in escrow until job milestones are approved.</p>
                 </div>
               </div>
