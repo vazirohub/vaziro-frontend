@@ -1,8 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, MapPin, ArrowRight } from 'lucide-react';
+import { textParagraphs, useSiteContent } from '../services/siteContent';
 
 export const AboutUsPage: React.FC = () => {
+  const { about } = useSiteContent();
+  const ownerAbout = about.body.trim() ? textParagraphs(about.body) : [];
   return (
     <div className="bg-white min-h-screen">
       {/* Header Banner in Black & Emerald */}
@@ -23,6 +26,18 @@ export const AboutUsPage: React.FC = () => {
 
       {/* Main Content */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-16">
+        {ownerAbout.length > 0 && (
+          <section className="rounded-3xl border border-emerald-200 bg-emerald-50 p-8">
+            {about.title.trim() && (
+              <h2 className="text-2xl font-black tracking-tight text-black">{about.title.trim()}</h2>
+            )}
+            <div className="mt-3 space-y-3 text-sm leading-7 text-neutral-700">
+              {ownerAbout.map((para, i) => (
+                <p key={i}>{para}</p>
+              ))}
+            </div>
+          </section>
+        )}
         
         {/* Mission & Vision */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">

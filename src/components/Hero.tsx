@@ -8,11 +8,17 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useSiteContent } from '../services/siteContent';
 
 export interface HeroService { h1: string; intro: string; image: string; imageAlt: string; category: string; name: string; video?: string; }
 export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { home: homeContent } = useSiteContent();
+  const ownerHeadline = !service && homeContent.headline.trim() ? homeContent.headline.trim() : '';
+  const ownerSubtext = !service && homeContent.subtext.trim() ? homeContent.subtext.trim() : '';
+  const ownerCtaLabel = !service && homeContent.ctaLabel.trim() ? homeContent.ctaLabel.trim() : '';
+  const ownerCtaUrl = !service && homeContent.ctaUrl.trim() ? homeContent.ctaUrl.trim() : '';
   const isProfessional = user?.roles?.includes('PROFESSIONAL');
   const isAdmin = user?.roles?.some((r) => ['ADMIN', 'SUPER_ADMIN'].includes(r));
 
@@ -53,7 +59,9 @@ export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
   };
 
   const handleMobileCta = () => {
-    if (searchMode === 'WORK') {
+    if (ownerCtaUrl) {
+      navigate(ownerCtaUrl.startsWith('/') ? ownerCtaUrl : `/${ownerCtaUrl}`);
+    } else if (searchMode === 'WORK') {
       navigate(`/requirements?city=${encodeURIComponent(selectedCity)}`);
     } else if (service) {
       navigate(`/post-requirement?category=${encodeURIComponent(service.category)}`);
@@ -147,6 +155,8 @@ export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
               {/* Editorial Headline with Serif Italic Accent (Clean line-height to prevent overlap) */}
               {service ? (
                 <h1 className="text-[2.1rem] sm:text-4xl lg:text-[3.4rem] font-bold text-white tracking-[-0.02em]" style={{lineHeight:1.12}}>{service.h1}</h1>
+              ) : ownerHeadline ? (
+                <h1 className="text-[2.1rem] sm:text-4xl lg:text-[3.75rem] xl:text-[4.15rem] font-bold text-white tracking-[-0.035em] leading-[1.14]">{ownerHeadline}</h1>
               ) : (
               <h1 className="text-[2.1rem] sm:text-4xl lg:text-[3.75rem] xl:text-[4.15rem] font-bold text-white tracking-[-0.035em] leading-[1.14] sm:leading-[1.14] lg:leading-[1.14]">
                 Find the right help.<br />
@@ -155,7 +165,7 @@ export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
 
               {/* Subtitle */}
               <p className="text-sm sm:text-base lg:text-lg text-neutral-200 font-normal leading-relaxed max-w-xl">
-                {service ? service.intro : searchMode === 'HIRE'
+                {service ? service.intro : ownerSubtext ? ownerSubtext : searchMode === 'HIRE'
                   ? 'Connect directly with independent, DigiLocker-verified caregivers, nurses, tutors, cooks, and trainers across Delhi NCR. Compare transparent quotes and hire on your terms.'
                   : 'Find verified client requirements across Delhi NCR, send quotations directly with no placement commission (application credits are separate), and get hired on your own schedule.'}
               </p>
@@ -167,7 +177,7 @@ export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
                   onClick={handleMobileCta}
                   className="w-full bg-[#0b7a43] hover:bg-[#09663a] active:scale-[0.99] text-white text-base font-bold py-3.5 px-6 rounded-full flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
                 >
-                  <span>{service ? 'Post your requirement free' : searchMode === 'HIRE' ? 'Get started' : 'Browse jobs'}</span>
+                  <span>{service ? 'Post your requirement free' : ownerCtaLabel ? ownerCtaLabel : searchMode === 'HIRE' ? 'Get started' : 'Browse jobs'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -231,6 +241,17 @@ export const Hero: React.FC<{ service?: HeroService }> = ({ service }) => {
                     </button>
                   </div>
                 </form>
+
+                {ownerCtaLabel && ownerCtaUrl && (
+                  <button
+                    type="button"
+                    onClick={() => navigate(ownerCtaUrl.startsWith('/') ? ownerCtaUrl : `/${ownerCtaUrl}`)}
+                    className="inline-flex items-center gap-2 rounded-full bg-[#c9f27d] px-5 py-2.5 text-sm font-bold text-[#203c32] transition hover:bg-[#d7f8a0] cursor-pointer"
+                  >
+                    <span>{ownerCtaLabel}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                )}
 
                 {/* Popular Search Tags (Desktop) */}
                 <div className="flex flex-wrap items-center gap-2 pt-1 text-xs text-neutral-300">

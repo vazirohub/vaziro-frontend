@@ -43,9 +43,11 @@ import {
   Shield,
   Headphones,
   Wallet,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { exportToExcel, exportToCSV } from '../utils/excel';
 import { Employee, StaffRole } from '../types';
+import { OwnerControl } from '../components/admin/OwnerControl';
 
 const defaultAdminLocations = [
   {
@@ -84,6 +86,7 @@ const defaultAdminLocations = [
 ];
 
 type TabType =
+  | 'owner'
   | 'metrics'
   | 'employees'
   | 'users'
@@ -146,7 +149,14 @@ export const AdminDashboardPage: React.FC = () => {
   const [submittingEmp, setSubmittingEmp] = useState(false);
 
   // Navigation & View States
-  const [activeTab, setActiveTab] = useState<TabType>('metrics');
+  const [activeTab, setActiveTab] = useState<TabType>(() => {
+    const requested = new URLSearchParams(window.location.search).get('tab');
+    const valid: TabType[] = ['owner', 'metrics', 'employees', 'users', 'marketplace', 'verifications', 'categories', 'plans', 'disputes', 'payments', 'locations', 'settings'];
+    return valid.includes(requested as TabType) ? (requested as TabType) : 'metrics';
+  });
+  const [tabSearch, setTabSearch] = useState('');
+  const tabMatches = (keywords: string) =>
+    !tabSearch.trim() || keywords.toLowerCase().includes(tabSearch.trim().toLowerCase());
   const [marketplaceSubTab, setMarketplaceSubTab] = useState<'requirements' | 'jobs'>('requirements');
   const [plansSubTab, setPlansSubTab] = useState<'plans' | 'boost'>('plans');
 
@@ -1659,11 +1669,23 @@ export const AdminDashboardPage: React.FC = () => {
         {/* =================================================================== */}
         {/* NAVIGATION TABS WITH LIVE COUNTER BADGES                            */}
         {/* =================================================================== */}
+        <div className="relative mb-3 max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+          <input
+            type="search"
+            value={tabSearch}
+            onChange={(e) => setTabSearch(e.target.value)}
+            placeholder="Search admin sections… (e.g. blogs, refunds, cities)"
+            aria-label="Search admin sections"
+            className="w-full rounded-2xl border border-neutral-200 bg-white py-2.5 pl-9 pr-3.5 text-sm font-medium text-neutral-900 shadow-2xs placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
+          />
+        </div>
         <nav
           aria-label="Admin Navigation"
           className="mb-7 flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl bg-white p-1.5 border border-neutral-200/90 shadow-2xs"
         >
           {/* 1. Overview / Metrics (All staff) */}
+          {tabMatches('overview metrics dashboard home') && (
           <button
             type="button"
             onClick={() => setActiveTab('metrics')}
@@ -1676,9 +1698,26 @@ export const AdminDashboardPage: React.FC = () => {
             <Home className="w-4 h-4" />
             <span>Overview</span>
           </button>
+          )}
+
+          {/* Owner Control (Admin / Super Admin): content, blogs, policies, pricing, quotes, refunds, cities, audit */}
+          {isAdmin && tabMatches('owner control website content banner home about contact social blogs policies pricing fees quotes refunds cities audit log') && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('owner')}
+              className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition whitespace-nowrap cursor-pointer ${
+                activeTab === 'owner'
+                  ? 'bg-[#0b7a43] text-white shadow-xs'
+                  : 'bg-emerald-50 text-[#0b7a43] hover:bg-emerald-100'
+              }`}
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+              <span>Owner Control</span>
+            </button>
+          )}
 
           {/* 2. Employees & Team Management (Admin / Super Admin) */}
-          {isAdmin && (
+          {isAdmin && tabMatches('employees roles team staff') && (
             <button
               type="button"
               onClick={() => setActiveTab('employees')}
@@ -1697,7 +1736,7 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {/* 3. Users & Directory (Admin, Support, Verification) */}
-          {(isAdmin || isSupport || isVerificationAdmin) && (
+          {(isAdmin || isSupport || isVerificationAdmin) && tabMatches('users directory customers professionals') && (
             <button
               type="button"
               onClick={() => setActiveTab('users')}
@@ -1716,7 +1755,7 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {/* 4. Marketplace (Admin, Support) */}
-          {(isAdmin || isSupport) && (
+          {(isAdmin || isSupport) && tabMatches('marketplace requirements jobs') && (
             <button
               type="button"
               onClick={() => setActiveTab('marketplace')}
@@ -1735,7 +1774,7 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {/* 5. Verification Queue (Admin, Verification Officers) */}
-          {(isAdmin || isVerificationAdmin) && (
+          {(isAdmin || isVerificationAdmin) && tabMatches('kyc verifications digilocker') && (
             <button
               type="button"
               onClick={() => setActiveTab('verifications')}
@@ -1756,7 +1795,7 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {/* 6. Disputes & Support (Admin, Support Specialists) */}
-          {(isAdmin || isSupport) && (
+          {(isAdmin || isSupport) && tabMatches('disputes reports support') && (
             <button
               type="button"
               onClick={() => setActiveTab('disputes')}
@@ -1777,7 +1816,7 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {/* 7. Payments & Escrow (Admin, Finance Managers) */}
-          {(isAdmin || isFinance) && (
+          {(isAdmin || isFinance) && tabMatches('finance escrow payments refunds') && (
             <button
               type="button"
               onClick={() => setActiveTab('payments')}
@@ -1796,7 +1835,7 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {/* 8. Credit Packs & Plans (Admin, Finance) */}
-          {(isAdmin || isFinance) && (
+          {(isAdmin || isFinance) && tabMatches('plans boost credits pricing fees') && (
             <button
               type="button"
               onClick={() => setActiveTab('plans')}
@@ -1815,7 +1854,7 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {/* 9. Categories Taxonomy (Admin) */}
-          {isAdmin && (
+          {isAdmin && tabMatches('categories services taxonomy') && (
             <button
               type="button"
               onClick={() => setActiveTab('categories')}
@@ -1834,7 +1873,7 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {/* 10. Locations (Admin) */}
-          {isAdmin && (
+          {isAdmin && tabMatches('locations cities states') && (
             <button
               type="button"
               onClick={() => setActiveTab('locations')}
@@ -1850,7 +1889,7 @@ export const AdminDashboardPage: React.FC = () => {
           )}
 
           {/* 11. Settings (Admin / Super Admin) */}
-          {isAdmin && (
+          {isAdmin && tabMatches('settings platform config fees') && (
             <button
               type="button"
               onClick={() => setActiveTab('settings')}
@@ -3639,6 +3678,22 @@ export const AdminDashboardPage: React.FC = () => {
               })}
             </div>
           </div>
+        )}
+
+        {/* =================================================================== */}
+        {/* OWNER CONTROL: content, blogs, policies, pricing, quotes, refunds, */}
+        {/* cities, audit log (Admin / Super Admin)                             */}
+        {/* =================================================================== */}
+        {activeTab === 'owner' && isAdmin && (
+          <OwnerControl
+            plans={plans}
+            boostPackages={boostPackages}
+            settings={settings}
+            states={states}
+            onRefresh={() => fetchAdminData(true)}
+            notify={(type, message) => setFeedback({ type, message })}
+            onNavigate={(tab) => setActiveTab(tab as TabType)}
+          />
         )}
 
       </div>
