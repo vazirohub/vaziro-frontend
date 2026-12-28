@@ -21,7 +21,7 @@ import { api } from '../services/api';
 import { PublicProfessionalProfile } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { SEOHead } from '../components/SEOHead';
-import { dedupeProfessionals } from '../utils/professionals';
+import { dedupeProfessionals, sortFeaturedFirst } from '../utils/professionals';
 import { ProfessionalCard } from '../components/ProfessionalCard';
 
 const CATEGORIES = [
@@ -48,7 +48,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
   const categoryParam = searchParams.get('category') || '';
   const cityParam = searchParams.get('city') || 'All Delhi NCR';
   const verifiedOnlyParam = searchParams.get('verified') === 'true';
-  const sortParam = searchParams.get('sort') || 'rating';
+  const sortParam = searchParams.get('sort') || 'featured';
   const rateRangeParam = searchParams.get('rate') || 'any';
   const expParam = searchParams.get('exp') || 'any';
 
@@ -90,7 +90,8 @@ export const BrowseProfessionalsPage: React.FC = () => {
           category: categoryParam || undefined,
           city: cityParam !== 'All Delhi NCR' ? cityParam : undefined,
           verifiedOnly: verifiedOnlyParam || undefined,
-          sortBy: sortParam,
+          // Featured-first is applied below so it works with the rating order inside each group.
+          sortBy: sortParam === 'featured' ? 'rating' : sortParam,
           limit: 100,
         });
 
@@ -98,6 +99,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
           let list = dedupeProfessionals(res.data?.data?.professionals || []);
           if (rateRangeParam==='under500') list=list.filter((p:any)=>(p.hourlyRate||0)<500); else if (rateRangeParam==='500to1000') list=list.filter((p:any)=>(p.hourlyRate||0)>=500 && (p.hourlyRate||0)<=1000); else if (rateRangeParam==='above1000') list=list.filter((p:any)=>(p.hourlyRate||0)>1000);
           if (expParam !== 'any') { const min=parseInt(expParam,10)||0; list=list.filter((p:any)=>(p.yearsOfExperience||0)>=min); }
+          if (sortParam === 'featured') list = sortFeaturedFirst(list);
           setProfessionals(list);
           const removed = (res.data?.data?.professionals?.length || 0) - list.length;
           setTotalCount(Math.max(list.length, (res.data?.data?.total ?? list.length) - removed));
@@ -145,7 +147,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
     setVerifiedOnly(false);
     setRateRange('any');
     setExpRange('any');
-    setSortBy('rating');
+    setSortBy('featured');
     setSearchParams(new URLSearchParams());
   };
 
@@ -254,7 +256,11 @@ export const BrowseProfessionalsPage: React.FC = () => {
               {queryParam ? `Professionals for "${queryParam}"` : 'Professionals near you'}
             </h1>
             <p className="text-xs sm:text-sm text-neutral-500 font-medium mt-0.5">
-              {loading ? 'Finding top professionals...' : `${totalCount} professionals in Delhi NCR`}
+              {loading ? 'Finding professionals...' : `${totalCount} professionals in Delhi NCR`}
+            </p>
+            <p className="text-[11px] text-neutral-400 font-medium mt-1 max-w-xl">
+              Featured professionals are shown first by default. A Featured card may be promoted — it is not a
+              verification or top-rating claim. Change “Sort by” to rank only by rating, jobs or price.
             </p>
           </div>
 
@@ -281,6 +287,7 @@ export const BrowseProfessionalsPage: React.FC = () => {
                   }}
                   className="bg-white border border-neutral-300 rounded-xl px-3 py-2 pr-8 text-xs font-bold text-neutral-900 focus:outline-none focus:border-emerald-600 appearance-none cursor-pointer shadow-xs"
                 >
+                  <option value="featured">Featured first</option>
                   <option value="rating">Highest rating</option>
                   <option value="jobs">Most jobs done</option>
                   <option value="experience">Most experience</option>

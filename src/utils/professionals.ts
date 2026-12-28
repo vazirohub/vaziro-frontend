@@ -53,3 +53,61 @@ export function initials(name?: string | null): string {
   if (!parts.length) return 'V';
   return (parts[0][0] + (parts[1]?.[0] || '')).toUpperCase();
 }
+
+/** Featured only counts while it has not expired. */
+export function isFeaturedActive(
+  pro?: { isFeatured?: boolean | null; featuredUntil?: string | null } | null
+): boolean {
+  if (!pro?.isFeatured) return false;
+  if (!pro.featuredUntil) return true;
+  const until = new Date(pro.featuredUntil).getTime();
+  return Number.isNaN(until) || until > Date.now();
+}
+
+const featuredOrderValue = (pro: PublicProfessionalProfile): number => {
+  const order = Number(pro.featuredOrder);
+  return pro.featuredOrder != null && Number.isFinite(order) ? order : Number.MAX_SAFE_INTEGER;
+};
+
+/**
+ * Featured professionals first (lowest featuredOrder first), everyone else
+ * keeps the order the API returned (e.g. highest rating).
+ */
+export function sortFeaturedFirst<T extends PublicProfessionalProfile>(list: T[]): T[] {
+  return [...(list || [])]
+    .map((pro, index) => ({ pro, index }))
+    .sort((a, b) => {
+      const af = isFeaturedActive(a.pro);
+      const bf = isFeaturedActive(b.pro);
+      if (af !== bf) return af ? -1 : 1;
+      if (af && bf) {
+        const byOrder = featuredOrderValue(a.pro) - featuredOrderValue(b.pro);
+        if (byOrder !== 0) return byOrder;
+      }
+      return a.index - b.index;
+    })
+    .map(({ pro }) => pro);
+}
+
+export const FEATURED_PLANS = [
+  { days: 7, credits: 20 },
+  { days: 15, credits: 35 },
+  { days: 30, credits: 60 },
+] as const;
+
+/** Friendly label for where a featured listing came from. */
+export function featuredSourceLabel(source?: string | null): string {
+  const value = String(source || '').trim().toUpperCase();
+  if (!value) return '';
+  if (/OWNER|ADMIN|MANUAL|FREE/.test(value)) return 'Set by owner';
+  if (/CREDIT|PAID|PURCHASE|BOUGHT|SELF/.test(value)) return 'Bought with credits';
+  return value.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+}
+
+export function formatFeaturedUntil(value?: string | null): string {
+  if (!value) return '';
+  const d = new Date(value);
+  return Number.isNaN(d.getTime())
+    ? String(value)
+    : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}

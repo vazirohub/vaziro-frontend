@@ -7,7 +7,9 @@ import {
   CreditBatch,
   CreditLedgerItem,
   ProfessionalTransaction,
+  FeaturedStatus,
 } from '../types';
+import { FEATURED_PLANS, featuredSourceLabel, formatFeaturedUntil, isFeaturedActive } from '../utils/professionals';
 import { useAuth } from '../context/AuthContext';
 import {
   Coins,
@@ -28,6 +30,30 @@ import {
 } from 'lucide-react';
 import { openRazorpayCheckout } from '../utils/razorpay';
 
+/** Normalise the featured-status response, whatever nesting the API uses. */
+const normalizeFeaturedStatus = (raw: any): FeaturedStatus | null => {
+  if (!raw || typeof raw !== 'object') return null;
+  const src = raw.featured && typeof raw.featured === 'object' ? { ...raw, ...raw.featured } : raw;
+  const plansRaw = src.plans || src.pricing || src.options;
+  const plans = Array.isArray(plansRaw)
+    ? plansRaw
+        .map((plan: any) => ({
+          days: Number(plan.days ?? plan.durationDays),
+          credits: Number(plan.credits ?? plan.costCredits ?? plan.cost ?? plan.priceCredits),
+        }))
+        .filter((plan: any) => Number.isFinite(plan.days) && Number.isFinite(plan.credits))
+    : undefined;
+  const orderRaw = src.featuredOrder ?? src.order ?? null;
+  return {
+    isFeatured: Boolean(src.isFeatured ?? src.featured ?? src.active),
+    featuredUntil: src.featuredUntil ?? src.featuredExpiresAt ?? src.expiresAt ?? null,
+    featuredOrder: orderRaw == null || orderRaw === '' ? null : Number(orderRaw),
+    featuredSource: src.featuredSource ?? src.source ?? null,
+    balance: src.balance ?? src.creditBalance ?? null,
+    plans: plans && plans.length ? plans : undefined,
+  };
+};
+
 export const CreditsWalletPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated, openAuthModal } = useAuth();
@@ -43,6 +69,11 @@ export const CreditsWalletPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [purchasingPlan, setPurchasingPlan] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [featuredStatus, setFeaturedStatus] = useState<FeaturedStatus | null>(null);
+  const [featuredError, setFeaturedError] = useState<string | null>(null);
+  const [selectedFeaturedDays, setSelectedFeaturedDays] = useState<number | null>(null);
+  const [buyingFeatured, setBuyingFeatured] = useState(false);
+  const [featuredMessage, setFeaturedMessage] = useState<string | null>(null);
 
   const isProfessional = user?.roles?.includes('PROFESSIONAL');
   const isAdmin = user?.roles?.some((r) => ['ADMIN', 'SUPER_ADMIN'].includes(r));
@@ -54,12 +85,13 @@ export const CreditsWalletPage: React.FC = () => {
     }
     try {
       setLoading(true);
-      const [walletRes, plansRes, batchesRes, ledgerRes, txRes] = await Promise.all([
+      const [walletRes, plansRes, batchesRes, ledgerRes, txRes, featuredRes] = await Promise.all([
         api.getCreditWallet().catch(() => null),
         api.getCreditPlans().catch(() => null),
         api.getCreditBatches().catch(() => null),
         api.getCreditLedger().catch(() => null),
         api.getProfessionalTransactions().catch(() => null),
+        isProfessional ? api.getFeaturedStatus().catch(() => null) : Promise.resolve(null),
       ]);
 
       if (walletRes?.data?.data) {
@@ -77,6 +109,12 @@ export const CreditsWalletPage: React.FC = () => {
       if (txRes?.data?.data?.transactions) {
         setTransactions(txRes.data.data.transactions);
       }
+      if (featuredRes?.data?.data) {
+        setFeaturedStatus(normalizeFeaturedStatus(featuredRes.data.data));
+        setFeaturedError(null);
+      } else if (isProfessional) {
+        setFeaturedError('Featured status could not be loaded. You can still choose a plan below.');
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -88,6 +126,40 @@ export const CreditsWalletPage: React.FC = () => {
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.id]);
+
+  const featuredPlans = FEATURED_PLANS.map((plan) => {
+    const fromApi = featuredStatus?.plans?.find((item) => item.days === plan.days);
+    return { days: plan.days, credits: fromApi?.credits ?? plan.credits };
+  });
+
+  const scrollToCreditPlans = () => {
+    setActiveTab('plans');
+    setTimeout(() => plansSectionRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
+  };
+
+  const handleBuyFeatured = async (days: number, credits: number) => {
+    try {
+      setBuyingFeatured(true);
+      setFeaturedMessage(null);
+      const res = await api.buyFeatured(days);
+      const next = normalizeFeaturedStatus(res.data?.data);
+      if (next) setFeaturedStatus(next);
+      setSelectedFeaturedDays(null);
+      setFeaturedMessage(
+        `You are now Featured${next?.featuredUntil ? ` until ${formatFeaturedUntil(next.featuredUntil)}` : ''}. ${credits} credits were used.`
+      );
+      await fetchData();
+    } catch (err: any) {
+      const serverMessage = err.response?.data?.error?.message || err.response?.data?.message || err.message || '';
+      if (/insufficient|not enough|low balance/i.test(serverMessage)) {
+        setFeaturedMessage('You do not have enough credits for this plan. Buy credits first, then come back to Get Featured.');
+      } else {
+        setFeaturedMessage(serverMessage || 'Could not buy Featured. Please try again.');
+      }
+    } finally {
+      setBuyingFeatured(false);
+    }
+  };
 
   const handlePurchase = async (plan: ProfessionalPlan) => {
     if (!isAuthenticated) {
@@ -367,6 +439,132 @@ export const CreditsWalletPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+
+      {/* Get Featured — promoted listing bought with credits */}
+      {isProfessional && (
+        <section className="mb-8 rounded-3xl border border-amber-300 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm sm:p-6" aria-label="Get Featured">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2 className="flex items-center gap-2 text-lg font-extrabold text-gray-900">
+                <Sparkles className="h-5 w-5 text-amber-500" /> Get Featured
+              </h2>
+              <p className="mt-1 max-w-2xl text-xs leading-5 text-gray-600 sm:text-sm">
+                Show first on the home page and Find Professionals with a yellow Featured badge.
+                Featured is a promoted listing — it does not change your verification, rating or reviews.
+              </p>
+            </div>
+            <div className="shrink-0 rounded-2xl bg-white px-4 py-3 text-left ring-1 ring-amber-200 sm:text-right">
+              {isFeaturedActive(featuredStatus) ? (
+                <>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-black text-amber-900 ring-1 ring-inset ring-amber-300">
+                    <Sparkles className="h-3 w-3" /> Featured
+                  </span>
+                  <p className="mt-1.5 text-xs font-bold text-gray-800">
+                    Until {formatFeaturedUntil(featuredStatus?.featuredUntil) || '—'}
+                  </p>
+                  {featuredSourceLabel(featuredStatus?.featuredSource) && (
+                    <p className="text-[11px] text-gray-500">{featuredSourceLabel(featuredStatus?.featuredSource)}</p>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p className="text-xs font-black text-gray-800">Not featured yet</p>
+                  <p className="mt-0.5 text-[11px] text-gray-500">Your balance: {balance} credits</p>
+                </>
+              )}
+            </div>
+          </div>
+
+          {featuredError && !featuredMessage && (
+            <p className="mt-3 rounded-xl bg-amber-100/70 px-3.5 py-2.5 text-xs font-semibold text-amber-900">{featuredError}</p>
+          )}
+          {featuredMessage && (
+            <p className="mt-3 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-900 ring-1 ring-emerald-200">{featuredMessage}</p>
+          )}
+
+          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {featuredPlans.map((plan) => {
+              const selected = selectedFeaturedDays === plan.days;
+              const enough = balance >= plan.credits;
+              return (
+                <button
+                  key={plan.days}
+                  type="button"
+                  onClick={() => { setSelectedFeaturedDays(selected ? null : plan.days); setFeaturedMessage(null); }}
+                  aria-pressed={selected}
+                  className={`rounded-2xl border-2 bg-white p-4 text-left transition cursor-pointer ${
+                    selected ? 'border-amber-400 ring-4 ring-amber-400/15' : 'border-gray-200 hover:border-amber-300'
+                  }`}
+                >
+                  <span className="block text-base font-black text-gray-900">{plan.days} days</span>
+                  <span className="mt-1 block text-2xl font-black text-amber-700">
+                    {plan.credits} <span className="text-xs font-bold text-gray-500">credits</span>
+                  </span>
+                  <span className="mt-1 block text-[11px] font-semibold text-gray-500">
+                    {enough ? `Balance after: ${balance - plan.credits} credits` : `Need ${plan.credits - balance} more credits`}
+                  </span>
+                  {plan.days === 30 && (
+                    <span className="mt-2 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-amber-900">Best value</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {selectedFeaturedDays != null && (() => {
+            const plan = featuredPlans.find((item) => item.days === selectedFeaturedDays)!;
+            const enough = balance >= plan.credits;
+            return (
+              <div className="mt-4 flex flex-col gap-3 rounded-2xl bg-white p-4 ring-1 ring-amber-200 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm font-semibold text-gray-800">
+                  {enough ? (
+                    <>
+                      Use <strong>{plan.credits} credits</strong> to be Featured for <strong>{plan.days} days</strong>?
+                      <span className="block text-xs font-medium text-gray-500">
+                        Credits are deducted from your balance ({balance} → {balance - plan.credits}).
+                        {isFeaturedActive(featuredStatus) ? ' Your new expiry will be shown after purchase.' : ''}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      You need <strong>{plan.credits - balance} more credits</strong> for {plan.days} days Featured.
+                      <span className="block text-xs font-medium text-gray-500">Buy credits first, then choose this plan again.</span>
+                    </>
+                  )}
+                </p>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedFeaturedDays(null)}
+                    className="min-h-11 rounded-xl border border-gray-300 px-4 text-xs font-bold text-gray-800 hover:bg-gray-50 cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  {enough ? (
+                    <button
+                      type="button"
+                      disabled={buyingFeatured}
+                      onClick={() => handleBuyFeatured(plan.days, plan.credits)}
+                      className="min-h-11 rounded-xl bg-amber-500 px-5 text-xs font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-amber-600 disabled:opacity-50 cursor-pointer"
+                    >
+                      {buyingFeatured ? 'Buying…' : `Confirm — ${plan.credits} credits`}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={scrollToCreditPlans}
+                      className="min-h-11 rounded-xl bg-emerald-600 px-5 text-xs font-black uppercase tracking-wide text-white shadow-sm transition hover:bg-emerald-700 cursor-pointer"
+                    >
+                      Buy credits
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })()}
+        </section>
+      )}
 
       {/* Navigation Tabs */}
       <div className="flex items-center gap-2 border-b border-gray-200 mb-8 pb-3 overflow-x-auto no-scrollbar">
