@@ -857,6 +857,12 @@ export const ProfilePage: React.FC = () => {
           </div>
         </div>
 
+        {new URLSearchParams(window.location.search).get('addMobile') === '1' && !user.phone && (
+          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
+            Add your mobile number below so professionals can reach you about your request. Verify it with OTP after saving.
+          </div>
+        )}
+
         {/* Global Success / Error Banners */}
         {successMessage && (
           <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
