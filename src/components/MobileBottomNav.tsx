@@ -95,8 +95,8 @@ export const MobileBottomNav: React.FC = () => {
             </Link>
 
             <Link
-              to="/credits"
-              aria-current={isActive('/credits') ? 'page' : undefined}
+              to="/chat"
+              aria-current={isActive('/chat') ? 'page' : undefined}
               className={`relative flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] transition touch-manipulation active:scale-95 ${
                 isActive('/chat')
                   ? 'text-[#0b7a43] font-extrabold'

@@ -5,6 +5,7 @@ import React, {
   useMemo,
 } from 'react';
 import { api } from '../services/api';
+import { useSearchParams } from 'react-router-dom';
 import { ChatThread, Message, CallRequest } from '../types';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -39,6 +40,8 @@ import {
 
 export const ChatPage: React.FC = () => {
   const { user, isAuthenticated, openAuthModal } = useAuth();
+  const [searchParams] = useSearchParams();
+  const requestedThreadId = searchParams.get('thread');
 
   // Navigation and data state
   const [threads, setThreads] = useState<ChatThread[]>([]);
@@ -89,7 +92,9 @@ export const ChatPage: React.FC = () => {
       const res = await api.getConversations();
       if (res.data?.data) {
         setThreads(Array.isArray(res.data.data) ? res.data.data : []);
-        if (res.data.data.length > 0 && !selectedThread) {
+        const requested = requestedThreadId ? res.data.data.find((t: ChatThread) => t.id === requestedThreadId) : null;
+        if (requested) setSelectedThread(requested);
+        else if (res.data.data.length > 0 && !selectedThread && window.innerWidth >= 768) {
           setSelectedThread(res.data.data[0]);
         }
       }
@@ -465,7 +470,7 @@ export const ChatPage: React.FC = () => {
         </div>
         <h2 className="text-xl font-bold text-gray-900">Sign In to Open Vaziro Messages</h2>
         <p className="text-xs text-gray-500 mt-2 mb-6 max-w-xs mx-auto leading-relaxed">
-          Chat securely with verified professionals, discuss requirements, and schedule calls.
+          Chat with professionals, discuss your request, and agree the next step before hiring.
         </p>
         <button
           onClick={() => openAuthModal()}

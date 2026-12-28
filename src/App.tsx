@@ -59,7 +59,7 @@ const AppShell: React.FC = () => {
       '/': 'Vaziro™ — Verified Home Care, Nurses, Physio, Tutors & Cooks in Delhi NCR',
       '/professionals': 'Verified Professionals in Delhi NCR | Vaziro',
       '/requirements': 'Customer Requirements | Vaziro',
-      '/post-requirement': 'Post a Requirement | Vaziro',
+      '/post-requirement': 'Post a Request — Free | Vaziro',
       '/login': 'Login | Vaziro',
       '/signup': 'Sign Up | Vaziro',
       '/dashboard': 'Dashboard | Vaziro',

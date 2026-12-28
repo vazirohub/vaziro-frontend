@@ -29,6 +29,7 @@ import {
   RefreshCw,
   Award,
   Loader2,
+  MessageCircle,
 } from 'lucide-react';
 import { openRazorpayCheckout } from '../utils/razorpay';
 import { CategoryIcon } from '../components/CategoryIcon';
@@ -99,7 +100,7 @@ export const RequirementDetailPage: React.FC = () => {
         setBoostPackages(boostRes.data.data);
       }
     } catch (err: any) {
-      setError('Failed to load requirement details or quotations.');
+      setError('We could not load this request. Please try again.');
     } finally {
       if (!silent) setLoading(false);
       if (silent) setRefreshing(false);
@@ -177,8 +178,12 @@ export const RequirementDetailPage: React.FC = () => {
   const handleHire = async (quotationId: string) => {
     const quotation = quotations.find((item) => item.id === quotationId);
     const professionalName = quotation?.professional?.user?.firstName || 'this professional';
-    const protectionNote = usePaymentProtection ? ' Payment protection is on and includes a 6% platform fee.' : '';
-    if (!window.confirm(`Hire ${professionalName} for ₹${(quotation?.proposedPrice || 0).toLocaleString('en-IN')}? This creates a service contract.${protectionNote}`)) return;
+    const price = quotation?.proposedPrice || 0;
+    const fee = Math.round(price * 0.06);
+    const protectionNote = usePaymentProtection
+      ? `\n\nPay through Vaziro: after hiring, you will deposit ₹${price.toLocaleString('en-IN')}. We release it to ${professionalName} only after you confirm the work is done. Vaziro's 6% fee (₹${fee.toLocaleString('en-IN')}) is deducted from the professional's payout, not added to your deposit.`
+      : `\n\nPayment protection is off: you will pay ${professionalName} directly, and Vaziro cannot help with payment disputes.`;
+    if (!window.confirm(`Hire ${professionalName} for ₹${price.toLocaleString('en-IN')}?${protectionNote}`)) return;
     try {
       setHiring(quotationId);
       setError(null);
@@ -196,17 +201,31 @@ export const RequirementDetailPage: React.FC = () => {
     }
   };
 
+  const [messagingId, setMessagingId] = useState<string | null>(null);
+  const handleMessage = async (quotation: Quotation) => {
+    const otherUserId = (quotation.professional?.user as any)?.id;
+    if (!requirement || !otherUserId) { setError('Chat is not available for this proposal yet.'); return; }
+    try {
+      setMessagingId(quotation.id);
+      const res = await api.createConversation({ requirementId: requirement.id, otherUserId });
+      const threadId = res.data?.data?.id;
+      navigate(threadId ? `/chat?thread=${encodeURIComponent(threadId)}` : '/chat');
+    } catch (err: any) {
+      setError(err.response?.data?.error?.message || 'Chat could not be opened. Please try again.');
+    } finally { setMessagingId(null); }
+  };
+
   const [isDeleting, setIsDeleting] = useState(false);
 
   const handleDeleteRequirement = async () => {
     if (!requirement) return;
-    if (!window.confirm('Are you sure you want to remove this posted job? All open applications and quotes will be cancelled.')) return;
+    if (!window.confirm('Cancel this request? Professionals will no longer be able to send prices.')) return;
     try {
       setIsDeleting(true);
       await api.deleteRequirement(requirement.id);
       navigate('/dashboard');
     } catch (err: any) {
-      alert(err.response?.data?.error?.message || err.message || 'Failed to remove requirement');
+      alert(err.response?.data?.error?.message || err.message || 'Failed to cancel request');
       setIsDeleting(false);
     }
   };
@@ -293,7 +312,7 @@ export const RequirementDetailPage: React.FC = () => {
     return (
       <div className="max-w-7xl mx-auto py-16 px-4 text-center">
         <div className="inline-block animate-spin rounded-full h-10 w-10 border-4 border-emerald-600 border-t-transparent"></div>
-        <p className="mt-4 text-sm text-gray-500 font-medium">Loading requirement and comparing quotations...</p>
+        <p className="mt-4 text-sm text-gray-500 font-medium">Loading your request and prices...</p>
       </div>
     );
   }
@@ -302,8 +321,8 @@ export const RequirementDetailPage: React.FC = () => {
     return (
       <div className="max-w-4xl mx-auto py-16 px-4 text-center">
         <h2 className="text-xl font-bold text-gray-900">Requirement Not Found</h2>
-        <Link to="/requirements" className="mt-4 inline-block text-emerald-600 font-semibold hover:underline">
-          Browse all requirements →
+        <Link to="/professionals" className="mt-4 inline-block text-emerald-600 font-semibold hover:underline">
+          See professionals →
         </Link>
       </div>
     );
@@ -342,17 +361,17 @@ export const RequirementDetailPage: React.FC = () => {
                 <span>{requirement.category?.name} • {requirement.subcategory?.name}</span>
               </span>
               <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                Status: {requirement.status}
+                {requirement.status === 'OPEN' ? 'Open — waiting for prices' : requirement.status.replace(/_/g, ' ')}
               </span>
               {canManageRequirement && (
                 <button
                   onClick={handleDeleteRequirement}
                   disabled={isDeleting}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 px-2.5 py-0.5 rounded-full border border-red-200 transition cursor-pointer"
-                  title="Remove this posted job"
+                  title="Cancel this request"
                 >
                   <Trash2 className="w-3 h-3" />
-                  {isDeleting ? 'Removing...' : 'Remove Posted Job'}
+                  {isDeleting ? 'Cancelling...' : 'Cancel request'}
                 </button>
               )}
               {isBoostActive && (
@@ -392,7 +411,7 @@ export const RequirementDetailPage: React.FC = () => {
         </div>
 
         {/* Customer Boost Banner (Section 25, 26) */}
-        {isCustomerOwner && (
+        {isCustomerOwner && requirement.status.toUpperCase() === 'OPEN' && !isHired && (isBoostActive || quotations.length === 0) && (
           <div className="mt-6 pt-6 border-t border-gray-100">
             {isBoostActive ? (
               <div className="p-4 bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -401,9 +420,9 @@ export const RequirementDetailPage: React.FC = () => {
                     <Sparkles className="w-5 h-5 fill-amber-500" />
                   </div>
                   <div>
-                    <span className="text-xs font-bold text-amber-950 block">Requirement Boost Active</span>
+                    <span className="text-xs font-bold text-amber-950 block">Boost is active</span>
                     <p className="text-[11px] text-amber-800">
-                      Your requirement is featured at the top of professional discovery feeds
+                      Your request is shown higher to professionals nearby
                       {requirement.boostExpiresAt && ` until ${new Date(requirement.boostExpiresAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}`}.
                     </p>
                   </div>
@@ -422,9 +441,9 @@ export const RequirementDetailPage: React.FC = () => {
                     <Zap className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-xs font-bold text-gray-900 block">Get 3x Faster Quotes with Requirement Boost</span>
+                    <span className="text-xs font-bold text-gray-900 block">Optional: show my request first</span>
                     <p className="text-[11px] text-gray-500">
-                      Promote your requirement to the top of the search feed for verified service professionals in your area. Starting at just ₹29.
+                      Posting and receiving prices is free. Boost only shows your request higher to professionals nearby, from ₹29.
                     </p>
                   </div>
                 </div>
@@ -432,7 +451,7 @@ export const RequirementDetailPage: React.FC = () => {
                   onClick={() => setIsBoostModalOpen(true)}
                   className="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-sm transition shrink-0 cursor-pointer"
                 >
-                  ⚡ Boost Requirement
+                  Boost request
                 </button>
               </div>
             )}
@@ -484,11 +503,11 @@ export const RequirementDetailPage: React.FC = () => {
               <div className="text-sm font-bold text-gray-900 flex items-center gap-2">
                 <span>Vaziro Payment Protection</span>
                 <span className="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                  Optional & Recommended
+                  Optional
                 </span>
               </div>
               <p className="text-xs text-gray-600 mt-0.5">
-                Funds are secured upon hiring and released to the professional only after you approve completion. Platform fee: 6%.
+                After you hire, you deposit the agreed price. We hold it and release it only after you confirm the work is done. Vaziro deducts its 6% fee from the professional payout. Turn it off to pay directly.
               </p>
             </div>
           </div>
@@ -499,7 +518,7 @@ export const RequirementDetailPage: React.FC = () => {
               onChange={(e) => setUsePaymentProtection(e.target.checked)}
               className="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500 border-gray-300"
             />
-            <span className="text-xs font-bold text-emerald-950">Enable Protection</span>
+            <span className="text-xs font-bold text-emerald-950">Pay through Vaziro</span>
           </label>
         </div>}
       </div>
@@ -568,7 +587,7 @@ export const RequirementDetailPage: React.FC = () => {
           <div>
             <p className="text-[10px] font-bold uppercase tracking-[1.5px] text-[#718044]">{isCustomerOwner ? 'Review your options' : 'Request proposals'}</p>
             <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#29382e]">
-              {isCustomerOwner ? `Proposals (${quotations.length})` : `Quotations (${quotations.length})`}
+              {isCustomerOwner ? `Prices received (${quotations.length})` : `Prices sent (${quotations.length})`}
             </h2>
             <p className="mt-1 text-sm text-[#737c73]">
               {isCustomerOwner ? 'Compare price, experience and availability. Hire only when you’re ready.' : 'Review offers from professionals who have responded to this request.'}
@@ -590,13 +609,18 @@ export const RequirementDetailPage: React.FC = () => {
         {quotations.length === 0 ? (
           <div className="rounded-[10px] border border-dashed border-[#cfd8c7] bg-[#fffefa] px-5 py-10 text-center sm:px-8">
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#e9efdd] text-[#668044]"><Clock className="h-5 w-5" /></span>
-            <h3 className="mt-4 text-lg font-semibold text-[#344137]">Your request is open</h3>
+            <h3 className="mt-4 text-lg font-semibold text-[#344137]">Waiting for first prices</h3>
             <p className="mx-auto mt-1 max-w-md text-sm leading-6 text-[#737c73]">
-              When professionals respond, their quotations will appear here. You can refresh this page to check for new proposals.
+              Professionals nearby can now see your request. Prices will appear here — you do not need to keep this page open. Meanwhile, you can also look at professionals yourself.
             </p>
-            <button type="button" onClick={() => fetchDetails(true)} disabled={refreshing || loading} className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#d8ddd3] bg-white px-4 text-sm font-semibold text-[#40583d] transition hover:bg-[#f7f7f1] disabled:opacity-60">
-              <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} /> {refreshing ? 'Checking...' : 'Check for proposals'}
-            </button>
+            <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row">
+              <button type="button" onClick={() => fetchDetails(true)} disabled={refreshing || loading} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#d8ddd3] bg-white px-4 text-sm font-semibold text-[#40583d] transition hover:bg-[#f7f7f1] disabled:opacity-60">
+                <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} /> {refreshing ? 'Checking...' : 'Check again'}
+              </button>
+              <Link to="/professionals" className="inline-flex min-h-11 items-center justify-center rounded-md bg-[#203c32] px-4 text-sm font-semibold text-white transition hover:bg-[#2d5144]">
+                See professionals
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -617,9 +641,7 @@ export const RequirementDetailPage: React.FC = () => {
                   <div>
                     <div className="mb-4 flex items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e9efdd] text-base font-semibold text-[#48633e]">
-                          {prof?.user?.firstName?.[0] || 'P'}
-                        </div>
+                        {(prof as any)?.avatarUrl ? <img src={(prof as any).avatarUrl} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" /> : <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e9efdd] text-base font-semibold text-[#48633e]">{prof?.user?.firstName?.[0] || 'P'}</div>}
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <h3 className="text-base font-semibold text-[#29382e]">
@@ -645,11 +667,12 @@ export const RequirementDetailPage: React.FC = () => {
 
                     <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-[#e7e8df] bg-[#f7f7f1] p-4">
                       <div>
-                        <span className="block text-xs font-semibold text-[#737c73]">Proposed price</span>
+                        <span className="block text-xs font-semibold text-[#737c73]">Their price</span>
                         <span className="mt-0.5 block text-2xl font-semibold tracking-tight text-[#29382e]">₹{q.proposedPrice.toLocaleString('en-IN')}</span>
+                        {canManageRequirement && usePaymentProtection && <span className="mt-1 block text-xs text-[#626e64]">You deposit ₹{q.proposedPrice.toLocaleString('en-IN')} through Vaziro</span>}
                       </div>
                       <div className="text-right">
-                        <span className="block text-xs font-semibold text-[#737c73]">Estimated time</span>
+                        <span className="block text-xs font-semibold text-[#737c73]">How long</span>
                         <span className="mt-1 block text-sm font-semibold text-[#354137]">{q.estimatedTimeline}</span>
                         {q.proposedStartDate && <span className="mt-1 block text-xs text-[#737c73]">Starts {new Date(`${q.proposedStartDate.slice(0, 10)}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>}
                       </div>
@@ -665,7 +688,7 @@ export const RequirementDetailPage: React.FC = () => {
                       </div>
                       {q.scopeSummary && (
                         <div>
-                            <span className="text-sm font-semibold text-[#465248]">Scope summary</span>
+                            <span className="text-sm font-semibold text-[#465248]">What is included</span>
                             <p className="mt-1 text-sm leading-6 text-[#737c73]">{q.scopeSummary}</p>
                         </div>
                       )}
@@ -675,6 +698,11 @@ export const RequirementDetailPage: React.FC = () => {
                   {/* Actions (Section 27: Hire) */}
                   <div className="flex flex-wrap items-center gap-2 border-t border-[#e7e8df] pt-4">
                     {prof?.id && <Link to={`/professionals/${prof.id}`} className="inline-flex min-h-11 items-center justify-center rounded-md border border-[#d8ddd3] px-3 text-sm font-semibold text-[#40583d] transition hover:bg-[#f7f7f1]">View profile</Link>}
+                    {canManageRequirement && q.status !== 'REJECTED' && (
+                      <button onClick={() => handleMessage(q)} disabled={messagingId === q.id} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-md border border-[#d8ddd3] px-3 text-sm font-semibold text-[#40583d] transition hover:bg-[#f7f7f1] disabled:opacity-60">
+                        {messagingId === q.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />} Message
+                      </button>
+                    )}
                     {canManageRequirement && q.status !== 'REJECTED' && !isHired && (
                       <>
                         <button
@@ -704,7 +732,7 @@ export const RequirementDetailPage: React.FC = () => {
                         className="ml-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-[#203c32] px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-[#2d5144] disabled:cursor-wait disabled:opacity-60"
                       >
                         {hiring === q.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-                        {hiring === q.id ? 'Creating contract...' : 'Hire professional'}
+                        {hiring === q.id ? 'Hiring...' : 'Hire professional'}
                       </button>
                     )}
                     {isHired && ['HIRED', 'ACCEPTED'].includes(q.status.toUpperCase()) && relatedJob && (

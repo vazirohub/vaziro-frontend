@@ -192,7 +192,7 @@ export const CreditsWalletPage: React.FC = () => {
             Posting Requirements is 100% Free
           </h1>
           <p className="text-xs text-neutral-500 mt-2 leading-relaxed font-medium">
-            Credit wallets and application plans are used exclusively by <strong>Service Professionals</strong> to submit quotes. As a customer, you never pay to post requirements or receive verified quotes.
+            Credits are only for <strong>professionals</strong> who send prices. As a customer, posting a request and receiving prices is free.
           </p>
         </div>
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
