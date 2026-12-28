@@ -18,6 +18,8 @@ import {
   RotateCw,
   Mail,
   Phone,
+  ArrowRight,
+  ArrowLeft,
 } from 'lucide-react';
 import { ProfileVerificationCard } from '../components/ProfileVerificationCard';
 import { ProfileStrengthCard } from '../components/ProfileStrengthCard';
@@ -33,7 +35,33 @@ export const ProfilePage: React.FC = () => {
   // Active Tab
   const [activeTab, setActiveTab] = useState<
     'overview' | 'about' | 'services' | 'experience' | 'availability' | 'areas' | 'preferences' | 'verification' | 'security'
-  >('overview');
+>('overview');
+
+  type ProfileTab = typeof activeTab;
+  const profileTabs: { id: ProfileTab; label: string }[] = isProfessional
+    ? [
+        { id: 'overview', label: 'Basic Info & Photo' },
+        { id: 'about', label: 'About Me (Bio)' },
+        { id: 'services', label: 'Services & Category' },
+        { id: 'experience', label: 'Experience & Skills' },
+        { id: 'availability', label: 'Availability' },
+        { id: 'areas', label: 'Service Areas' },
+        { id: 'preferences', label: 'Preferences & Visibility' },
+        { id: 'verification', label: 'DigiLocker Verification' },
+        { id: 'security', label: 'Password' },
+      ]
+    : [
+        { id: 'overview', label: 'Personal Information' },
+        { id: 'security', label: 'Password & Security' },
+      ];
+  const activeTabIndex = Math.max(0, profileTabs.findIndex((t) => t.id === activeTab));
+  const nextTab = profileTabs[activeTabIndex + 1];
+  const prevTab = profileTabs[activeTabIndex - 1];
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const goToTab = (tab: ProfileTab) => {
+    setActiveTab(tab);
+    requestAnimationFrame(() => tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
 
   // Categories & Subcategories
   const [categories, setCategories] = useState<Category[]>([]);
@@ -498,7 +526,12 @@ export const ProfilePage: React.FC = () => {
         }
       }
 
-      setSuccessMessage('Your profile changes have been saved successfully!');
+      if (nextTab) {
+        setSuccessMessage(`Saved. Moving to ${nextTab.label}.`);
+        goToTab(nextTab.id);
+      } else {
+        setSuccessMessage('Your profile changes have been saved successfully!');
+      }
     } catch (err: any) {
       setErrorMessage(err.response?.data?.error?.message || err.message || 'Failed to save profile changes.');
     } finally {
@@ -560,7 +593,7 @@ export const ProfilePage: React.FC = () => {
   const selectedCategoryObj = categories.find((c) => c.id === categoryId);
 
   return (
-    <div className="bg-neutral-50 min-h-screen py-8 sm:py-12">
+    <div className="bg-[#fcfbf8] min-h-screen py-6 sm:py-10 pb-28 sm:pb-12">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
         
         {/* Top Header Card */}
@@ -730,8 +763,19 @@ export const ProfilePage: React.FC = () => {
           </div>
         )}
 
+        {/* Progress */}
+        <div className="bg-white rounded-2xl px-5 py-4 border border-neutral-200 shadow-sm">
+          <div className="flex items-center justify-between text-xs font-bold text-neutral-600">
+            <span>Step {activeTabIndex + 1} of {profileTabs.length} · {profileTabs[activeTabIndex]?.label}</span>
+            <span>{Math.round(((activeTabIndex + 1) / profileTabs.length) * 100)}%</span>
+          </div>
+          <div className="mt-2 h-2 rounded-full bg-neutral-100 overflow-hidden" role="progressbar" aria-valuenow={activeTabIndex + 1} aria-valuemin={1} aria-valuemax={profileTabs.length}>
+            <div className="h-full rounded-full bg-emerald-600 transition-all duration-500" style={{ width: `${((activeTabIndex + 1) / profileTabs.length) * 100}%` }} />
+          </div>
+        </div>
+
         {/* Tab Navigation */}
-        <div className="bg-white rounded-2xl p-1.5 border border-neutral-200 shadow-xs overflow-x-auto scrollbar-none">
+        <div ref={tabsRef} className="scroll-mt-28 bg-white rounded-2xl p-1.5 border border-neutral-200 shadow-sm overflow-x-auto scrollbar-none">
           <div className="flex items-center gap-1 min-w-max">
             {isProfessional ? (
               <>
@@ -739,7 +783,7 @@ export const ProfilePage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveTab('overview')}
                   className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'overview' ? 'bg-black text-white' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
+                    activeTab === 'overview' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
                   }`}
                 >
                   Basic Info & Photo
@@ -748,7 +792,7 @@ export const ProfilePage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveTab('about')}
                   className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'about' ? 'bg-black text-white' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
+                    activeTab === 'about' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
                   }`}
                 >
                   About Me (Bio)
@@ -757,7 +801,7 @@ export const ProfilePage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveTab('services')}
                   className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'services' ? 'bg-black text-white' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
+                    activeTab === 'services' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
                   }`}
                 >
                   Services & Category
@@ -766,7 +810,7 @@ export const ProfilePage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveTab('experience')}
                   className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'experience' ? 'bg-black text-white' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
+                    activeTab === 'experience' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
                   }`}
                 >
                   Experience & Skills
@@ -775,7 +819,7 @@ export const ProfilePage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveTab('availability')}
                   className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'availability' ? 'bg-black text-white' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
+                    activeTab === 'availability' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
                   }`}
                 >
                   Availability
@@ -784,7 +828,7 @@ export const ProfilePage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveTab('areas')}
                   className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'areas' ? 'bg-black text-white' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
+                    activeTab === 'areas' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
                   }`}
                 >
                   Service Areas
@@ -793,7 +837,7 @@ export const ProfilePage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveTab('preferences')}
                   className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'preferences' ? 'bg-black text-white' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
+                    activeTab === 'preferences' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
                   }`}
                 >
                   Preferences & Visibility
@@ -802,7 +846,7 @@ export const ProfilePage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveTab('verification')}
                   className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'verification' ? 'bg-black text-white' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
+                    activeTab === 'verification' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
                   }`}
                 >
                   DigiLocker Verification
@@ -811,7 +855,7 @@ export const ProfilePage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveTab('security')}
                   className={`px-3.5 py-2 text-xs font-black rounded-xl transition ${
-                    activeTab === 'security' ? 'bg-black text-white' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
+                    activeTab === 'security' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black hover:bg-neutral-100'
                   }`}
                 >
                   Password
@@ -823,7 +867,7 @@ export const ProfilePage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveTab('overview')}
                   className={`px-4 py-2.5 text-xs font-black rounded-xl transition ${
-                    activeTab === 'overview' ? 'bg-black text-white' : 'text-neutral-600 hover:text-black'
+                    activeTab === 'overview' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black'
                   }`}
                 >
                   Personal Information
@@ -832,7 +876,7 @@ export const ProfilePage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveTab('security')}
                   className={`px-4 py-2.5 text-xs font-black rounded-xl transition ${
-                    activeTab === 'security' ? 'bg-black text-white' : 'text-neutral-600 hover:text-black'
+                    activeTab === 'security' ? 'bg-[#183e33] text-white shadow-sm' : 'text-neutral-600 hover:text-black'
                   }`}
                 >
                   Password & Security
@@ -1524,6 +1568,10 @@ export const ProfilePage: React.FC = () => {
           {activeTab === 'verification' && isProfessional && (
             <div className="space-y-6">
               <ProfileVerificationCard />
+              <div className="sticky bottom-20 sm:bottom-4 z-30 flex items-center justify-between gap-3 rounded-3xl border border-neutral-200 bg-white/95 p-4 shadow-lg backdrop-blur">
+                <button type="button" onClick={() => prevTab && goToTab(prevTab.id)} className="inline-flex items-center gap-1.5 px-5 py-3.5 rounded-2xl border border-neutral-300 bg-white hover:bg-neutral-50 font-black text-xs uppercase tracking-wider cursor-pointer"><ArrowLeft className="w-4 h-4" /> Back</button>
+                <button type="button" onClick={() => nextTab && goToTab(nextTab.id)} className="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3.5 rounded-2xl font-black text-xs uppercase tracking-wider shadow-md cursor-pointer">Continue <ArrowRight className="w-4 h-4" /></button>
+              </div>
             </div>
           )}
 
@@ -1607,18 +1655,23 @@ export const ProfilePage: React.FC = () => {
 
           {/* Bottom Save Action Bar */}
           {activeTab !== 'verification' && activeTab !== 'security' && (
-            <div className="bg-white rounded-3xl p-5 border border-neutral-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="sticky bottom-20 sm:bottom-4 z-30 bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-5 border border-neutral-200 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="text-xs text-neutral-500 font-medium text-center sm:text-left">
-                Ensure all details are accurate before saving. Changes immediately reflect on your public profile.
+                {nextTab ? <>Save this step and continue to <strong className="text-neutral-800">{nextTab.label}</strong>.</> : 'Ensure all details are accurate before saving.'}
               </div>
 
               <div className="flex items-center gap-3 w-full sm:w-auto">
+                {prevTab && (
+                  <button type="button" onClick={() => goToTab(prevTab.id)} className="inline-flex items-center gap-1.5 px-5 py-3.5 rounded-2xl border border-neutral-300 bg-white hover:bg-neutral-50 text-neutral-800 font-black text-xs uppercase tracking-wider transition cursor-pointer">
+                    <ArrowLeft className="w-4 h-4" /> Back
+                  </button>
+                )}
                 <button
                   type="submit"
                   disabled={isSaving}
                   className="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3.5 rounded-2xl font-black text-xs uppercase tracking-wider shadow-md transition disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <span>Save Profile Changes</span>}
+                  {isSaving ? <><Loader2 className="w-4 h-4 animate-spin" /><span>Saving…</span></> : <><span>Save and Next</span><ArrowRight className="w-4 h-4" /></>}
                 </button>
               </div>
             </div>
