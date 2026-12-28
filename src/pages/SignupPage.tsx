@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
-import { sendMsg91Otp, verifyMsg91Otp, extractMsg91AccessToken } from '../utils/msg91';
+import { GoogleSignInButton } from '../components/GoogleSignInButton';
 
 export const SignupPage: React.FC = () => {
   const { user, register } = useAuth();
@@ -146,11 +146,12 @@ export const SignupPage: React.FC = () => {
         }
       } else {
         const cleanDigits = mobile.replace(/\D/g, '').slice(-10);
-        // Mobile OTP via MSG91 widget only (backend REST route needs a
-        // DLT template and sent a second, different OTP).
-        await sendMsg91Otp(cleanDigits);
-        setSuccessMessage(`An OTP has been sent to +91 ${cleanDigits}.`);
-        setCountdown(30);
+        const res = await api.sendOtp(`+91${cleanDigits}`, 'signup');
+        setSuccessMessage(`A 6-digit verification code has been dispatched to +91 ${cleanDigits}.`);
+        setCountdown(res.data?.data?.cooldownSeconds || 30);
+        if (res.data?.data?.devOtp) {
+          setDevOtpHint(res.data.data.devOtp);
+        }
       }
     } catch (err: any) {
       const msg = err.response?.data?.error?.message || err.message || 'Failed to dispatch verification code.';
@@ -205,8 +206,8 @@ export const SignupPage: React.FC = () => {
     setErrorMessage(null);
 
     const fullCode = otpDigits.join('').trim();
-    if (fullCode.length < (verifyChannel === 'MOBILE' ? 4 : 6)) {
-      setErrorMessage('Please enter the complete verification code.');
+    if (fullCode.length < 6) {
+      setErrorMessage('Please enter the complete 6-digit verification code.');
       return;
     }
 
@@ -214,38 +215,15 @@ export const SignupPage: React.FC = () => {
       setIsLoading(true);
       const cleanDigits = mobile.replace(/\D/g, '').slice(-10);
 
-      if (verifyChannel === 'MOBILE') {
-        const widgetResult = await verifyMsg91Otp(fullCode);
-        const msg91Token = extractMsg91AccessToken(widgetResult);
-        if (!msg91Token) throw new Error('OTP verified but session token missing. Please request a new OTP.');
-        const verifyRes = await api.verifyOtp({
-          mobile: `+91${cleanDigits}`,
-          phone: `+91${cleanDigits}`,
-          msg91Token,
-          role,
-        });
-        const signupToken = verifyRes.data?.data?.signupToken;
-        if (!signupToken) throw new Error('An account with this mobile number already exists. Please sign in.');
-        await register({
-          name: name.trim(),
-          email: email.trim().toLowerCase(),
-          phone: cleanDigits,
-          password,
-          role,
-          verificationChannel: 'MOBILE',
-          signupToken,
-        });
-      } else {
-        await register({
-          name: name.trim(),
-          email: email.trim().toLowerCase(),
-          phone: cleanDigits,
-          password,
-          role,
-          verificationChannel: verifyChannel,
-          otpCode: fullCode,
-        });
-      }
+      await register({
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        phone: cleanDigits,
+        password,
+        role,
+        verificationChannel: verifyChannel,
+        otpCode: fullCode,
+      });
 
       if (role === 'PROFESSIONAL') {
         navigate('/requirements');
@@ -397,6 +375,9 @@ export const SignupPage: React.FC = () => {
                 </button>
               </div>
             </div>
+
+            <GoogleSignInButton role={role} label={role === 'PROFESSIONAL' ? 'Sign up with Google as a Professional' : 'Sign up with Google as a Customer'} />
+            <div className="flex items-center gap-3" aria-hidden="true"><span className="h-px flex-1 bg-[#e7e8df]" /><span className="text-xs font-semibold uppercase tracking-wide text-[#8b928c]">or sign up with details</span><span className="h-px flex-1 bg-[#e7e8df]" /></div>
 
             {/* Full Name */}
             <div>
@@ -650,7 +631,7 @@ export const SignupPage: React.FC = () => {
             {/* Submit Verification Button */}
             <button
               type="submit"
-              disabled={isLoading || otpDigits.join('').length < (verifyChannel === 'MOBILE' ? 4 : 6)}
+              disabled={isLoading || otpDigits.join('').length < 6}
               className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-[#203c32] py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#2d5144] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
             >
               {isLoading ? (
