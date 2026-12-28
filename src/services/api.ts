@@ -396,6 +396,9 @@ export const api = {
     apiClient.delete<ApiResponse<any>>(`/admin/employees/${encodeURIComponent(id)}`),
 
   getAdminUsers: () => apiClient.get<ApiResponse<any[]>>('/admin/users'),
+  getAdminUserActivity: (id: string) => apiClient.get<ApiResponse<any>>(`/admin/users/${encodeURIComponent(id)}/activity`),
+  getAdminCategories: () => apiClient.get<ApiResponse<Category[]>>('/admin/categories'),
+  deleteAdminCategory: (id: string) => apiClient.delete<ApiResponse<any>>(`/admin/categories/${encodeURIComponent(id)}`),
   updateAdminUser: (id: string, data: any) => apiClient.put<ApiResponse<any>>(`/admin/users/${encodeURIComponent(id)}`, data),
   deleteAdminUser: (id: string) => apiClient.delete<ApiResponse<any>>(`/admin/users/${encodeURIComponent(id)}`),
   updateUserStatus: (id: string, status: string) => apiClient.patch<ApiResponse<any>>(`/admin/users/${encodeURIComponent(id)}/status`, { status }),
