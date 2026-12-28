@@ -479,6 +479,10 @@ export const api = {
   updateAdminCity: (id: string, data: any) =>
     apiClient.put<ApiResponse<any>>(`/admin/cities/${encodeURIComponent(id)}`, data),
   deleteAdminCity: (id: string) => apiClient.delete<ApiResponse<any>>(`/admin/cities/${encodeURIComponent(id)}`),
+  createAdminState: (data: any) => apiClient.post<ApiResponse<any>>('/admin/locations/states', data),
+  createAdminArea: (data: any) => apiClient.post<ApiResponse<any>>('/admin/areas', data),
+  updateAdminArea: (id: string, data: any) => apiClient.put<ApiResponse<any>>(`/admin/areas/${encodeURIComponent(id)}`, data),
+  deleteAdminArea: (id: string) => apiClient.delete<ApiResponse<any>>(`/admin/areas/${encodeURIComponent(id)}`),
 
   // Isha AI Assistant Endpoints
   aiChat: (message: string, history?: any[]) =>

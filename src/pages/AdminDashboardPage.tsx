@@ -49,6 +49,7 @@ import { exportToExcel, exportToCSV } from '../utils/excel';
 import { Employee, StaffRole } from '../types';
 import { OwnerControl } from '../components/admin/OwnerControl';
 import { UserActivityModal } from '../components/admin/UserActivityModal';
+import { LocationsManager } from '../components/admin/LocationsManager';
 
 const defaultAdminLocations = [
   {
@@ -3629,88 +3630,8 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
         )}
 
-        {/* =================================================================== */}
-        {/* TAB 9: LOCATIONS MATRIX                                             */}
-        {/* =================================================================== */}
         {activeTab === 'locations' && (
-          <div className="space-y-6 animate-in fade-in duration-200">
-            <div>
-              <h3 className="font-extrabold text-base text-neutral-900">Locations</h3>
-              <p className="text-xs text-neutral-500">Add a city, remove a city, or switch a city on/off.</p>
-            </div>
-
-            <div className="flex flex-col gap-2 rounded-3xl border border-neutral-200 bg-white p-4 sm:flex-row sm:items-center">
-              <input value={newCityName} onChange={(e) => setNewCityName(e.target.value)} placeholder="New city name, e.g. Faridabad"
-                className="flex-1 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" />
-              <select value={newCityStateId} onChange={(e) => setNewCityStateId(e.target.value)}
-                className="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm font-bold cursor-pointer">
-                <option value="">Select state</option>
-                {states.map((st: any) => <option key={st.id} value={st.id}>{st.name}</option>)}
-              </select>
-              <button type="button" className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0b7a43] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#09663a] cursor-pointer"
-                onClick={async () => {
-                  const stateId = newCityStateId || states[0]?.id;
-                  if (!newCityName.trim() || !stateId) { setFeedback({ type: 'error', message: 'City name and state are required.' }); return; }
-                  try { await api.createAdminCity({ name: newCityName.trim(), stateId }); setNewCityName(''); setFeedback({ type: 'success', message: 'City added.' }); fetchAdminData(true); }
-                  catch (err: any) { setFeedback({ type: 'error', message: err.response?.data?.error?.message || 'Could not add city.' }); }
-                }}>
-                <Plus className="h-4 w-4" /> Add City
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {states.map((st) => (
-                <div key={st.id} className="bg-white rounded-3xl border border-neutral-200/90 p-5 shadow-2xs">
-                  <div className="flex items-center justify-between pb-3 mb-3 border-b border-neutral-100">
-                    <div>
-                      <h4 className="font-black text-sm text-neutral-900">{st.name}</h4>
-                      <span className="text-[10px] font-mono text-neutral-400">{st.code}</span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleToggleLocation('state', st.id, st.isActive)}
-                      className="cursor-pointer"
-                    >
-                      {st.isActive ? (
-                        <ToggleRight className="w-6 h-6 text-[#0b7a43]" />
-                      ) : (
-                        <ToggleLeft className="w-6 h-6 text-neutral-300" />
-                      )}
-                    </button>
-                  </div>
-
-                  <div className="space-y-2">
-                    {st.cities?.map((ct: any) => (
-                      <div
-                        key={ct.id}
-                        className="flex items-center justify-between p-2.5 rounded-xl bg-neutral-50 text-xs font-semibold text-neutral-800"
-                      >
-                        <span>{ct.name}</span>
-                        <span className="flex items-center gap-2">
-                        <button type="button" title={`Remove ${ct.name}`} className="text-neutral-400 hover:text-red-600 cursor-pointer"
-                          onClick={async () => { if (!window.confirm(`Remove ${ct.name}? If users or jobs use it, switch it off instead.`)) return; try { await api.deleteAdminCity(ct.id); setFeedback({ type: 'success', message: `${ct.name} removed.` }); fetchAdminData(true); } catch (err: any) { setFeedback({ type: 'error', message: err.response?.data?.error?.message || 'Could not remove city. Switch it off instead.' }); } }}>
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleToggleLocation('city', ct.id, ct.isActive)}
-                          className="cursor-pointer"
-                        >
-                          {ct.isActive ? (
-                            <ToggleRight className="w-5 h-5 text-[#0b7a43]" />
-                          ) : (
-                            <ToggleLeft className="w-5 h-5 text-neutral-300" />
-                          )}
-                        </button>
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <LocationsManager states={states} onChanged={() => fetchAdminData(true)} notify={(type, message) => setFeedback({ type, message })} />
         )}
 
         {/* =================================================================== */}
