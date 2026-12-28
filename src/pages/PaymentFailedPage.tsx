@@ -40,7 +40,7 @@ export const PaymentFailedPage: React.FC = () => {
               Payment could not be completed
             </h1>
             <p className="mt-2 text-xs text-slate-500 max-w-sm mx-auto">
-              Your booking payment is not confirmed yet. You can try again when ready.
+              This payment is not confirmed. Before paying again, check your booking or dashboard — if money was debited, it may still be confirming or reversing.
             </p>
           </div>
 
@@ -53,7 +53,7 @@ export const PaymentFailedPage: React.FC = () => {
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500 font-medium">What happened:</span>
-                <span className="text-rose-700 font-semibold">{reason}</span>
+                <span className="text-rose-700 font-semibold">{reason.slice(0, 200)}</span>
               </div>
             </div>
 

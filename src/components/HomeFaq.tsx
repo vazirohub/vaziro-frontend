@@ -6,6 +6,7 @@ import {
   ArrowRight,
   ShieldCheck,
 } from 'lucide-react';
+import { formatFeePercent, usePlatformFeePercent } from '../utils/payment';
 
 interface FaqItem {
   question: string;
@@ -13,7 +14,7 @@ interface FaqItem {
   tag: string;
 }
 
-const FAQS: FaqItem[] = [
+const buildFaqs = (feePercent: number | null): FaqItem[] => [
   {
     question: 'What is Vaziro and how does the verified marketplace work?',
     answer:
@@ -23,7 +24,9 @@ const FAQS: FaqItem[] = [
   {
     question: 'How does the milestone payment protection work?',
     answer:
-      'When you agree on a quotation and hire a professional, your milestone payment is recorded as held for that job. It is released to the professional only after you confirm completion. Vaziro charges no placement commission; a 6% platform fee is deducted from the professional payout on release, and professional application credits are separate.',
+      feePercent != null
+        ? `When you agree on a quotation and hire a professional, your milestone payment is recorded as held for that job. It is released to the professional only after you confirm completion. Vaziro charges no placement commission; a ${formatFeePercent(feePercent)}% platform fee is deducted from the professional payout on release, and professional application credits are separate.`
+        : 'When you agree on a quotation and hire a professional, your milestone payment is recorded as held for that job. It is released to the professional only after you confirm completion. Vaziro charges no placement commission; its platform fee is deducted from the professional payout on release and shown before release, and professional application credits are separate.',
     tag: 'Payment Security',
   },
   {
@@ -59,6 +62,8 @@ const FAQS: FaqItem[] = [
 ];
 
 export const HomeFaq: React.FC = () => {
+  const feePercent = usePlatformFeePercent();
+  const FAQS = buildFaqs(feePercent);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const toggleAccordion = (index: number) => {

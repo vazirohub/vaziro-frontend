@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -7,16 +7,74 @@ import {
   Briefcase,
   Coins,
 } from 'lucide-react';
+import { api } from '../services/api';
+import { assertApiSuccess, jobPaymentSecured } from '../utils/payment';
+import { useAuth } from '../context/AuthContext';
+
+type ServerStatus = 'checking' | 'confirmed' | 'pending' | 'unknown';
 
 export const PaymentSuccessPage: React.FC = () => {
   const [searchParams] = useSearchParams();
+  const { isAuthenticated } = useAuth();
+  const [serverStatus, setServerStatus] = useState<ServerStatus>('checking');
+  const [serverAmount, setServerAmount] = useState<number | null>(null);
 
   const paymentId = searchParams.get('paymentId') || searchParams.get('razorpay_payment_id');
   const orderId = searchParams.get('orderId') || searchParams.get('razorpay_order_id');
   const amount = searchParams.get('amount');
   const jobId = searchParams.get('jobId');
   const planName = searchParams.get('planName');
-  const type = searchParams.get('type') || (jobId ? 'job' : planName ? 'credits' : 'service');
+  const requirementId = searchParams.get('requirementId');
+  const type = searchParams.get('type') || (jobId ? 'job' : planName ? 'credits' : requirementId ? 'boost' : 'service');
+  const amountNumber = amount != null && Number.isFinite(Number(amount)) && Number(amount) > 0 ? Number(amount) : null;
+
+  // There is no generic payment-status endpoint, so confirm from the
+  // related record (job / credit wallet / boost) when signed in. Anything
+  // else stays honestly "pending/unknown" — URL parameters alone never
+  // prove a payment succeeded.
+  useEffect(() => {
+    let alive = true;
+    const check = async () => {
+      if (!isAuthenticated) {
+        if (alive) setServerStatus('unknown');
+        return;
+      }
+      try {
+        if (type === 'job' && jobId) {
+          const job = assertApiSuccess<any>(await api.getJobDetails(jobId), 'Job could not be loaded.');
+          const captured = (job.payments || []).find((pay: any) =>
+            paymentId ? pay.razorpayPaymentId === paymentId : ['CAPTURED', 'SECURED', 'PAID', 'COMPLETED'].includes(pay.status)
+          );
+          if (!alive) return;
+          if (captured) setServerAmount(Number(captured.amount));
+          setServerStatus(jobPaymentSecured(job) ? 'confirmed' : 'pending');
+          return;
+        }
+        if (type === 'credits') {
+          const data = assertApiSuccess<any>(await api.getProfessionalTransactions({ limit: 20 }), 'Transactions could not be loaded.');
+          const txs = Array.isArray(data?.transactions) ? data.transactions : [];
+          const found = paymentId
+            ? txs.some((tx: any) => JSON.stringify(tx).includes(paymentId))
+            : txs.length > 0;
+          if (alive) setServerStatus(found ? 'confirmed' : 'pending');
+          return;
+        }
+        if (type === 'boost' && requirementId) {
+          const boost = assertApiSuccess<any>(await api.getRequirementBoost(requirementId), 'Boost status could not be loaded.');
+          if (alive) setServerStatus(boost && new Date(boost.expiresAt).getTime() > Date.now() ? 'confirmed' : 'pending');
+          return;
+        }
+        if (alive) setServerStatus('unknown');
+      } catch {
+        if (alive) setServerStatus('unknown');
+      }
+    };
+    check();
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, type, jobId, requirementId, paymentId]);
 
   if (!paymentId && !orderId) {
     return (
@@ -52,13 +110,17 @@ export const PaymentSuccessPage: React.FC = () => {
             </div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-700/60 text-emerald-100 text-xs font-bold tracking-wide uppercase mb-2">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
-              <span>Payment reference received</span>
+              <span>{serverStatus === 'confirmed' ? 'Confirmed by Vaziro' : 'Payment reference received'}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-              Payment submitted
+              {serverStatus === 'confirmed' ? 'Payment confirmed' : 'Payment submitted'}
             </h1>
             <p className="mt-2 text-sm text-emerald-100 max-w-md mx-auto">
-              Please check your booking or dashboard to confirm the final payment status.
+              {serverStatus === 'confirmed'
+                ? 'Vaziro has confirmed this payment on the server.'
+                : serverStatus === 'checking'
+                ? 'Checking the confirmed status with Vaziro…'
+                : 'Final confirmation is still pending. Please do not pay again — check your booking or dashboard in a few minutes.'}
             </p>
           </div>
 
@@ -67,11 +129,13 @@ export const PaymentSuccessPage: React.FC = () => {
             <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
               <div>
                 <p className="text-xs text-slate-500 font-medium">Amount shown at checkout</p>
-                <p className="text-3xl font-black text-slate-900 mt-0.5">{amount ? `₹${amount}` : '—'}</p>
+                <p className="text-3xl font-black text-slate-900 mt-0.5">
+                  {serverAmount != null ? `₹${serverAmount.toLocaleString('en-IN')}` : amountNumber != null ? `₹${amountNumber.toLocaleString('en-IN')}` : '—'}
+                </p>
               </div>
               <div className="text-right">
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-                  SUBMITTED
+                  {serverStatus === 'confirmed' ? 'CONFIRMED' : serverStatus === 'checking' ? 'CHECKING' : 'PENDING CONFIRMATION'}
                 </span>
                 <p className="text-[11px] text-slate-400 mt-1">{currentDate}</p>
               </div>
@@ -94,6 +158,8 @@ export const PaymentSuccessPage: React.FC = () => {
                     ? 'Booking payment held by Vaziro'
                     : type === 'credits'
                     ? `Professional credits (${planName || 'Plan'})`
+                    : type === 'boost'
+                    ? 'Requirement boost'
                     : 'Vaziro service payment'}
                 </span>
               </div>

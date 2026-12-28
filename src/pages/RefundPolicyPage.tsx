@@ -51,10 +51,11 @@ export const RefundPolicyPage: React.FC = () => (
     <PolicySection title="4. Professional credits">
       <PolicyList
         items={[
-          'Unused credit packages may be refunded within 7 calendar days of purchase if no credit from that package has been used to quote or unlock a requirement.',
-          'Credits already used are generally not refundable because the lead/quotation service has been provided. If a requirement is confirmed by Vaziro as spam, fraudulent or materially false, the credits used for it will be restored or refunded as appropriate.',
-          'If a payment succeeds but credits are not added, contact support with the transaction reference. We will add the credits or refund the amount after verification.',
-          'Credit expiry, where it applies, is shown in the plan before purchase.',
+          'Application credits: credits deducted to send a quotation are restored to the professional wallet if the customer hires another professional, or the requirement expires or is cancelled without hiring that professional. This is a credit restore, not a cash refund.',
+          'Unused credit packages may be refunded to the original payment method within 7 calendar days of purchase if no credit from that package has been used; contact support with the payment reference to request it.',
+          'Purchased credits are valid for 90 days. Unused purchased credits remaining at expiry become eligible for a refund of their purchase value (bonus credits expire without refund); the wallet shows the refund-pending amount, and support processes the payment to the original method after verification.',
+          'Credits used for a quotation that leads to a hire are not refundable because the lead/quotation service has been provided. If a requirement is confirmed by Vaziro as spam, fraudulent or materially false, the credits used for it will be restored.',
+          'If a payment succeeds but credits are not added, do not pay again — contact support with the transaction reference. We will add the credits or refund the amount after verification.',
         ]}
       />
     </PolicySection>
@@ -62,8 +63,8 @@ export const RefundPolicyPage: React.FC = () => (
     <PolicySection title="5. How refunds are paid">
       <PolicyList
         items={[
-          'Approved refunds are initiated to the original payment method where possible. We do not ask for your card PIN, CVV, OTP or banking password to process a refund.',
-          'After Vaziro initiates an approved refund, banks and payment providers usually take 5–7 business days to reflect it. The exact time depends on the provider and your bank.',
+          'Approved refunds are processed to the original payment method where possible. We do not ask for your card PIN, CVV, OTP or banking password to process a refund.',
+          'After Vaziro processes an approved refund with the payment provider, banks and payment providers usually take 5–7 business days to reflect it. The exact time depends on the provider and your bank. A refund shown as pending in Vaziro has not yet been sent to your bank.',
           'If the original method is closed or cannot receive the refund, support will verify an alternative method in the payer’s name.',
           'Taxes and charges that were collected and are legally refundable with the service amount will be included. Any deduction will be explained.',
         ]}

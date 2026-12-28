@@ -1,8 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { COMPANY, PolicyLayout, PolicyList, PolicySection } from '../components/PolicyLayout';
+import { formatFeePercent, usePlatformFeePercent } from '../utils/payment';
 
-export const TermsPage: React.FC = () => (
+export const TermsPage: React.FC = () => {
+  const feePercent = usePlatformFeePercent();
+  return (
   <PolicyLayout
     title="Terms & Conditions"
     subtitle="User agreement for customers and professionals on vaziro.in"
@@ -62,7 +65,9 @@ export const TermsPage: React.FC = () => (
     <PolicySection title="4. Prices, credits and payments">
       <PolicyList
         items={[
-          'Prices are shown in Indian rupees (₹). Vaziro charges no placement commission. On a milestone payment released through Vaziro, a 6% platform fee is deducted from the professional payout; the fee and net payout are shown before release. Application credits/plans for professionals are separate.',
+          feePercent != null
+            ? `Prices are shown in Indian rupees (₹). Vaziro charges no placement commission. On a milestone payment released through Vaziro, a ${formatFeePercent(feePercent)}% platform fee is deducted from the professional payout; the fee and net payout are shown before release. Application credits/plans for professionals are separate.`
+            : 'Prices are shown in Indian rupees (₹). Vaziro charges no placement commission. On a milestone payment released through Vaziro, the platform fee shown before release is deducted from the professional payout. Application credits/plans for professionals are separate.',
           'Professionals may buy platform credits to respond to customer requirements. Credits are for use on Vaziro only; they are not cash, a bank deposit or an investment, and they cannot be transferred or encashed except where the Refund Policy or law requires.',
           'Where milestone payment is offered, money paid through Vaziro is released according to the milestone and confirmation process shown for that job. Do not mark work complete until it is actually complete.',
           'Payments are processed through the payment method shown at checkout. Never share card PIN, CVV, net-banking password or OTP with Vaziro staff, a customer or a professional.',
@@ -157,4 +162,5 @@ export const TermsPage: React.FC = () => (
       </p>
     </PolicySection>
   </PolicyLayout>
-);
+  );
+};

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../services/api';
 import { Job } from '../types';
@@ -22,7 +22,23 @@ import {
   Lock,
   Info,
 } from 'lucide-react';
-import { openRazorpayCheckout } from '../utils/razorpay';
+import { openRazorpayCheckout, RazorpayCheckoutError } from '../utils/razorpay';
+import {
+  assertApiSuccess,
+  clearPendingPayment,
+  feeBreakdown,
+  feeFromJob,
+  formatFeePercent,
+  jobPaymentSecured,
+  loadPendingPayment,
+  newIdempotencyKey,
+  savePendingPayment,
+  serverErrorMessage,
+  usePlatformFeePercent,
+  validateOrder,
+  verifyWithNetworkRetry,
+  type PendingPayment,
+} from '../utils/payment';
 
 // Operational Work Stages (strictly professional-controlled)
 const WORK_STAGES = [
@@ -75,19 +91,40 @@ export const JobTrackerPage: React.FC = () => {
 
   // Payment button progression state
   const [paymentState, setPaymentState] = useState<'IDLE' | 'CREATING' | 'PROCESSING' | 'VERIFYING' | 'SUCCESS' | 'FAILED'>('IDLE');
+  const [pendingPayment, setPendingPayment] = useState<PendingPayment | null>(null);
+  const [checkingPayment, setCheckingPayment] = useState(false);
+  const [invoiceError, setInvoiceError] = useState<string | null>(null);
+  const [invoiceLoading, setInvoiceLoading] = useState(false);
+  const payingRef = useRef(false);
+  const fetchSeqRef = useRef(0);
+  const platformFeePercent = usePlatformFeePercent();
 
-  const fetchJob = async () => {
-    if (!id) return;
+  const fetchJob = async (silent = false): Promise<Job | null> => {
+    if (!id) return null;
+    const seq = ++fetchSeqRef.current;
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       const res = await api.getJobDetails(id);
-      if (res.data?.data) {
-        setJob(res.data.data);
+      const data = assertApiSuccess<Job>(res, 'Failed to fetch job details');
+      if (seq !== fetchSeqRef.current) return null; // a newer fetch wins
+      setJob(data);
+      setError(null);
+      // A settled payment clears any pending-recovery record for this job.
+      if (jobPaymentSecured(data)) {
+        clearPendingPayment('job', data.id);
+        setPendingPayment(null);
+        setPaymentState((prev) => (prev === 'VERIFYING' ? 'SUCCESS' : prev));
+      } else {
+        setPendingPayment(loadPendingPayment('job', data.id));
       }
+      return data;
     } catch (err: any) {
-      setError('Failed to fetch job details');
+      if (seq === fetchSeqRef.current) {
+        setError(serverErrorMessage(err, 'Failed to fetch job details'));
+      }
+      return null;
     } finally {
-      setLoading(false);
+      if (!silent && seq === fetchSeqRef.current) setLoading(false);
     }
   };
 
@@ -109,16 +146,30 @@ export const JobTrackerPage: React.FC = () => {
 
   const isAdmin = user?.roles?.some((r) => ['ADMIN', 'SUPER_ADMIN'].includes(r));
 
-  // Payment protection status
-  const currentPaymentStatus = (job?.paymentStatus as string) || (
-    job?.payments?.some((p: any) => p.status === 'RELEASED')
-      ? 'RELEASED'
-      : job?.payments?.some((p: any) => p.status === 'SECURED' || p.status === 'COMPLETED')
-      ? 'PAYMENT_SECURED'
-      : 'PAYMENT_PENDING'
+  // Payment protection status. The job row's paymentStatus is NOT updated
+  // when a deposit is captured (it stays PAYMENT_PENDING), so captured
+  // payment records are the source of truth — otherwise the deposit button
+  // reappears after paying and invites a double payment.
+  const capturedPayment = job?.payments?.find((p: any) =>
+    ['CAPTURED', 'SECURED', 'PAID', 'COMPLETED', 'AUTHORIZED'].includes(String(p?.status || ''))
   );
+  const currentPaymentStatus =
+    job?.paymentStatus === 'RELEASED' || job?.status === 'PAYMENT_RELEASED'
+      ? 'RELEASED'
+      : job?.paymentStatus === 'DISPUTED' || job?.status === 'DISPUTED'
+      ? 'DISPUTED'
+      : job?.paymentStatus === 'READY_FOR_RELEASE'
+      ? 'READY_FOR_RELEASE'
+      : capturedPayment || job?.paymentStatus === 'PAYMENT_SECURED' || jobPaymentSecured(job)
+      ? 'PAYMENT_SECURED'
+      : job?.paymentStatus === 'REFUNDED'
+      ? 'REFUNDED'
+      : job?.paymentStatus === 'NOT_REQUIRED'
+      ? 'NOT_REQUIRED'
+      : 'PAYMENT_PENDING';
 
-  const isPaymentSecured = currentPaymentStatus === 'PAYMENT_SECURED' || currentPaymentStatus === 'READY_FOR_RELEASE' || currentPaymentStatus === 'RELEASED';
+  const isPaymentSecured = ['PAYMENT_SECURED', 'READY_FOR_RELEASE', 'RELEASED'].includes(currentPaymentStatus);
+  const fee = feeFromJob(job) || feeBreakdown(Number(job?.agreedPrice || 0), platformFeePercent);
   const isDisputed = currentPaymentStatus === 'DISPUTED' || job?.status === 'DISPUTED';
 
   // Work stage status
@@ -132,68 +183,167 @@ export const JobTrackerPage: React.FC = () => {
       : 'PREPARING'
   );
 
+  const handleCheckPendingPayment = async () => {
+    if (!job || checkingPayment) return;
+    setCheckingPayment(true);
+    try {
+      const fresh = await fetchJob(true);
+      if (fresh && jobPaymentSecured(fresh)) {
+        setEscrowMessage('Payment confirmed. Your deposit is held by Vaziro.');
+        setPaymentState('SUCCESS');
+      } else if (fresh) {
+        setEscrowMessage(
+          'Payment is not confirmed yet. Please do not pay again — if money was debited, it is usually confirmed or reversed automatically. Check again in a few minutes or contact support with the payment reference.'
+        );
+      }
+    } finally {
+      setCheckingPayment(false);
+    }
+  };
+
   const handleDepositEscrow = async () => {
-    if (!job) return;
+    if (!job || payingRef.current) return;
+    // Never start a second payment while a previous one may have succeeded.
+    const existingPending = loadPendingPayment('job', job.id);
+    if (existingPending?.stage === 'paid_unverified') {
+      setPendingPayment(existingPending);
+      setPaymentState('VERIFYING');
+      setEscrowMessage('A previous payment for this booking is still being confirmed. Please do not pay again — use "Check payment status" below.');
+      return;
+    }
+    if (isPaymentSecured) return;
+    if (!Number.isFinite(job.agreedPrice) || job.agreedPrice <= 0) {
+      setEscrowMessage('The agreed price for this booking is not set. Please contact support before paying.');
+      return;
+    }
+    if (job.currency && job.currency.toUpperCase() !== 'INR') {
+      setEscrowMessage(`This booking is priced in ${job.currency}; online deposit is available in INR only. Please contact support.`);
+      return;
+    }
+
+    payingRef.current = true;
+    let checkoutOpened = false;
+    let paidResponse: { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string } | null = null;
     try {
       setPayingEscrow(true);
-      setPaymentState('CREATING');
       setEscrowMessage(null);
 
-      // 1. Create order on backend
-      const orderRes = await api.createPaymentOrder(job.id, job.agreedPrice, 'RAZORPAY');
-      if (!orderRes.data?.data) {
-        throw new Error('Failed to create payment order.');
-      }
-
-      const { orderId, amount, keyId, customerName, email, phone, paymentId: internalPaymentId } = orderRes.data.data;
-
-      // 2. Open official Razorpay Checkout modal
-      setPaymentState('PROCESSING');
-      const paymentResponse = await openRazorpayCheckout({
-        keyId,
-        orderId,
-        amount,
-        name: 'Vaziro payment protection',
-        description: `Payment protection for Booking #${job.id.substring(0, 8).toUpperCase()}`,
-        prefill: {
-          name: customerName,
-          email,
-          contact: phone,
-        },
-      });
-
-      // 3. Cryptographically verify signature and secure funds in escrow
-      setPaymentState('PROCESSING');
-      const verifyRes = await api.verifyJobPayment({
-        orderId: paymentResponse.razorpay_order_id,
-        paymentId: paymentResponse.razorpay_payment_id,
-        signature: paymentResponse.razorpay_signature,
-        jobId: job.id,
-        internalPaymentId,
-      });
-
-      if (verifyRes.data?.success) {
-        setPaymentState('SUCCESS');
-        navigate(
-          `/payment/success?paymentId=${encodeURIComponent(paymentResponse.razorpay_payment_id)}&orderId=${encodeURIComponent(paymentResponse.razorpay_order_id)}&amount=${job.agreedPrice}&jobId=${job.id}&type=job`
+      // Reuse an unpaid order from an earlier attempt instead of creating a
+      // new order every click; the amount must still match the agreed price.
+      let order: ReturnType<typeof validateOrder>;
+      let customerName = '';
+      let email = user?.email || '';
+      let phone = user?.phone || '';
+      if (existingPending && Math.abs(existingPending.amountInr - job.agreedPrice) <= 0.01) {
+        order = validateOrder(
+          { orderId: existingPending.orderId, keyId: existingPending.keyId, amount: Math.round(existingPending.amountInr * 100), amountInr: existingPending.amountInr, currency: 'INR' },
+          job.agreedPrice
         );
       } else {
-        setPaymentState('VERIFYING');
-        setEscrowMessage('Payment received by Razorpay, but confirmation is pending. Please do not pay again. Refresh this booking after a few minutes or contact support.');
+        setPaymentState('CREATING');
+        const orderRes = await api.createPaymentOrder(job.id, 'RAZORPAY', newIdempotencyKey('job', job.id));
+        const orderData = assertApiSuccess<any>(orderRes, 'Failed to create payment order.');
+        order = validateOrder(orderData, job.agreedPrice);
+        customerName = orderData.customerName || '';
+        email = orderData.email || email;
+        phone = orderData.phone || phone;
+        const pending: PendingPayment = {
+          kind: 'job',
+          entityId: job.id,
+          orderId: order.orderId,
+          keyId: order.keyId,
+          amountInr: order.amountInr,
+          stage: 'order_created',
+          createdAt: Date.now(),
+        };
+        savePendingPayment(pending);
+        setPendingPayment(pending);
       }
+
+      setPaymentState('PROCESSING');
+      checkoutOpened = true;
+      paidResponse = await openRazorpayCheckout({
+        keyId: order.keyId,
+        orderId: order.orderId,
+        amount: order.amountPaise,
+        currency: order.currency,
+        name: 'Vaziro payment protection',
+        description: `Payment protection for Booking #${job.id.substring(0, 8).toUpperCase()}`,
+        prefill: { name: customerName, email, contact: phone },
+      });
+
+      // Money may now be captured: persist recovery state BEFORE verifying,
+      // so a reload/crash here cannot lead to paying again.
+      const paidPending: PendingPayment = {
+        kind: 'job',
+        entityId: job.id,
+        orderId: paidResponse.razorpay_order_id,
+        keyId: order.keyId,
+        amountInr: order.amountInr,
+        paymentId: paidResponse.razorpay_payment_id,
+        stage: 'paid_unverified',
+        createdAt: Date.now(),
+      };
+      savePendingPayment(paidPending);
+      setPendingPayment(paidPending);
+
+      setPaymentState('VERIFYING');
+      const verifyRes = await verifyWithNetworkRetry(() =>
+        api.verifyJobPayment({
+          orderId: paidResponse!.razorpay_order_id,
+          paymentId: paidResponse!.razorpay_payment_id,
+          signature: paidResponse!.razorpay_signature,
+          jobId: job.id,
+        })
+      );
+      assertApiSuccess(verifyRes, 'Payment verification could not be completed.');
+
+      clearPendingPayment('job', job.id);
+      setPendingPayment(null);
+      setPaymentState('SUCCESS');
+      await fetchJob(true);
+      navigate(
+        `/payment/success?paymentId=${encodeURIComponent(paidResponse.razorpay_payment_id)}&orderId=${encodeURIComponent(paidResponse.razorpay_order_id)}&amount=${order.amountInr}&jobId=${job.id}&type=job`
+      );
     } catch (err: any) {
-      if (paymentState === 'PROCESSING' && !err.message?.includes('cancelled')) {
+      const alreadyPaid = err?.code === 'ALREADY_PAID' || err?.response?.data?.error?.code === 'ALREADY_PAID';
+      if (alreadyPaid) {
+        clearPendingPayment('job', job.id);
+        setPendingPayment(null);
+        await fetchJob(true);
+        setPaymentState('SUCCESS');
+        setEscrowMessage('This booking is already paid. No second payment was taken.');
+        return;
+      }
+      if (paidResponse) {
+        // Razorpay succeeded but server confirmation failed: block re-pay.
         setPaymentState('VERIFYING');
-        setEscrowMessage('Payment may have been received, but confirmation is pending. Please do not pay again. Refresh this booking after a few minutes or contact support.');
+        setEscrowMessage(
+          `Payment received by Razorpay (reference ${paidResponse.razorpay_payment_id}), but Vaziro confirmation is pending. Please do not pay again. Use "Check payment status" in a few minutes or contact support with this reference.`
+        );
+        return;
+      }
+      if (err instanceof RazorpayCheckoutError && err.kind === 'dismissed') {
+        setPaymentState('IDLE');
+        setEscrowMessage('Payment window closed before payment was completed. No payment was taken; you can deposit whenever you are ready.');
+        return;
+      }
+      if (err instanceof RazorpayCheckoutError && err.kind === 'failed') {
+        setPaymentState('FAILED');
+        setEscrowMessage(
+          `${err.message} If money was debited for this failed attempt, your bank usually reverses it automatically within 5–7 business days. Check this booking before paying again.`
+        );
+        await fetchJob(true);
         return;
       }
       setPaymentState('FAILED');
-      if (err.message?.includes('cancelled')) {
-        setEscrowMessage('Payment was cancelled. You can deposit the payment whenever you are ready.');
-      } else {
-        setEscrowMessage(err.response?.data?.error?.message || err.message || 'Payment failed.');
-      }
+      setEscrowMessage(
+        checkoutOpened
+          ? `${serverErrorMessage(err, 'Payment could not be completed.')} Please check this booking before paying again.`
+          : serverErrorMessage(err, 'Payment could not be started. No payment was taken.')
+      );
     } finally {
+      payingRef.current = false;
       setPayingEscrow(false);
     }
   };
@@ -204,8 +354,8 @@ export const JobTrackerPage: React.FC = () => {
     try {
       setUpdating(true);
       setError(null);
-      await api.updateJobWorkStatus(job.id, newWorkStatus);
-      await fetchJob();
+      assertApiSuccess(await api.updateJobWorkStatus(job.id, newWorkStatus), 'Failed to update work status');
+      await fetchJob(true);
     } catch (err: any) {
       setError(err.response?.data?.error?.message || err.message || 'Failed to update work status');
     } finally {
@@ -219,8 +369,8 @@ export const JobTrackerPage: React.FC = () => {
     try {
       setUpdating(true);
       setError(null);
-      await api.confirmJobCompletion(job.id);
-      await fetchJob();
+      assertApiSuccess(await api.confirmJobCompletion(job.id), 'Failed to confirm completion');
+      await fetchJob(true);
     } catch (err: any) {
       setError(err.response?.data?.error?.message || err.message || 'Failed to confirm completion');
     } finally {
@@ -230,18 +380,21 @@ export const JobTrackerPage: React.FC = () => {
 
   // Customer Payment Release (Customer only)
   const handleReleasePayment = async () => {
-    if (!job) return;
-    const fee = Math.round(job.agreedPrice * 0.06);
-    const payout = job.agreedPrice - fee;
-    if (!window.confirm(`Release payment to the professional?\n\nAgreed price: ₹${job.agreedPrice.toLocaleString('en-IN')}\nVaziro fee (6%): ₹${fee.toLocaleString('en-IN')}\nProfessional receives: ₹${payout.toLocaleString('en-IN')}\n\nAfter release, refund is not automatic.`)) return;
+    if (!job || updating) return;
+    const breakdown = fee
+      ? `Agreed price: ₹${job.agreedPrice.toLocaleString('en-IN')}\nVaziro fee (${formatFeePercent(fee.percent)}%): ₹${fee.amount.toLocaleString('en-IN')}\nProfessional receives: ₹${fee.net.toLocaleString('en-IN')}`
+      : `Agreed price: ₹${job.agreedPrice.toLocaleString('en-IN')}\nVaziro's platform fee is deducted from the professional payout; the exact fee and net payout are shown on the invoice after release.`;
+    if (!window.confirm(`Release payment to the professional?\n\n${breakdown}\n\nAfter release, a refund is not automatic and would need a dispute review.`)) return;
     try {
       setUpdating(true);
       setError(null);
-      await api.releasePayment(job.id);
-      await fetchJob();
+      const res = await api.releasePayment(job.id);
+      assertApiSuccess(res, 'Failed to release payment');
+      await fetchJob(true);
       setReviewModal(true); // Open review dialogue upon payment release
     } catch (err: any) {
-      setError(err.response?.data?.error?.message || err.message || 'Failed to release payment');
+      setError(serverErrorMessage(err, 'Failed to release payment'));
+      await fetchJob(true);
     } finally {
       setUpdating(false);
     }
@@ -252,10 +405,9 @@ export const JobTrackerPage: React.FC = () => {
     try {
       setCallLoading(true);
       const res = await api.initiateMaskedCall(job.id);
-      if (res.data?.data) {
-        setCallSession(res.data.data);
-        setCallModal(true);
-      }
+      const data = assertApiSuccess<any>(res, 'Could not initiate masked call bridge.');
+      setCallSession(data);
+      setCallModal(true);
     } catch (err: any) {
       alert('Could not initiate masked call bridge.');
     } finally {
@@ -268,9 +420,9 @@ export const JobTrackerPage: React.FC = () => {
     if (!job) return;
     try {
       setSubmittingDispute(true);
-      await api.raiseJobDispute(job.id, disputeReason, disputeDesc);
+      assertApiSuccess(await api.raiseJobDispute(job.id, disputeReason, disputeDesc), 'Failed to submit dispute');
       setDisputeModal(false);
-      await fetchJob();
+      await fetchJob(true);
     } catch (err: any) {
       alert('Failed to submit dispute: ' + (err.response?.data?.error?.message || err.message));
     } finally {
@@ -283,13 +435,12 @@ export const JobTrackerPage: React.FC = () => {
     if (!job) return;
     try {
       setSubmittingReview(true);
-      await api.createReview({
-        jobId: job.id,
-        rating: reviewRating,
-        comment: reviewComment,
-      });
+      assertApiSuccess(
+        await api.createReview({ jobId: job.id, rating: reviewRating, comment: reviewComment }),
+        'Failed to submit review'
+      );
       setReviewModal(false);
-      await fetchJob();
+      await fetchJob(true);
     } catch (err: any) {
       alert('Failed to submit review: ' + (err.response?.data?.error?.message || err.message));
     } finally {
@@ -298,15 +449,22 @@ export const JobTrackerPage: React.FC = () => {
   };
 
   const handleViewInvoice = async () => {
-    if (!job) return;
+    if (!job || invoiceLoading) return;
     try {
+      setInvoiceLoading(true);
+      setInvoiceError(null);
       const res = await api.getInvoice(job.id);
-      if (res.data?.data) {
-        setInvoiceData(res.data.data);
-        setInvoiceModal(true);
+      const data = assertApiSuccess<any>(res, 'Invoice could not be loaded.');
+      if (!data?.invoice) {
+        setInvoiceError('No invoice has been issued for this booking yet. It is issued when the payment is released.');
+        return;
       }
-    } catch (err) {
-      alert('Invoice will be available once payment is released.');
+      setInvoiceData(data);
+      setInvoiceModal(true);
+    } catch (err: any) {
+      setInvoiceError(serverErrorMessage(err, 'Invoice could not be loaded. Please try again.'));
+    } finally {
+      setInvoiceLoading(false);
     }
   };
 
@@ -343,7 +501,7 @@ export const JobTrackerPage: React.FC = () => {
         <h2 className="text-xl font-bold text-gray-900">Booking could not be loaded</h2>
         <p className="mt-2 text-sm text-gray-600">{error || 'This booking may not exist, or you may not have access to it.'}</p>
         <div className="mt-4 flex justify-center gap-4">
-          <button type="button" onClick={fetchJob} className="font-semibold text-emerald-700 hover:underline">Try again</button>
+          <button type="button" onClick={() => fetchJob()} className="font-semibold text-emerald-700 hover:underline">Try again</button>
           <Link to="/dashboard" className="font-semibold text-emerald-600 hover:underline">Return to dashboard →</Link>
         </div>
       </div>
@@ -430,7 +588,7 @@ export const JobTrackerPage: React.FC = () => {
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-gray-100 px-4 text-sm font-semibold text-gray-800 transition hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
             <FileText className="w-4 h-4 text-gray-600" />
-            Invoice
+            {invoiceLoading ? 'Loading invoice…' : 'Invoice'}
           </button>
 
           {!isDisputed && currentPaymentStatus !== 'RELEASED' && (
@@ -448,6 +606,12 @@ export const JobTrackerPage: React.FC = () => {
       {error && (
         <div className="mb-6 p-4 bg-red-50 border-l-4 border-red-500 rounded text-red-700 text-sm">
           {error}
+        </div>
+      )}
+
+      {invoiceError && (
+        <div role="alert" className="mb-6 p-4 bg-amber-50 border border-amber-300 rounded-2xl text-amber-900 text-xs font-semibold">
+          {invoiceError}
         </div>
       )}
 
@@ -503,13 +667,13 @@ export const JobTrackerPage: React.FC = () => {
                 <p className="text-xs text-slate-300 mt-1">
                   {currentPaymentStatus === 'RELEASED'
                     ? 'Payment has been released and transferred to the professional.'
-                    : '₹' + job.agreedPrice.toLocaleString('en-IN') + ' is held by Vaziro. It is released only after you confirm the work is done.'}
+                    : '₹' + Number(capturedPayment?.amount ?? job.agreedPrice).toLocaleString('en-IN') + ' is held by Vaziro. It is released only after you confirm the work is done.'}
                 </p>
               </div>
             </div>
             <div className="bg-white/10 backdrop-blur-sm rounded-xl px-4 py-2.5 border border-white/10 text-right shrink-0">
               <span className="text-[10px] uppercase tracking-wider text-emerald-300 font-semibold block">Amount held</span>
-              <span className="text-xl font-black text-white">₹{job.agreedPrice.toLocaleString('en-IN')}</span>
+              <span className="text-xl font-black text-white">₹{Number(capturedPayment?.amount ?? job.agreedPrice).toLocaleString('en-IN')}</span>
             </div>
           </div>
         </div>
@@ -536,24 +700,43 @@ export const JobTrackerPage: React.FC = () => {
               </div>
             </div>
 
-            <button
-              onClick={handleDepositEscrow}
-              disabled={payingEscrow || paymentState === 'VERIFYING'}
-              className="w-full sm:w-auto shrink-0 bg-black hover:bg-neutral-800 active:scale-95 text-white font-black text-xs px-6 py-3.5 rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 border border-black cursor-pointer"
-            >
-              <CreditCard className="w-4 h-4 text-emerald-400" />
-              {paymentState === 'CREATING'
-                ? 'Creating secure payment...'
-                : paymentState === 'PROCESSING'
-                ? 'Processing payment...'
-                : paymentState === 'VERIFYING'
-                ? 'Confirming payment — do not pay again'
-                : paymentState === 'SUCCESS'
-                ? 'Payment Successful'
-                : paymentState === 'FAILED'
-                ? 'Payment Failed — Retry'
-                : `Pay ₹${job.agreedPrice.toLocaleString('en-IN')} with Razorpay`}
-            </button>
+            {pendingPayment?.stage === 'paid_unverified' || paymentState === 'VERIFYING' ? (
+              <div className="w-full sm:w-auto shrink-0 space-y-2">
+                <button
+                  type="button"
+                  onClick={handleCheckPendingPayment}
+                  disabled={checkingPayment}
+                  className="w-full bg-black hover:bg-neutral-800 text-white font-black text-xs px-6 py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2 border border-black cursor-pointer disabled:opacity-60"
+                >
+                  <CreditCard className="w-4 h-4 text-emerald-400" />
+                  {checkingPayment ? 'Checking payment status…' : 'Check payment status — do not pay again'}
+                </button>
+                {pendingPayment?.paymentId && (
+                  <p className="text-[11px] font-semibold text-amber-900">
+                    Payment reference: <span className="font-mono select-all">{pendingPayment.paymentId}</span>
+                  </p>
+                )}
+              </div>
+            ) : (
+              <button
+                onClick={handleDepositEscrow}
+                disabled={payingEscrow}
+                className="w-full sm:w-auto shrink-0 bg-black hover:bg-neutral-800 active:scale-95 text-white font-black text-xs px-6 py-3.5 rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 border border-black cursor-pointer disabled:opacity-60"
+              >
+                <CreditCard className="w-4 h-4 text-emerald-400" />
+                {paymentState === 'CREATING'
+                  ? 'Creating secure payment...'
+                  : paymentState === 'PROCESSING'
+                  ? 'Processing payment...'
+                  : paymentState === 'SUCCESS'
+                  ? 'Payment Successful'
+                  : paymentState === 'FAILED'
+                  ? 'Try payment again'
+                  : pendingPayment
+                  ? `Resume payment of ₹${job.agreedPrice.toLocaleString('en-IN')}`
+                  : `Pay ₹${job.agreedPrice.toLocaleString('en-IN')} with Razorpay`}
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -918,7 +1101,7 @@ export const JobTrackerPage: React.FC = () => {
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-200">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-base font-bold text-gray-900">Report a problem / request refund</h3>
-              <button onClick={() => setDisputeModal(false)} className="cursor-pointer"><X className="w-5 h-5 text-gray-400" /></button>
+              <button type="button" disabled={submittingDispute} onClick={() => setDisputeModal(false)} className="cursor-pointer disabled:opacity-50" aria-label="Close"><X className="w-5 h-5 text-gray-400" /></button>
             </div>
             <form onSubmit={handleSubmitDispute} className="space-y-3">
               <div>
@@ -951,8 +1134,9 @@ export const JobTrackerPage: React.FC = () => {
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
+                  disabled={submittingDispute}
                   onClick={() => setDisputeModal(false)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-xs font-semibold cursor-pointer"
+                  className="px-4 py-2 border border-gray-300 rounded-lg text-xs font-semibold cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -1047,12 +1231,18 @@ export const JobTrackerPage: React.FC = () => {
                 <div>
                   <span className="text-gray-400 font-semibold block text-[10px]">ISSUED BY</span>
                   <span className="font-bold text-gray-900">Proanta Technologies Private Limited</span>
-                  <p className="text-[11px] text-gray-500">vaziro.in</p>
+                  <p className="text-[11px] text-gray-500">vaziro.in{invoiceData.invoice.gstinPlatform ? ` · GSTIN ${invoiceData.invoice.gstinPlatform}` : ''}</p>
+                  {(invoiceData.jobSummary?.customerName || invoiceData.jobSummary?.professionalName) && (
+                    <p className="text-[11px] text-gray-500">
+                      {invoiceData.jobSummary.customerName ? `Customer: ${invoiceData.jobSummary.customerName}` : ''}
+                      {invoiceData.jobSummary.professionalName ? ` · Professional: ${invoiceData.jobSummary.professionalName}` : ''}
+                    </p>
+                  )}
                 </div>
                 <div>
                   <span className="text-gray-400 font-semibold block text-[10px]">JOB REFERENCE</span>
                   <span className="font-bold text-gray-900">Booking #{job.id.substring(0, 8)}</span>
-                  <p className="text-[11px] text-gray-500">Date: {new Date(invoiceData.invoice.invoiceDate).toLocaleDateString('en-IN')}</p>
+                  <p className="text-[11px] text-gray-500">Date: {invoiceData.invoice.invoiceDate ? new Date(invoiceData.invoice.invoiceDate).toLocaleDateString('en-IN') : '—'} · Status: {invoiceData.invoice.status || '—'}</p>
                 </div>
               </div>
 
@@ -1069,9 +1259,9 @@ export const JobTrackerPage: React.FC = () => {
                   {invoiceData.invoice.items?.map((item: any) => (
                     <tr key={item.id} className="border-t border-gray-100">
                       <td className="p-2.5">{item.description}</td>
-                      <td className="p-2.5 text-right">₹{item.unitPrice}</td>
-                      <td className="p-2.5 text-right">18%</td>
-                      <td className="p-2.5 text-right font-bold">₹{item.amount}</td>
+                      <td className="p-2.5 text-right">₹{Number(item.unitPrice ?? 0).toLocaleString('en-IN')}</td>
+                      <td className="p-2.5 text-right">{item.taxRate != null ? `${item.taxRate}%` : '—'}</td>
+                      <td className="p-2.5 text-right font-bold">₹{Number(item.amount ?? 0).toLocaleString('en-IN')}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1079,21 +1269,36 @@ export const JobTrackerPage: React.FC = () => {
 
               <div className="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 text-xs space-y-1">
                 <div className="flex justify-between">
-                  <span>Taxable Platform Fee (6%):</span>
-                  <span>₹{invoiceData.invoice.taxableAmount}</span>
+                  <span>Taxable platform fee:</span>
+                  <span>₹{Number(invoiceData.invoice.taxableAmount ?? 0).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-gray-500">
-                  <span>CGST (9%):</span>
-                  <span>₹{invoiceData.invoice.cgstAmount}</span>
+                  <span>CGST:</span>
+                  <span>₹{Number(invoiceData.invoice.cgstAmount ?? 0).toLocaleString('en-IN')}</span>
                 </div>
                 <div className="flex justify-between text-gray-500">
-                  <span>SGST (9%):</span>
-                  <span>₹{invoiceData.invoice.sgstAmount}</span>
+                  <span>SGST:</span>
+                  <span>₹{Number(invoiceData.invoice.sgstAmount ?? 0).toLocaleString('en-IN')}</span>
                 </div>
+                {Number(invoiceData.invoice.igstAmount) > 0 && (
+                  <div className="flex justify-between text-gray-500">
+                    <span>IGST:</span>
+                    <span>₹{Number(invoiceData.invoice.igstAmount).toLocaleString('en-IN')}</span>
+                  </div>
+                )}
                 <div className="flex justify-between font-extrabold text-emerald-950 pt-1 border-t border-emerald-200">
-                  <span>Total Platform Invoice:</span>
-                  <span>₹{invoiceData.invoice.taxableAmount + invoiceData.invoice.cgstAmount + invoiceData.invoice.sgstAmount}</span>
+                  <span>Platform fee + GST:</span>
+                  <span>₹{(Number(invoiceData.invoice.taxableAmount ?? 0) + Number(invoiceData.invoice.cgstAmount ?? 0) + Number(invoiceData.invoice.sgstAmount ?? 0) + Number(invoiceData.invoice.igstAmount ?? 0)).toLocaleString('en-IN')}</span>
                 </div>
+                {invoiceData.jobSummary?.finalPrice != null && (
+                  <div className="flex justify-between text-gray-600">
+                    <span>Job amount:</span>
+                    <span>₹{Number(invoiceData.jobSummary.finalPrice).toLocaleString('en-IN')}</span>
+                  </div>
+                )}
+                <p className="text-[11px] text-gray-500 pt-1">
+                  This invoice covers Vaziro's platform fee. The professional's own service invoice, if any, is separate.
+                </p>
               </div>
             </div>
 
