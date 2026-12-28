@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ConsentChoices, makeConsent } from './ConsentChoices';
+import { GoogleSignInButton } from './GoogleSignInButton';
 import {
   X,
   Loader2,
@@ -338,6 +339,7 @@ export const PhoneOtpModal: React.FC = () => {
           phone: `+91${cleanMobile}`,
           msg91Token,
           role: selectedRole,
+          purpose: 'signup',
         });
         const signupToken = verifyRes.data?.data?.signupToken;
         if (!signupToken) {
@@ -535,6 +537,7 @@ export const PhoneOtpModal: React.FC = () => {
         phone: formatted,
         msg91Token,
         role: selectedRole,
+        purpose: 'login',
       });
 
       if (data?.isNewUser) {
@@ -738,6 +741,9 @@ export const PhoneOtpModal: React.FC = () => {
               )}
             </button>
 
+            <div className="flex items-center gap-3 text-xs font-semibold text-[#8b928c]"><span className="h-px flex-1 bg-[#e7e8df]" />or<span className="h-px flex-1 bg-[#e7e8df]" /></div>
+            <GoogleSignInButton role="LOGIN" label="Continue with Google" />
+
             {/* Alternative OTP Login Trigger */}
             <div className="border-t border-[#e7e8df] pt-3 text-center">
               <button
@@ -935,6 +941,9 @@ export const PhoneOtpModal: React.FC = () => {
                   <span>Verify & Create Account</span>
                 )}
               </button>
+              <div className="flex items-center gap-3 text-xs font-semibold text-[#8b928c]"><span className="h-px flex-1 bg-[#e7e8df]" />or<span className="h-px flex-1 bg-[#e7e8df]" /></div>
+              <GoogleSignInButton disabled={!termsAccepted} marketingConsent={marketingConsent} role={selectedRole} label={selectedRole === 'PROFESSIONAL' ? 'Sign up with Google as a Professional' : 'Sign up with Google as a Customer'} />
+              {!termsAccepted && <p className="text-center text-xs text-[#737c73]">Tick the required consent box to use Google sign-up.</p>}
             </form>
           ) : (
             /* OTP VERIFICATION VIEW FOR SIGNUP */

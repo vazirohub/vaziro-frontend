@@ -63,7 +63,7 @@ export const FeaturedProfessionals: React.FC<{ category?: string; serviceName?: 
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <div className="font-extrabold text-sm text-emerald-950">Escrow milestone protection</div>
+              <div className="font-extrabold text-sm text-emerald-950">Milestone payment protection</div>
               <div className="text-xs text-emerald-800">You only release payment once you inspect and approve the completed service.</div>
             </div>
           </div>

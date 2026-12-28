@@ -20,7 +20,7 @@ export const WhyChooseVaziro: React.FC = () => {
     },
     {
       feature: 'Payment Security & Protection',
-      vaziro: 'Escrow milestone protection. Funds released only after you approve quality.',
+      vaziro: 'Milestone payment protection. Funds released only after you approve quality.',
       traditional: 'Advance cash or UPI payments with zero refund recourse if they leave.',
     },
     {
@@ -30,7 +30,7 @@ export const WhyChooseVaziro: React.FC = () => {
     },
     {
       feature: 'Replacement & Dispute Support',
-      vaziro: '24/7 Support with Isha AI assistance & guaranteed milestone dispute resolution.',
+      vaziro: 'Support with Isha AI assistance & milestone dispute support.',
       traditional: 'Brokers often become unreachable after receiving their upfront commission.',
     },
   ];

@@ -62,7 +62,7 @@ export const TermsPage: React.FC = () => (
     <PolicySection title="4. Prices, credits and payments">
       <PolicyList
         items={[
-          'Prices are shown in Indian rupees (₹). The total amount payable, including any platform fee, tax or other charge that applies, must be shown before payment. There should be no hidden charge added after confirmation.',
+          'Prices are shown in Indian rupees (₹). Vaziro charges no placement commission. On a milestone payment released through Vaziro, a 6% platform fee is deducted from the professional payout; the fee and net payout are shown before release. Application credits/plans for professionals are separate.',
           'Professionals may buy platform credits to respond to customer requirements. Credits are for use on Vaziro only; they are not cash, a bank deposit or an investment, and they cannot be transferred or encashed except where the Refund Policy or law requires.',
           'Where milestone payment is offered, money paid through Vaziro is released according to the milestone and confirmation process shown for that job. Do not mark work complete until it is actually complete.',
           'Payments are processed through the payment method shown at checkout. Never share card PIN, CVV, net-banking password or OTP with Vaziro staff, a customer or a professional.',
