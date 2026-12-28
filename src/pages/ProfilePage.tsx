@@ -109,6 +109,7 @@ export const ProfilePage: React.FC = () => {
 
   // UI States
   const [isSaving, setIsSaving] = useState(false);
+  const [profileLoaded, setProfileLoaded] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -220,6 +221,8 @@ export const ProfilePage: React.FC = () => {
             setSkillsText(sNames.join(', '));
           }
 
+          setProfileLoaded(true);
+          if (p.serviceAreas?.[0]?.area?.city?.name) setCity(p.serviceAreas[0].area.city.name);
           if (p.profileStrength) setStrength(p.profileStrength);
           if (p.trustScore) setTrust(p.trustScore);
         }
@@ -493,6 +496,8 @@ export const ProfilePage: React.FC = () => {
   // Save Profile Changes
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isProfessional && !profileLoaded) { setErrorMessage('Your profile is still loading. Please wait a moment and try again.'); return; }
+    if (isProfessional && visibility === 'PUBLIC' && !publicProfileConsent) { setErrorMessage('Please tick the public-profile consent box, or choose Hidden, before saving.'); return; }
     if (isProfessional && activeTab === 'preferences' && visibility === 'PUBLIC' && !publicProfileConsent) {
       setErrorMessage('Please tick the public-profile consent box, or choose Hidden, before saving.');
       return;

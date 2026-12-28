@@ -84,7 +84,9 @@ export const RequirementDetailPage: React.FC = () => {
         const loadedRequirement = reqRes.data.data;
         setRequirement(loadedRequirement);
         setRelatedJob(null);
-        if (user?.id === (loadedRequirement as any).customer?.userId) {
+        const mine = user?.roles?.includes('CUSTOMER') ? await api.getMyRequirements().catch(()=>null) : null;
+        const isMine = mine?.data?.data?.some((r:any)=>r.id===loadedRequirement.id);
+        if (isMine) { (loadedRequirement as any).customer = { ...(loadedRequirement as any).customer, userId: user?.id }; setRequirement({...loadedRequirement});
           const jobsRes = await api.getMyJobs().catch(() => null);
           const matchingJob = jobsRes?.data?.data?.find((job) => job.requirementId === loadedRequirement.id);
           setRelatedJob(matchingJob || null);

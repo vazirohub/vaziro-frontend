@@ -56,6 +56,7 @@ app.get('/sitemap.xml', async (req, res) => {
   res.send(xml);
 });
 
+app.get(['/services','/services/'], (req,res)=>res.redirect(302,'/professionals'));
 // Serve static assets from dist. Only content-hashed build assets get
 // long-term immutable caching; unhashed files (robots.txt, sitemap.xml,
 // logos, videos) must stay refreshable.
@@ -68,6 +69,7 @@ app.use(
       } else if (/\.(html|xml|txt|webmanifest)$/.test(filePath) || /[/\\]sw\.js$/.test(filePath)) {
         // PWA manifest + service worker must always revalidate so updates land.
         res.setHeader('Cache-Control', 'no-cache');
+        if (/\.webmanifest$/.test(filePath)) res.setHeader('Content-Type', 'application/manifest+json');
       } else {
         res.setHeader('Cache-Control', 'public, max-age=86400');
       }
@@ -77,7 +79,13 @@ app.use(
 
 // Fallback for client-side routing with no-cache on HTML so users always get the latest release.
 // API paths and file-like paths get a real 404 instead of the SPA shell (soft-404).
+const KNOWN_ROUTES = new Set([...Object.keys(ROUTE_META), '/dashboard','/profile','/chat','/credits','/admin','/login','/signup','/post-requirement','/requirements','/professionals','/blog','/about','/workflow-preview','/talent','/services','/contact','/privacy-policy','/join-pro','/payment/success','/payment/failed','/auth/google/callback','/verify/callback']);
 app.get('*', async (req, res) => {
+  const cleanPath = req.path.length > 1 ? req.path.replace(/\/+$/, '') : req.path;
+  if (cleanPath === '/services') return res.redirect(302, '/professionals');
+  if (cleanPath === '/contact') return res.redirect(302, '/about');
+  if (cleanPath === '/privacy-policy') return res.redirect(302, '/privacy');
+  if (cleanPath === '/join-pro') return res.redirect(302, '/signup?role=professional');
   if (req.path.startsWith('/api/') || /\.[A-Za-z0-9]{1,10}$/.test(req.path)) {
     return res.status(404).send('Not found');
   }
@@ -87,9 +95,9 @@ app.get('*', async (req, res) => {
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
     let html = fs.readFileSync(indexPath, 'utf8');
-    const canonical = 'https://vaziro.in' + (req.path === '/' ? '/' : req.path);
-    let meta = ROUTE_META[req.path];
-    const proMatch = req.path.match(/^\/professionals\/([^/]+)$/);
+    const canonical = 'https://vaziro.in' + (cleanPath === '/' ? '/' : cleanPath);
+    let meta = ROUTE_META[cleanPath];
+    const proMatch = cleanPath.match(/^\/professionals\/([^/]+)$/);
     if (!meta && proMatch) {
       try {
         const r = await fetch('https://api.vaziro.in/api/professionals/' + encodeURIComponent(proMatch[1]), { signal: AbortSignal.timeout(4000) });
@@ -105,10 +113,11 @@ app.get('*', async (req, res) => {
         }
       } catch (e) { /* fall back to default meta */ }
     }
-    if (/^\/(admin|dashboard|chat|credits|profile|login|signup|payment|verify|jobs)/.test(req.path)) {
+    if (/^\/(admin|dashboard|chat|credits|profile|login|signup|payment|verify|jobs)/.test(cleanPath)) {
       html = html.replace(/(<meta name="robots" content=")[^"]*(")/, '$1noindex, nofollow$2');
     }
-    res.type('html').send(applyMeta(html, meta, canonical));
+    const dynamicKnown = /^\/(professionals|professional|requirements|jobs|services|blog)\/[^/]+$/.test(cleanPath);
+    res.status(KNOWN_ROUTES.has(cleanPath) || dynamicKnown ? 200 : 404).type('html').send(applyMeta(html, meta, canonical));
   } else {
     res.status(503).send('Site is updating, please refresh in a moment.');
   }

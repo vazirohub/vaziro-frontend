@@ -43,7 +43,8 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { initNativeApp } from './utils/nativeApp';
 
 const AppShell: React.FC = () => {
-  const { pathname } = useLocation();
+  const { pathname: rawPathname } = useLocation();
+  const pathname = rawPathname.length > 1 ? rawPathname.replace(/\/+$/, '') : rawPathname;
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -131,6 +132,10 @@ const AppShell: React.FC = () => {
               <Route path="/blog" element={<BlogIndexPage />} />
               <Route path="/blog/:slug" element={<BlogPostPage />} />
               <Route path="/talent" element={<Navigate to="/professionals" replace />} />
+              <Route path="/services" element={<Navigate to="/professionals" replace />} />
+              <Route path="/contact" element={<Navigate to="/about" replace />} />
+              <Route path="/privacy-policy" element={<Navigate to="/privacy" replace />} />
+              <Route path="/join-pro" element={<Navigate to="/signup?role=professional" replace />} />
               <Route path="/professionals/:idOrSlug" element={<PublicProfessionalProfilePage />} />
               <Route path="/professional/:idOrSlug" element={<PublicProfessionalProfilePage />} />
               <Route path="/admin" element={<AdminDashboardPage />} />
