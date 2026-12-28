@@ -211,8 +211,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const logout = () => {
     api.logout().catch(() => {});
     void import('../services/socket').then((m) => m.disconnectSocket()).catch(() => {});
+    if (user?.id) localStorage.removeItem(`vaziro_avatar_${user.id}`);
     localStorage.removeItem('vaziro_token');
     localStorage.removeItem('vaziro_user');
+    localStorage.removeItem('vaziro_last_login_id');
+    localStorage.removeItem('vaziro_pending_requirement_draft');
+    localStorage.removeItem('vaziro_pending_consent');
     setUser(null);
   };
 

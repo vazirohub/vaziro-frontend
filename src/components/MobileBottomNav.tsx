@@ -147,14 +147,14 @@ export const MobileBottomNav: React.FC = () => {
 
             <Link
               to="/dashboard?tab=requests"
-              aria-current={location.pathname === '/dashboard' && location.search.includes('tab=requests') ? 'page' : undefined}
+              aria-current={location.pathname === '/dashboard' ? 'page' : undefined}
               className={`relative flex min-h-[44px] flex-col items-center justify-center text-[10px] sm:text-[11px] transition touch-manipulation active:scale-95 ${
-                location.pathname === '/dashboard' && location.search.includes('tab=requests')
+                location.pathname === '/dashboard'
                   ? 'text-[#0b7a43] font-extrabold'
                   : 'text-neutral-500 hover:text-neutral-900 font-medium'
               }`}
             >
-              {location.pathname === '/dashboard' && location.search.includes('tab=requests') && (
+              {location.pathname === '/dashboard' && (
                 <span className="absolute top-0 w-7 h-0.5 rounded-full bg-[#0b7a43]" />
               )}
               <FileText className="w-5 h-5 mb-0.5 shrink-0" />
@@ -170,7 +170,7 @@ export const MobileBottomNav: React.FC = () => {
               <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border-2 border-white bg-[#0b7a43] text-white shadow-lg transition-transform group-active:scale-90">
                 <PlusCircle className="h-6 w-6 text-white" />
               </div>
-              <span className="mt-0.5 text-neutral-900 font-bold truncate max-w-[62px]">Post</span>
+              <span className="mt-0.5 text-neutral-900 font-bold truncate max-w-[62px]">Request</span>
             </Link>
 
             <Link
@@ -249,7 +249,7 @@ export const MobileBottomNav: React.FC = () => {
               <div className="flex h-11 w-11 sm:h-12 sm:w-12 items-center justify-center rounded-full border-2 border-white bg-[#0b7a43] text-white shadow-lg transition-transform group-active:scale-90">
                 <PlusCircle className="h-6 w-6 text-white" />
               </div>
-              <span className="mt-0.5 text-neutral-900 font-bold truncate max-w-[62px]">Post</span>
+              <span className="mt-0.5 text-neutral-900 font-bold truncate max-w-[62px]">Request</span>
             </Link>
 
             <button

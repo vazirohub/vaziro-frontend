@@ -43,7 +43,13 @@ export const GoogleCallbackPage: React.FC = () => {
         const roles: string[] = data.user.roles || [];
         if (roles.some((r) => ['ADMIN', 'SUPER_ADMIN'].includes(r))) navigate('/admin', { replace: true });
         else if (roles.includes('PROFESSIONAL')) navigate('/profile', { replace: true });
-        else navigate('/dashboard', { replace: true });
+        else {
+          let pendingPublish = false;
+          try { pendingPublish = Boolean(JSON.parse(localStorage.getItem('vaziro_pending_requirement_draft') || 'null')?.pendingPublish); } catch {}
+          if (pendingPublish) navigate('/post-requirement', { replace: true });
+          else if (!data.user.phone) navigate('/profile?addMobile=1', { replace: true });
+          else navigate('/dashboard', { replace: true });
+        }
       })
       .catch((err: any) => {
         setError(err.response?.data?.error?.message || 'Google sign-in failed. Please try again.');

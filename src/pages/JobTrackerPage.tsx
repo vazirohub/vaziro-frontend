@@ -34,10 +34,10 @@ const WORK_STAGES = [
 
 // Financial Escrow Stages (strictly customer-controlled)
 const PAYMENT_STAGES = [
-  { key: 'PAYMENT_PENDING', label: 'Escrow Pending', desc: 'Deposit by customer awaited' },
-  { key: 'PAYMENT_SECURED', label: 'Escrow Secured', desc: 'Safely locked in Vaziro Escrow' },
+  { key: 'PAYMENT_PENDING', label: 'Payment pending', desc: 'Customer deposit awaited' },
+  { key: 'PAYMENT_SECURED', label: 'Held by Vaziro', desc: 'Released after customer confirms' },
   { key: 'READY_FOR_RELEASE', label: 'Ready to pay', desc: 'Customer inspected & approved' },
-  { key: 'RELEASED', label: 'Payment Released', desc: 'Funds transferred to partner' },
+  { key: 'RELEASED', label: 'Payment released', desc: 'Paid to the professional' },
 ];
 
 export const JobTrackerPage: React.FC = () => {
@@ -65,7 +65,7 @@ export const JobTrackerPage: React.FC = () => {
 
   // Review Modal
   const [reviewModal, setReviewModal] = useState(false);
-  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewRating, setReviewRating] = useState(0);
   const [reviewComment, setReviewComment] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
 
@@ -74,7 +74,7 @@ export const JobTrackerPage: React.FC = () => {
   const [invoiceData, setInvoiceData] = useState<any>(null);
 
   // Payment button progression state
-  const [paymentState, setPaymentState] = useState<'IDLE' | 'CREATING' | 'PROCESSING' | 'SUCCESS' | 'FAILED'>('IDLE');
+  const [paymentState, setPaymentState] = useState<'IDLE' | 'CREATING' | 'PROCESSING' | 'VERIFYING' | 'SUCCESS' | 'FAILED'>('IDLE');
 
   const fetchJob = async () => {
     if (!id) return;
@@ -95,12 +95,11 @@ export const JobTrackerPage: React.FC = () => {
     fetchJob();
   }, [id]);
 
-  const isCustomer = Boolean(
-    user?.id === (job?.customer as any)?.userId ||
-    user?.id === (job?.customer as any)?.user ||
-    user?.id === (job?.customer as any)?.id ||
-    user?.roles?.includes('CUSTOMER')
-  );
+  const isCustomer = Boolean(user?.id && (
+    user.id === (job?.customer as any)?.userId ||
+    user.id === (job?.customer as any)?.user?.id ||
+    user.id === (job?.customer as any)?.id
+  ));
 
   const isHiredProfessional = Boolean(
     (job?.professional as any)?.userId === user?.id ||
@@ -112,9 +111,9 @@ export const JobTrackerPage: React.FC = () => {
 
   // Payment protection status
   const currentPaymentStatus = (job?.paymentStatus as string) || (
-    job?.payments?.some((p: any) => p.status === 'COMPLETED' || p.status === 'RELEASED')
+    job?.payments?.some((p: any) => p.status === 'RELEASED')
       ? 'RELEASED'
-      : job?.payments?.some((p: any) => p.status === 'SECURED')
+      : job?.payments?.some((p: any) => p.status === 'SECURED' || p.status === 'COMPLETED')
       ? 'PAYMENT_SECURED'
       : 'PAYMENT_PENDING'
   );
@@ -154,8 +153,8 @@ export const JobTrackerPage: React.FC = () => {
         keyId,
         orderId,
         amount,
-        name: 'Vaziro™ Escrow Deposit',
-        description: `Milestone payment protection for Booking #${job.id.substring(0, 8).toUpperCase()}`,
+        name: 'Vaziro payment protection',
+        description: `Payment protection for Booking #${job.id.substring(0, 8).toUpperCase()}`,
         prefill: {
           name: customerName,
           email,
@@ -178,8 +177,16 @@ export const JobTrackerPage: React.FC = () => {
         navigate(
           `/payment/success?paymentId=${encodeURIComponent(paymentResponse.razorpay_payment_id)}&orderId=${encodeURIComponent(paymentResponse.razorpay_order_id)}&amount=${job.agreedPrice}&jobId=${job.id}&type=job`
         );
+      } else {
+        setPaymentState('VERIFYING');
+        setEscrowMessage('Payment received by Razorpay, but confirmation is pending. Please do not pay again. Refresh this booking after a few minutes or contact support.');
       }
     } catch (err: any) {
+      if (paymentState === 'PROCESSING' && !err.message?.includes('cancelled')) {
+        setPaymentState('VERIFYING');
+        setEscrowMessage('Payment may have been received, but confirmation is pending. Please do not pay again. Refresh this booking after a few minutes or contact support.');
+        return;
+      }
       setPaymentState('FAILED');
       if (err.message?.includes('cancelled')) {
         setEscrowMessage('Payment was cancelled. You can deposit the payment whenever you are ready.');
@@ -224,6 +231,9 @@ export const JobTrackerPage: React.FC = () => {
   // Customer Payment Release (Customer only)
   const handleReleasePayment = async () => {
     if (!job) return;
+    const fee = Math.round(job.agreedPrice * 0.06);
+    const payout = job.agreedPrice - fee;
+    if (!window.confirm(`Release payment to the professional?\n\nAgreed price: ₹${job.agreedPrice.toLocaleString('en-IN')}\nVaziro fee (6%): ₹${fee.toLocaleString('en-IN')}\nProfessional receives: ₹${payout.toLocaleString('en-IN')}\n\nAfter release, refund is not automatic.`)) return;
     try {
       setUpdating(true);
       setError(null);
@@ -330,10 +340,12 @@ export const JobTrackerPage: React.FC = () => {
   if (!job) {
     return (
       <div className="max-w-4xl mx-auto py-16 px-4 text-center">
-        <h2 className="text-xl font-bold text-gray-900">Job Not Found</h2>
-        <Link to="/dashboard" className="mt-4 inline-block text-emerald-600 font-semibold hover:underline">
-          Return to dashboard →
-        </Link>
+        <h2 className="text-xl font-bold text-gray-900">Booking could not be loaded</h2>
+        <p className="mt-2 text-sm text-gray-600">{error || 'This booking may not exist, or you may not have access to it.'}</p>
+        <div className="mt-4 flex justify-center gap-4">
+          <button type="button" onClick={fetchJob} className="font-semibold text-emerald-700 hover:underline">Try again</button>
+          <Link to="/dashboard" className="font-semibold text-emerald-600 hover:underline">Return to dashboard →</Link>
+        </div>
       </div>
     );
   }
@@ -385,13 +397,22 @@ export const JobTrackerPage: React.FC = () => {
 
         {/* Communication & Invoicing Action Bar */}
         <div className="mt-6 pt-6 border-t border-gray-100 flex flex-wrap items-center gap-3">
-          <Link
-            to="/chat"
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                const res = await api.createConversation({ jobId: job.id });
+                const threadId = res.data?.data?.id;
+                navigate(threadId ? `/chat?thread=${encodeURIComponent(threadId)}` : '/chat');
+              } catch {
+                navigate('/chat');
+              }
+            }}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-gray-100 px-4 text-sm font-semibold text-gray-800 transition hover:bg-gray-200"
           >
             <MessageSquare className="w-4 h-4 text-emerald-600" />
             Message professional
-          </Link>
+          </button>
 
           <button
             onClick={handleInitiateCall}
@@ -404,7 +425,9 @@ export const JobTrackerPage: React.FC = () => {
 
           <button
             onClick={handleViewInvoice}
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-gray-100 px-4 text-sm font-semibold text-gray-800 transition hover:bg-gray-200 cursor-pointer"
+            disabled={currentPaymentStatus !== 'RELEASED'}
+            title={currentPaymentStatus !== 'RELEASED' ? 'Invoice is available after payment is released' : 'View invoice'}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-gray-100 px-4 text-sm font-semibold text-gray-800 transition hover:bg-gray-200 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
             <FileText className="w-4 h-4 text-gray-600" />
             Invoice
@@ -450,7 +473,7 @@ export const JobTrackerPage: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-red-800 mt-1 max-w-2xl leading-relaxed">
-                You reported a problem. The ₹{job.agreedPrice.toLocaleString('en-IN')} payment is paused while Vaziro reviews the chat and details from both sides.
+                {isPaymentSecured ? `You reported a problem. The ₹${job.agreedPrice.toLocaleString('en-IN')} payment is paused while Vaziro reviews the chat and details from both sides.` : 'You reported a problem. No payment has been deposited for this booking yet. Vaziro will review the details from both sides.'}
               </p>
               {job.disputeReason && (
                 <div className="mt-2 text-xs text-red-900 font-semibold bg-red-100/70 p-2.5 rounded-xl">
@@ -515,7 +538,7 @@ export const JobTrackerPage: React.FC = () => {
 
             <button
               onClick={handleDepositEscrow}
-              disabled={payingEscrow}
+              disabled={payingEscrow || paymentState === 'VERIFYING'}
               className="w-full sm:w-auto shrink-0 bg-black hover:bg-neutral-800 active:scale-95 text-white font-black text-xs px-6 py-3.5 rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2 border border-black cursor-pointer"
             >
               <CreditCard className="w-4 h-4 text-emerald-400" />
@@ -523,6 +546,8 @@ export const JobTrackerPage: React.FC = () => {
                 ? 'Creating secure payment...'
                 : paymentState === 'PROCESSING'
                 ? 'Processing payment...'
+                : paymentState === 'VERIFYING'
+                ? 'Confirming payment — do not pay again'
                 : paymentState === 'SUCCESS'
                 ? 'Payment Successful'
                 : paymentState === 'FAILED'
@@ -534,7 +559,7 @@ export const JobTrackerPage: React.FC = () => {
       )}
 
       {/* CUSTOMER ACTION 2: WORK COMPLETION INSPECTION & CONFIRMATION */}
-      {isCustomer && currentWorkStatus === 'WORK_COMPLETED' && currentPaymentStatus !== 'RELEASED' && !isDisputed && (
+      {isCustomer && currentWorkStatus === 'WORK_COMPLETED' && currentPaymentStatus !== 'RELEASED' && !isDisputed && (!job.paymentProtectionEnabled || isPaymentSecured) && (
         <div className="bg-emerald-50/80 border-2 border-emerald-500 rounded-2xl p-6 sm:p-7 shadow-md mb-8 ring-4 ring-emerald-500/10">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="flex items-start gap-4">
@@ -609,6 +634,16 @@ export const JobTrackerPage: React.FC = () => {
             <CheckCircle2 className="w-4 h-4" />
             Release ₹{job.agreedPrice.toLocaleString('en-IN')}
           </button>
+        </div>
+      )}
+
+      {isCustomer && currentPaymentStatus === 'RELEASED' && (
+        <div className="mb-8 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-base font-extrabold text-gray-900">How was the service?</h3>
+            <p className="text-xs text-gray-600 mt-1">Your review helps other customers choose well.</p>
+          </div>
+          <button type="button" onClick={() => setReviewModal(true)} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 text-sm font-bold text-white hover:bg-emerald-700">Write a review</button>
         </div>
       )}
 
@@ -743,13 +778,13 @@ export const JobTrackerPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-gray-900">Escrow Payment Protection Milestones</h2>
+              <h2 className="text-lg font-bold text-gray-900">Payment progress</h2>
               <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                 Customer Authorized
               </span>
             </div>
             <p className="text-xs text-gray-500 mt-0.5">
-              Escrow funds cannot be released by the professional. Releasing payment is strictly gated by customer confirmation.
+              Vaziro holds the payment until you confirm the work is done, or a problem is resolved under the Refund Policy.
             </p>
           </div>
 
@@ -802,14 +837,14 @@ export const JobTrackerPage: React.FC = () => {
         <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 flex items-start gap-3">
           <Lock className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
           <div>
-            <strong>Vaziro Escrow Safety Guarantee:</strong>
+            <strong>Payment protection:</strong>
             {isHiredProfessional ? (
               <span className="ml-1">
                 Your payment of ₹{job.agreedPrice.toLocaleString('en-IN')} is held safely by Vaziro. Once the customer confirms the work is done, it is released to your bank account.
               </span>
             ) : (
               <span className="ml-1">
-                You maintain complete control of your funds. Never pay the professional directly outside the platform. Release payment only after inspecting the finished service.
+                Release payment only after checking the finished service. If there is a problem, report it before releasing.
               </span>
             )}
           </div>
@@ -882,30 +917,33 @@ export const JobTrackerPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-gray-200">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-base font-bold text-gray-900">Report Issue / Raise Dispute</h3>
+              <h3 className="text-base font-bold text-gray-900">Report a problem / request refund</h3>
               <button onClick={() => setDisputeModal(false)} className="cursor-pointer"><X className="w-5 h-5 text-gray-400" /></button>
             </div>
             <form onSubmit={handleSubmitDispute} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Reason for Dispute</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">What happened?</label>
                 <select
                   value={disputeReason}
                   onChange={(e) => setDisputeReason(e.target.value)}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs"
                 >
+                  <option value="Cancel booking / request refund">Cancel booking / request refund</option>
                   <option value="Work not completed">Work not completed / Incomplete</option>
                   <option value="Quality not as expected">Service quality not as expected</option>
                   <option value="Professional did not arrive">Professional did not arrive</option>
                   <option value="Unprofessional behavior">Unprofessional conduct</option>
+                  <option value="Change of plan">Change of plan</option>
+                  <option value="Refund requested">Refund requested</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Detailed Explanation</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Details and what you want</label>
                 <textarea
                   rows={4}
                   value={disputeDesc}
                   onChange={(e) => setDisputeDesc(e.target.value)}
-                  placeholder="Tell us what happened. Vaziro support will review it and pause the payment while checking..."
+                  placeholder="Tell us what happened and what you want: refund, partial refund, or the professional to redo the work."
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs"
                   required
                 />
@@ -923,7 +961,7 @@ export const JobTrackerPage: React.FC = () => {
                   disabled={submittingDispute}
                   className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold cursor-pointer"
                 >
-                  {submittingDispute ? 'Submitting...' : 'Submit Formal Dispute'}
+                  {submittingDispute ? 'Sending...' : 'Send to Vaziro'}
                 </button>
               </div>
             </form>
@@ -959,14 +997,13 @@ export const JobTrackerPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Feedback Comments</label>
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Feedback (optional)</label>
                 <textarea
                   rows={3}
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
                   placeholder="How was the punctuality, hygiene, and work quality?"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs"
-                  required
                 />
               </div>
 
@@ -980,10 +1017,10 @@ export const JobTrackerPage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  disabled={submittingReview}
+                  disabled={submittingReview || reviewRating === 0}
                   className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold cursor-pointer"
                 >
-                  {submittingReview ? 'Publishing...' : 'Publish Verified Review'}
+                  {submittingReview ? 'Saving...' : 'Save review'}
                 </button>
               </div>
             </form>
@@ -1010,7 +1047,7 @@ export const JobTrackerPage: React.FC = () => {
                 <div>
                   <span className="text-gray-400 font-semibold block text-[10px]">ISSUED BY</span>
                   <span className="font-bold text-gray-900">Proanta Technologies Private Limited</span>
-                  <p className="text-[11px] text-gray-500">vaziro.in • GSTIN: 29AABCP1234F1Z9</p>
+                  <p className="text-[11px] text-gray-500">vaziro.in</p>
                 </div>
                 <div>
                   <span className="text-gray-400 font-semibold block text-[10px]">JOB REFERENCE</span>
