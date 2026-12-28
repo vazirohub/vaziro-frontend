@@ -28,6 +28,7 @@ const PublicProfessionalProfilePage = React.lazy(() => import('./pages/PublicPro
 const BrowseProfessionalsPage = React.lazy(() => import('./pages/BrowseProfessionalsPage').then((m) => ({ default: m.BrowseProfessionalsPage })));
 import { ScrollToTop } from './components/ScrollToTop';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { PwaInstallCard } from './components/PwaInstallCard';
 const PhoneOtpModal = React.lazy(() => import('./components/PhoneOtpModal').then((m) => ({ default: m.PhoneOtpModal })));
 const IshaChatWidget = React.lazy(() => import('./components/IshaChatWidget').then((m) => ({ default: m.IshaChatWidget })));
 const WorkflowPreviewPage = React.lazy(() => import('./pages/WorkflowPreviewPage').then((m) => ({ default: m.WorkflowPreviewPage })));
@@ -149,6 +150,7 @@ const AppShell: React.FC = () => {
       <Footer />
       <Suspense fallback={null}><PhoneOtpModal /></Suspense>
       <MobileBottomNav />
+      <PwaInstallCard />
       <Suspense fallback={null}><IshaChatWidget /></Suspense>
     </div>
   );
