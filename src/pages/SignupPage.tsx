@@ -316,7 +316,7 @@ export const SignupPage: React.FC = () => {
           <p className="mt-2 text-sm leading-5 text-[#737c73]">
             {signupStep === 'VERIFY_OTP'
               ? 'Enter the 6-digit code to verify your contact and complete registration.'
-              : 'Join India’s trusted services marketplace as a Customer or Verified Professional'}
+              : 'Post work, compare prices, or offer your services'}
           </p>
         </div>
 
