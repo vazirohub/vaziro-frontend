@@ -16,6 +16,7 @@ import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
 import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { ConsentChoices, makeConsent } from '../components/ConsentChoices';
+import { sendMsg91Otp, verifyMsg91Otp, extractMsg91AccessToken } from '../utils/msg91';
 
 export const SignupPage: React.FC = () => {
   const { user, register } = useAuth();
@@ -148,12 +149,9 @@ export const SignupPage: React.FC = () => {
         }
       } else {
         const cleanDigits = mobile.replace(/\D/g, '').slice(-10);
-        const res = await api.sendOtp(`+91${cleanDigits}`, 'signup');
-        setSuccessMessage(`A 6-digit verification code has been dispatched to +91 ${cleanDigits}.`);
-        setCountdown(res.data?.data?.cooldownSeconds || 30);
-        if (res.data?.data?.devOtp) {
-          setDevOtpHint(res.data.data.devOtp);
-        }
+        await sendMsg91Otp(cleanDigits);
+        setSuccessMessage(`A verification code has been sent to +91 ${cleanDigits}.`);
+        setCountdown(30);
       }
     } catch (err: any) {
       const msg = err.response?.data?.error?.message || err.message || 'Failed to dispatch verification code.';
@@ -190,11 +188,11 @@ export const SignupPage: React.FC = () => {
         return;
       }
 
-      // Transition to OTP step and send default Email OTP
+      // Transition to OTP step; mobile first, email remains available.
       setSignupStep('VERIFY_OTP');
-      setVerifyChannel('EMAIL');
+      setVerifyChannel('MOBILE');
       setOtpDigits(['', '', '', '', '', '']);
-      await sendVerificationOtp('EMAIL');
+      await sendVerificationOtp('MOBILE');
     } catch (err: any) {
       setErrorMessage(err.response?.data?.error?.message || err.message || 'Could not verify account availability.');
     } finally {
@@ -217,6 +215,21 @@ export const SignupPage: React.FC = () => {
       setIsLoading(true);
       const cleanDigits = mobile.replace(/\D/g, '').slice(-10);
 
+      let signupToken: string | undefined;
+      if (verifyChannel === 'MOBILE') {
+        const widgetResult = await verifyMsg91Otp(fullCode);
+        const msg91Token = extractMsg91AccessToken(widgetResult);
+        if (!msg91Token) throw new Error('OTP verified but session token missing. Please request a new OTP.');
+        const verifyRes = await api.verifyOtp({
+          mobile: `+91${cleanDigits}`,
+          phone: `+91${cleanDigits}`,
+          msg91Token,
+          role,
+          purpose: 'signup',
+        });
+        signupToken = verifyRes.data?.data?.signupToken;
+        if (!signupToken) throw new Error('An account with this mobile number already exists. Please sign in.');
+      }
       await register({
         name: name.trim(),
         email: email.trim().toLowerCase(),
@@ -224,7 +237,7 @@ export const SignupPage: React.FC = () => {
         password,
         role,
         verificationChannel: verifyChannel,
-        otpCode: fullCode,
+        ...(verifyChannel === 'MOBILE' ? { signupToken } : { otpCode: fullCode }),
         consent: makeConsent(termsAccepted, marketingConsent, 'signup-page'),
       });
 
@@ -388,6 +401,7 @@ export const SignupPage: React.FC = () => {
               serviceLabel={<>I agree to the <Link to="/terms" className="font-semibold text-[#40583d] underline">Terms & Conditions</Link> and consent to Vaziro processing my name, contact and account data to create and secure my account, verify me, and provide matching, quotations, jobs and support. I can withdraw consent as explained in the</>}
             />
             <GoogleSignInButton disabled={!termsAccepted} marketingConsent={marketingConsent} role={role} label={role === 'PROFESSIONAL' ? 'Continue with Google' : 'Continue with Google'} />
+            {!termsAccepted && <p className="mt-2 text-center text-xs text-neutral-500">Tick the consent box above to continue with Google.</p>}
             <div className="flex items-center gap-3" aria-hidden="true"><span className="h-px flex-1 bg-[#e7e8df]" /><span className="text-xs font-semibold uppercase tracking-wide text-[#8b928c]">or sign up with details</span><span className="h-px flex-1 bg-[#e7e8df]" /></div>
 
             {/* Full Name */}

@@ -44,7 +44,14 @@ export const CreditsWalletPage: React.FC = () => {
   const [purchasingPlan, setPurchasingPlan] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
+  const isProfessional = user?.roles?.includes('PROFESSIONAL');
+  const isAdmin = user?.roles?.some((r) => ['ADMIN', 'SUPER_ADMIN'].includes(r));
+
   const fetchData = async () => {
+    if (!isAuthenticated || (!isProfessional && !isAdmin)) {
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const [walletRes, plansRes, batchesRes, ledgerRes, txRes] = await Promise.all([
@@ -79,7 +86,8 @@ export const CreditsWalletPage: React.FC = () => {
 
   useEffect(() => {
     fetchData();
-  }, [isAuthenticated]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, user?.id]);
 
   const handlePurchase = async (plan: ProfessionalPlan) => {
     if (!isAuthenticated) {
@@ -125,6 +133,8 @@ export const CreditsWalletPage: React.FC = () => {
         navigate(
           `/payment/success?paymentId=${encodeURIComponent(paymentResponse.razorpay_payment_id)}&orderId=${encodeURIComponent(paymentResponse.razorpay_order_id)}&amount=${plan.price}&planName=${encodeURIComponent(plan.name)}&type=credits`
         );
+      } else {
+        setMessage('Payment received by Razorpay, but confirmation is pending. Please do not pay again; check your credits after a few minutes or contact support.');
       }
     } catch (err: any) {
       if (err.message?.includes('cancelled')) {
@@ -174,9 +184,6 @@ export const CreditsWalletPage: React.FC = () => {
     );
   }
 
-  const isProfessional = user?.roles?.includes('PROFESSIONAL');
-  const isAdmin = user?.roles?.some((r) => ['ADMIN', 'SUPER_ADMIN'].includes(r));
-
   // Customers should NEVER see credit wallets, packs, or pricing
   if (user && !isProfessional && !isAdmin) {
     return (
@@ -189,10 +196,10 @@ export const CreditsWalletPage: React.FC = () => {
             Customer Account
           </span>
           <h1 className="text-2xl font-black text-black tracking-tight mt-3">
-            Posting Requirements is 100% Free
+            Posting a request is free
           </h1>
           <p className="text-xs text-neutral-500 mt-2 leading-relaxed font-medium">
-            Credits are only for <strong>professionals</strong> who send prices. As a customer, posting a request and receiving prices is free.
+            Credits are only for <strong>professionals</strong> who send prices. As a customer, posting a request and receiving prices is free. Optional boost or payment-protection charges apply only if you choose them.
           </p>
         </div>
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -200,13 +207,13 @@ export const CreditsWalletPage: React.FC = () => {
             to="/post-requirement"
             className="w-full sm:w-auto bg-black hover:bg-neutral-800 text-white px-6 py-3.5 rounded-2xl font-bold text-xs uppercase tracking-wider shadow-md transition"
           >
-            Post a Requirement (Free)
+            Post a request — free
           </Link>
           <Link
             to="/dashboard"
             className="w-full sm:w-auto bg-neutral-100 hover:bg-neutral-200 text-neutral-800 px-6 py-3.5 rounded-2xl font-bold text-xs transition"
           >
-            My Dashboard
+            My requests
           </Link>
         </div>
       </div>

@@ -715,7 +715,7 @@ export const Navbar: React.FC = () => {
 
                     {/* Notifications Panel */}
                     {notificationOpen && (
-                      <div className="absolute right-0 mt-2 w-88 rounded-2xl border border-neutral-200 bg-white py-3 text-xs shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
+                      <div className="absolute right-0 mt-2 w-[22rem] rounded-2xl border border-neutral-200 bg-white py-3 text-xs shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-150">
                         <div className="px-4 pb-2.5 border-b border-neutral-100 flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <span className="font-extrabold text-sm text-neutral-900">Notifications</span>
@@ -967,6 +967,30 @@ export const Navbar: React.FC = () => {
 
             </div>
           </div>
+
+          {user && notificationOpen && (
+            <div className="lg:hidden pb-3 pt-1 border-t border-neutral-100">
+              <div className="rounded-2xl border border-neutral-200 bg-white py-3 text-xs shadow-xl">
+                <div className="px-4 pb-2.5 border-b border-neutral-100 flex items-center justify-between">
+                  <span className="font-extrabold text-sm text-neutral-900">Notifications{unreadCount > 0 ? ` (${unreadCount} new)` : ''}</span>
+                  {unreadCount > 0 && <button type="button" onClick={handleMarkAllAsRead} className="text-[11px] font-bold text-[#0b7a43]">Mark all as read</button>}
+                </div>
+                <div className="max-h-80 overflow-y-auto divide-y divide-neutral-50">
+                  {notifications.length === 0 ? (
+                    <p className="px-4 py-6 text-center text-xs text-neutral-500">No notifications yet. We will alert you about prices, bookings and payments.</p>
+                  ) : notifications.map((item) => (
+                    <button type="button" key={item.id} onClick={() => handleNotificationClick(item)} className={`w-full text-left px-4 py-3 flex items-start gap-3 ${!item.isRead ? 'bg-emerald-50/40' : ''}`}>
+                      <div className="mt-0.5 shrink-0">{getNotificationIcon(item.type)}</div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2"><span className="truncate text-xs font-bold text-neutral-900">{item.title}</span><span className="text-[10px] text-neutral-400 shrink-0">{formatRelativeTime(item.createdAt)}</span></div>
+                        <p className="text-[11px] text-neutral-500 line-clamp-2 mt-0.5">{item.message}</p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* ================================================================== */}
           {/* MOBILE QUICK INLINE SEARCH (Expands on Search Icon Click)          */}

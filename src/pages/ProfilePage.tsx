@@ -30,7 +30,7 @@ import { ConsentSettings } from '../components/ConsentSettings';
 import { CONSENT_VERSION } from '../components/ConsentChoices';
 
 export const ProfilePage: React.FC = () => {
-  const { user, isAuthenticated, updateUser, openAuthModal, logout } = useAuth();
+  const { user, isAuthenticated, updateUser, openAuthModal, logout, isLoading: authLoading } = useAuth();
 
   const isProfessional = user?.roles?.includes('PROFESSIONAL');
   const isAdmin = user?.roles?.some((r) => ['ADMIN', 'SUPER_ADMIN'].includes(r));
@@ -232,6 +232,10 @@ export const ProfilePage: React.FC = () => {
     }
   }, [user, isProfessional]);
 
+  if (authLoading && !user) {
+    return <div className="flex min-h-[70vh] items-center justify-center p-4 text-sm font-semibold text-neutral-600">Loading your account…</div>;
+  }
+
   if (!isAuthenticated || !user) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center p-4 bg-neutral-50">
@@ -340,6 +344,8 @@ export const ProfilePage: React.FC = () => {
         const stRes = await api.getProfileStrength();
         if (stRes.data?.data) setStrength(stRes.data.data);
         setSuccessMessage('Profile photo saved. It now shows in the header and Find Professionals.');
+      } else {
+        setSuccessMessage('Photo saved on this device and shown in the header.');
       }
     } catch (err: any) {
       setErrorMessage(err.response?.data?.error?.message || err.message || 'Photo could not be saved. Please try another photo.');
@@ -575,7 +581,7 @@ export const ProfilePage: React.FC = () => {
         }
       }
 
-      if (nextTab) {
+      if (isProfessional && nextTab) {
         setSuccessMessage(`Saved. Moving to ${nextTab.label}.`);
         goToTab(nextTab.id);
       } else {
@@ -712,9 +718,16 @@ export const ProfilePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Quick Actions (See My Profile & Copy Link) */}
-            {isProfessional && (
-              <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+            {/* Quick Actions */}
+            <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+              {!isProfessional && (
+                <>
+                  <a href="/dashboard?tab=requests" className="inline-flex items-center justify-center px-4 py-2.5 rounded-2xl bg-black text-white text-xs font-bold">My requests</a>
+                  <a href="/chat" className="inline-flex items-center justify-center px-4 py-2.5 rounded-2xl bg-neutral-100 border border-neutral-300 text-neutral-800 text-xs font-bold">Chat</a>
+                  <a href="mailto:support@vaziro.in" className="inline-flex items-center justify-center px-4 py-2.5 rounded-2xl bg-neutral-100 border border-neutral-300 text-neutral-800 text-xs font-bold">Support</a>
+                </>
+              )}
+              {isProfessional && (<>
                 <button
                   type="button"
                   onClick={handlePreviewPublicProfile}
@@ -734,11 +747,11 @@ export const ProfilePage: React.FC = () => {
                   {linkCopied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-neutral-600" />}
                   <span>{linkCopied ? 'Link Copied!' : 'Share'}</span>
                 </button>
+                </>)}
                 <button type="button" onClick={() => { logout(); window.location.href = '/'; }} className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-bold transition cursor-pointer">
                   <span>Log out</span>
                 </button>
               </div>
-            )}
           </div>
 
           {/* Quick Badges row */}
@@ -816,7 +829,7 @@ export const ProfilePage: React.FC = () => {
         )}
 
         {/* Progress */}
-        <div className="bg-white rounded-2xl px-5 py-4 border border-neutral-200 shadow-sm">
+        {isProfessional && <div className="bg-white rounded-2xl px-5 py-4 border border-neutral-200 shadow-sm">
           <div className="flex items-center justify-between text-xs font-bold text-neutral-600">
             <span>Step {activeTabIndex + 1} of {profileTabs.length} · {profileTabs[activeTabIndex]?.label}</span>
             <span>{Math.round(((activeTabIndex + 1) / profileTabs.length) * 100)}%</span>
@@ -824,7 +837,7 @@ export const ProfilePage: React.FC = () => {
           <div className="mt-2 h-2 rounded-full bg-neutral-100 overflow-hidden" role="progressbar" aria-valuenow={activeTabIndex + 1} aria-valuemin={1} aria-valuemax={profileTabs.length}>
             <div className="h-full rounded-full bg-emerald-600 transition-all duration-500" style={{ width: `${((activeTabIndex + 1) / profileTabs.length) * 100}%` }} />
           </div>
-        </div>
+        </div>}
 
         {/* Tab Navigation */}
         <div ref={tabsRef} className="scroll-mt-28 bg-white rounded-2xl p-1.5 border border-neutral-200 shadow-sm overflow-x-auto scrollbar-none">
@@ -875,7 +888,7 @@ export const ProfilePage: React.FC = () => {
               {/* Photo Upload & Presets */}
               <div className="space-y-4">
                 <label className="block text-xs font-bold text-neutral-800 uppercase tracking-wider">
-                  Profile Photo (Photo adds +10% to profile strength)
+                  {isProfessional ? 'Profile Photo (Photo adds +10% to profile strength)' : 'Profile Photo'}
                 </label>
 
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
@@ -1608,7 +1621,7 @@ export const ProfilePage: React.FC = () => {
           {activeTab !== 'verification' && activeTab !== 'security' && (
             <div className="sticky bottom-20 sm:bottom-4 z-30 bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-5 border border-neutral-200 shadow-lg flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="text-xs text-neutral-500 font-medium text-center sm:text-left">
-                {nextTab ? <>Save this step and continue to <strong className="text-neutral-800">{nextTab.label}</strong>.</> : 'Ensure all details are accurate before saving.'}
+                {isProfessional && nextTab ? <>Save this step and continue to <strong className="text-neutral-800">{nextTab.label}</strong>.</> : 'Check your details, then save.'}
               </div>
 
               <div className="flex items-center gap-3 w-full sm:w-auto">
@@ -1622,7 +1635,7 @@ export const ProfilePage: React.FC = () => {
                   disabled={isSaving}
                   className="flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-3.5 rounded-2xl font-black text-xs uppercase tracking-wider shadow-md transition disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  {isSaving ? <><Loader2 className="w-4 h-4 animate-spin" /><span>Saving…</span></> : <><span>Save and Next</span><ArrowRight className="w-4 h-4" /></>}
+                  {isSaving ? <><Loader2 className="w-4 h-4 animate-spin" /><span>Saving…</span></> : <><span>{isProfessional ? 'Save and Next' : 'Save changes'}</span><ArrowRight className="w-4 h-4" /></>}
                 </button>
               </div>
             </div>

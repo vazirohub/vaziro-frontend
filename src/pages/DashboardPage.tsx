@@ -29,7 +29,7 @@ import { MarketplaceWorkflow } from '../components/MarketplaceWorkflow';
 import { ProfileStrengthResult, TrustScoreResult } from '../types';
 
 export const DashboardPage: React.FC = () => {
-  const { user, openAuthModal } = useAuth();
+  const { user, openAuthModal, isLoading: authLoading } = useAuth();
   const [searchParams] = useSearchParams();
 
   const [requirements, setRequirements] = useState<Requirement[]>([]);
@@ -138,6 +138,10 @@ export const DashboardPage: React.FC = () => {
       setVerifying(false);
     }
   };
+
+  if (authLoading && !user) {
+    return <div className="mx-auto my-24 max-w-md p-8 text-center text-sm font-semibold text-neutral-600">Loading your dashboard…</div>;
+  }
 
   if (!user) {
     return (

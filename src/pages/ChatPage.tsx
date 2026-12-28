@@ -309,7 +309,9 @@ export const ChatPage: React.FC = () => {
         });
       }
     } catch (err: any) {
-      alert('Failed to send message: ' + (err.response?.data?.error?.message || err.message));
+      setNewMessage(messageText);
+      setPendingAttachment(attachmentPayload || null);
+      alert('Message not sent. Your text is restored — please try again.');
     } finally {
       setSending(false);
       setTimeout(() => scrollToBottom(), 50);
@@ -546,7 +548,7 @@ export const ChatPage: React.FC = () => {
                   ? 'No conversations match your search.'
                   : tabFilter === 'ARCHIVED'
                   ? 'No archived conversations.'
-                  : 'No active conversations yet. Chat opens automatically when you request quotes or receive job leads.'}
+                  : 'No conversations yet. Use Message on a price, or Chat on a professional profile.'}
               </div>
             ) : (
               filteredThreads.map((thread) => {
