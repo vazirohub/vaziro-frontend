@@ -1,85 +1,64 @@
 import React from 'react';
-import { AlertTriangle, HeartPulse } from 'lucide-react';
+import { PolicyLayout, PolicyList, PolicySection } from '../components/PolicyLayout';
 
-export const DisclaimerPage: React.FC = () => {
-  return (
-    <div className="bg-white min-h-screen">
-      {/* Header Banner */}
-      <section className="bg-black text-white py-14 sm:py-20 border-b border-neutral-800">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-950/80 border border-amber-500/40 text-amber-400 text-xs font-bold uppercase tracking-wider">
-            <AlertTriangle className="w-3.5 h-3.5" />
-            <span>Platform Notice</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-            Disclaimer
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-400">
-            Proanta Technologies Private Limited • vaziro.in
-          </p>
-        </div>
-      </section>
+export const DisclaimerPage: React.FC = () => (
+  <PolicyLayout
+    title="Disclaimer"
+    subtitle="Limits of the marketplace, verification badges and health-related services"
+    intro={
+      <p>
+        <strong>Important:</strong> Vaziro is a technology marketplace. It does not itself provide
+        nursing, medical treatment, physiotherapy, cooking, tutoring, fitness or other home
+        services. Independent professionals provide services directly to customers.
+      </p>
+    }
+  >
+    <PolicySection title="1. Not an emergency or medical service">
+      <p>
+        Vaziro is not a hospital, ambulance or emergency service and does not diagnose or prescribe.
+        In an emergency — including chest pain, breathing difficulty, severe bleeding, stroke signs,
+        serious injury or danger to a child — call <strong>112</strong> immediately and go to the
+        nearest hospital or authority. Home nursing, elderly care and physiotherapy through Vaziro
+        support care at home; they do not replace a doctor’s diagnosis, treatment plan or emergency
+        care.
+      </p>
+    </PolicySection>
 
-      {/* Content Body */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10 text-neutral-800 text-sm leading-relaxed">
-        
-        <div className="p-6 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
-          <strong>IMPORTANT NOTICE:</strong> Please read this disclaimer carefully before relying on any information or engaging any service professional through <strong>vaziro.in</strong>.
-        </div>
+    <PolicySection title="2. Verification badges">
+      <PolicyList
+        items={[
+          'A DigiLocker or identity badge means the identity check shown was completed at that time. It does not by itself prove professional skill, licence status, police verification, character or future conduct.',
+          'Qualifications, experience, rates, availability and reviews are provided or confirmed through the marketplace flow and can change. Check original certificates and references before hiring for sensitive care.',
+          'If a badge or profile looks wrong, report it through support or the grievance process.',
+        ]}
+      />
+    </PolicySection>
 
-        {/* Section 1 */}
-        <div className="space-y-3">
-          <h2 className="text-lg font-black text-black border-b border-neutral-200 pb-2">
-            1. Electronic Intermediary Status
-          </h2>
-          <p className="text-xs text-neutral-600">
-            <strong>Vaziro (vaziro.in)</strong>, operated by <strong>Proanta Technologies Private Limited</strong>, is exclusively a technology platform and digital intermediary. We do not provide healthcare, medical treatments, clinical nursing, cooking, fitness instruction, or tutoring services directly. All services are performed independently by third-party Service Partners who are independent contractors and not employees, agents, or joint-venturers of Vaziro.
-          </p>
-        </div>
+    <PolicySection title="3. Information on the website">
+      <p>
+        Guides, blogs, FAQs, chatbot answers and service descriptions are general information, not
+        medical, legal, tax or professional advice for your situation. Prices and availability shown
+        by professionals are their offers, not a Vaziro guarantee that the same price or person will
+        remain available.
+      </p>
+    </PolicySection>
 
-        {/* Section 2 */}
-        <div className="space-y-3">
-          <h2 className="text-lg font-black text-black border-b border-neutral-200 pb-2 flex items-center gap-2">
-            <HeartPulse className="w-4 h-4 text-red-600" />
-            <span>2. Medical & Clinical Care Disclaimer</span>
-          </h2>
-          <p className="text-xs text-neutral-600">
-            Vaziro is <strong>NOT an emergency medical service</strong>, hospital, or ambulance provider. In case of acute medical emergencies, chest pain, difficulty breathing, severe hemorrhage, or sudden trauma, please immediately call <strong>112 / 102</strong> or proceed to the nearest emergency hospital facility.
-          </p>
-          <p className="text-xs text-neutral-600">
-            Physiotherapy, home nursing, and elderly care services booked via Vaziro are for supportive post-hospitalization, chronic management, and rehabilitative assistance only and do not replace primary consultations with licensed medical doctors and surgeons.
-          </p>
-        </div>
+    <PolicySection title="4. Independent professionals">
+      <p>
+        Professionals are independent service providers, not Vaziro employees or agents, unless a
+        written agreement clearly says otherwise. The customer and professional are responsible for
+        the agreed scope, lawful conduct, tax and employment or contractor obligations that apply to
+        their arrangement.
+      </p>
+    </PolicySection>
 
-        {/* Section 3 */}
-        <div className="space-y-3">
-          <h2 className="text-lg font-black text-black border-b border-neutral-200 pb-2">
-            3. Verification & Background Checks Scope
-          </h2>
-          <p className="text-xs text-neutral-600">
-            While Vaziro facilitates government identity verification (DigiLocker biometric Aadhaar check, PAN validation, and police verification audits) to establish identity authenticity, Customers are strongly encouraged to independently verify the credentials, references, and suitability of Service Partners before inviting them into residential premises.
-          </p>
-        </div>
-
-        {/* Section 4 */}
-        <div className="space-y-3">
-          <h2 className="text-lg font-black text-black border-b border-neutral-200 pb-2">
-            4. Limitation of Liability
-          </h2>
-          <p className="text-xs text-neutral-600">
-            To the maximum extent permitted by applicable Indian law, Proanta Technologies Private Limited shall not be liable for any direct, indirect, incidental, punitive, or consequential damages resulting from any acts, omissions, errors, or negligence of independent Service Partners or Customers.
-          </p>
-        </div>
-
-        {/* Support Card */}
-        <div className="p-6 rounded-2xl bg-neutral-900 text-white space-y-2">
-          <h3 className="text-sm font-bold text-emerald-400">Official Regulatory Inquiries</h3>
-          <p className="text-xs text-neutral-300">
-            For compliance queries, reach out to <strong>legal@vaziro.in</strong> or write to Proanta Technologies Private Limited.
-          </p>
-        </div>
-
-      </div>
-    </div>
-  );
-};
+    <PolicySection title="5. Liability">
+      <p>
+        To the extent permitted by Indian law, Vaziro is not responsible for acts or omissions of a
+        customer or professional, work outside the agreed scope, or loss from payment made outside
+        Vaziro. Nothing in this disclaimer limits liability or consumer rights that cannot lawfully
+        be limited.
+      </p>
+    </PolicySection>
+  </PolicyLayout>
+);

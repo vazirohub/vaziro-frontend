@@ -16,6 +16,7 @@ interface AuthContextType {
     verificationChannel?: 'EMAIL' | 'MOBILE' | 'PHONE';
     otpCode?: string;
     signupToken?: string;
+    consent?: { service: boolean; marketing: boolean; version: string; source: string };
   }) => Promise<void>;
   loginWithPassword: (identifier: string, password: string) => Promise<void>;
   loginWithOtp: (payload: any) => Promise<any>;
@@ -123,6 +124,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     verificationChannel?: 'EMAIL' | 'MOBILE' | 'PHONE';
     otpCode?: string;
     signupToken?: string;
+    consent?: { service: boolean; marketing: boolean; version: string; source: string };
   }) => {
     try {
       const res = await api.register(payload);

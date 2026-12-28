@@ -1,110 +1,160 @@
 import React from 'react';
-import { Scale } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { COMPANY, PolicyLayout, PolicyList, PolicySection } from '../components/PolicyLayout';
 
-export const TermsPage: React.FC = () => {
-  return (
-    <div className="bg-white min-h-screen">
-      {/* Header Banner */}
-      <section className="bg-black text-white py-14 sm:py-20 border-b border-neutral-800">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/40 text-emerald-400 text-xs font-bold uppercase tracking-wider">
-            <Scale className="w-3.5 h-3.5" />
-            <span>Legal Agreement</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
-            Terms & Conditions
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-400">
-            Last updated: September 2026 • Governed by Proanta Technologies Private Limited
-          </p>
-        </div>
-      </section>
+export const TermsPage: React.FC = () => (
+  <PolicyLayout
+    title="Terms & Conditions"
+    subtitle="User agreement for customers and professionals on vaziro.in"
+    intro={
+      <p>
+        Vaziro (<strong>vaziro.in</strong>) is operated by <strong>{COMPANY.legalName}</strong> (CIN{' '}
+        {COMPANY.cin}), {COMPANY.address}. By creating an account, posting a requirement, sending a
+        quotation or otherwise using Vaziro, you agree to these Terms, the{' '}
+        <Link className="font-semibold underline" to="/privacy">Privacy Policy</Link>, the{' '}
+        <Link className="font-semibold underline" to="/consent">Consent Policy</Link> and the{' '}
+        <Link className="font-semibold underline" to="/refund-policy">Refund & Cancellation Policy</Link>.
+        If you do not agree, please do not use the platform.
+      </p>
+    }
+  >
+    <PolicySection title="1. What Vaziro is">
+      <p>
+        Vaziro is an online marketplace and intermediary that helps customers find independent
+        professionals — such as home nurses, elderly caregivers, physiotherapists, cooks, tutors,
+        newborn-care helpers, fitness trainers and yoga instructors — and helps professionals find
+        work. Vaziro is not the employer, agency, hospital or direct provider of the service. The
+        service contract is between the customer and the professional, on the scope, schedule and
+        price they agree.
+      </p>
+      <p>
+        A verification badge means only the check shown on the profile was completed, for example
+        identity verification through DigiLocker where that badge is shown. It is not a guarantee of
+        skill, conduct, availability or outcome. Please check qualifications, references and
+        suitability before hiring, especially before inviting someone home.
+      </p>
+    </PolicySection>
 
-      {/* Content Document */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-10 text-neutral-800 text-sm leading-relaxed">
-        
-        <div className="p-6 rounded-2xl bg-neutral-50 border border-neutral-200">
-          <p className="text-xs text-neutral-600">
-            Please read these Terms and Conditions ("Terms") carefully before using the website <strong>vaziro.in</strong> (the "Platform") operated by <strong>Proanta Technologies Private Limited</strong> ("Vaziro", "we", "us", or "our"). By registering, accessing, posting requirements, or submitting quotes, you agree to be bound by these Terms.
-          </p>
-        </div>
+    <PolicySection title="2. Who can use Vaziro">
+      <PolicyList
+        items={[
+          'You must be at least 18 years old and able to enter a contract under Indian law.',
+          'Give true, complete and current information, and keep your profile, qualifications, service areas and availability updated.',
+          'Keep your password and OTP private. Activity from your account is treated as yours unless you promptly report misuse.',
+          'One person should not create accounts to impersonate another person, evade a suspension, or post fake requirements, quotations or reviews.',
+          'A customer account and a professional account have different roles. Do not use a role to access data or features meant for another role.',
+        ]}
+      />
+    </PolicySection>
 
-        {/* Section 1 */}
-        <div className="space-y-3">
-          <h2 className="text-lg font-black text-black border-b border-neutral-200 pb-2">
-            1. Marketplace Nature of the Platform
-          </h2>
-          <p className="text-xs text-neutral-600">
-            Vaziro is an electronic intermediary marketplace platform as defined under Section 2(1)(w) of the Information Technology Act, 2000. Vaziro connects independent service providers ("Service Partners" or "Professionals") with household clients ("Customers"). Vaziro is not an employer, agency, staffing firm, or healthcare provider. Independent Service Partners render services directly to Customers under mutually agreed contractual terms.
-          </p>
-        </div>
+    <PolicySection title="3. Requirements, quotations and hiring">
+      <PolicyList
+        items={[
+          'Posting a requirement is free unless a charge is clearly shown before you confirm.',
+          'Describe the work honestly: service needed, locality, schedule, budget and any care, health, child-safety or household information the professional genuinely needs. Do not post another person’s private details without their permission.',
+          'Professionals set their own quotation and should state what is included, timing, travel or material charges, taxes and cancellation terms before the customer accepts.',
+          'The customer chooses whether to hire. A quotation, chat or shortlist is not a confirmed booking until both sides confirm the job on Vaziro or otherwise clearly agree.',
+          'Do not ask for or accept work that is unlawful, unsafe, or outside the professional’s qualification or licence.',
+        ]}
+      />
+    </PolicySection>
 
-        {/* Section 2 */}
-        <div className="space-y-3">
-          <h2 className="text-lg font-black text-black border-b border-neutral-200 pb-2">
-            2. Service Quotation & Proposal Mechanics
-          </h2>
-          <ul className="list-disc pl-5 space-y-2 text-xs text-neutral-600">
-            <li>Customers post non-binding service requirements outlining scope, schedule, and budgetary benchmarks in Indian National Rupees (₹ INR).</li>
-            <li>Verified Service Partners spend non-refundable platform Credits to submit competitive proposals and bids.</li>
-            <li>Customers reserve full discretion to accept, negotiate, or decline any proposal based on profile credentials, pricing, and interview evaluations.</li>
-          </ul>
-        </div>
+    <PolicySection title="4. Prices, credits and payments">
+      <PolicyList
+        items={[
+          'Prices are shown in Indian rupees (₹). The total amount payable, including any platform fee, tax or other charge that applies, must be shown before payment. There should be no hidden charge added after confirmation.',
+          'Professionals may buy platform credits to respond to customer requirements. Credits are for use on Vaziro only; they are not cash, a bank deposit or an investment, and they cannot be transferred or encashed except where the Refund Policy or law requires.',
+          'Where milestone payment is offered, money paid through Vaziro is released according to the milestone and confirmation process shown for that job. Do not mark work complete until it is actually complete.',
+          'Payments are processed through the payment method shown at checkout. Never share card PIN, CVV, net-banking password or OTP with Vaziro staff, a customer or a professional.',
+          'If you pay a professional directly outside Vaziro, Vaziro may not be able to verify the payment, release milestones or help with a refund for that payment.',
+        ]}
+      />
+    </PolicySection>
 
-        {/* Section 3 */}
-        <div className="space-y-3">
-          <h2 className="text-lg font-black text-black border-b border-neutral-200 pb-2">
-            3. Platform Credits & Wallet Balance
-          </h2>
-          <ul className="list-disc pl-5 space-y-2 text-xs text-neutral-600">
-            <li>Service Partners purchase Credits through accredited RBI-authorized payment gateways to apply for customer leads.</li>
-            <li>Credits are digital platform access tokens used solely for lead bidding within the Vaziro platform and do not constitute legal tender, banking deposits, or interest-bearing instruments.</li>
-            <li>Credits are subject to validity periods specified in the selected subscription plan. Unused credits may be refunded strictly within 7 days of initial top-up if no leads have been applied for.</li>
-          </ul>
-        </div>
+    <PolicySection title="5. Customer responsibilities">
+      <PolicyList
+        items={[
+          'Provide a safe working environment, correct address and schedule, and clear instructions. Treat professionals with dignity; harassment, discrimination, abuse or unsafe demands are prohibited.',
+          'For care of a child, elderly person or patient, ensure a responsible adult gives the necessary information and consent, and that medicines, equipment and emergency contacts are available where needed.',
+          'Vaziro is not an emergency service. In a medical or safety emergency call 112 and contact the nearest hospital or authority.',
+          'Confirm completion honestly and raise a dispute promptly with facts and evidence if work is deficient, not as agreed, or not delivered.',
+        ]}
+      />
+    </PolicySection>
 
-        {/* Section 4 */}
-        <div className="space-y-3">
-          <h2 className="text-lg font-black text-black border-b border-neutral-200 pb-2">
-            4. Escrow Milestone Payments & 6% Platform Fee
-          </h2>
-          <p className="text-xs text-neutral-600">
-            To ensure complete mutual trust, Customer service payments are collected into a secure escrow account prior to service delivery. A nominal 6% platform escrow and protection fee is applied. Escrow funds are released to the Service Partner in defined milestones only after explicit written or digital confirmation from the Customer.
-          </p>
-        </div>
+    <PolicySection title="6. Professional responsibilities">
+      <PolicyList
+        items={[
+          'Only offer services you are qualified, trained and legally permitted to provide. Keep licences, registrations and certificates current where the service requires them.',
+          'Arrive as agreed, follow the agreed scope, protect customer privacy and property, and do not photograph, record or share household, patient or child information without clear permission.',
+          'Do not demand extra money beyond the agreed price, take a customer off-platform to avoid an agreed Vaziro payment process during an active job, or ask for payment to a personal account where Vaziro payment was agreed.',
+          'If you cannot attend or complete work, inform the customer as early as possible through Vaziro.',
+        ]}
+      />
+    </PolicySection>
 
-        {/* Section 5 */}
-        <div className="space-y-3">
-          <h2 className="text-lg font-black text-black border-b border-neutral-200 pb-2">
-            5. User Conduct & Zero-Harassment Policy
-          </h2>
-          <p className="text-xs text-neutral-600">
-            Users agree not to solicit off-platform cash circumvention during active escrow jobs, engage in discriminatory behavior, verbal harassment, physical misconduct, or submit fraudulent credential certificates. Violations result in immediate account termination, forfeiture of unused credits, and referral to law enforcement authorities.
-          </p>
-        </div>
+    <PolicySection title="7. Prohibited content and conduct">
+      <p>You must not host, upload, send or share content or do anything that:</p>
+      <PolicyList
+        items={[
+          'belongs to another person without the right to use it, or infringes copyright, trademark, patent or other rights;',
+          'is false, misleading, defamatory, obscene, harassing, hateful, threatening, harmful to a child, or invades another person’s privacy;',
+          'impersonates a person or organisation, or misstates identity, qualification, price, reviews or availability;',
+          'contains malware, attempts unauthorised access, scrapes or overloads the platform, or interferes with security or another user’s account;',
+          'promotes unlawful services, discrimination, violence, or evasion of tax or other law.',
+        ]}
+      />
+      <p>
+        Vaziro may remove content, restrict visibility, suspend or close an account, or report
+        unlawful activity where reasonably necessary, following applicable law and the grievance
+        process. We will inform affected users of material policy changes and remind users of these
+        rules as required by law.
+      </p>
+    </PolicySection>
 
-        {/* Section 6 */}
-        <div className="space-y-3">
-          <h2 className="text-lg font-black text-black border-b border-neutral-200 pb-2">
-            6. Governing Law & Dispute Jurisdiction
-          </h2>
-          <p className="text-xs text-neutral-600">
-            These Terms are governed by and construed in accordance with the substantive laws of the Republic of India. Any disputes, controversies, or claims arising hereunder shall be subject to the exclusive jurisdiction of the competent courts in New Delhi, India.
-          </p>
-        </div>
+    <PolicySection title="8. Reviews and profile content">
+      <p>
+        Reviews must be based on a genuine experience and must not be bought, exchanged for a
+        benefit, or written to harm a competitor. By posting profile text, photos or other content,
+        you confirm you have the right to share it and allow Vaziro to display it to operate and
+        promote the marketplace. You remain responsible for your content.
+      </p>
+    </PolicySection>
 
-        {/* Contact info */}
-        <div className="p-6 rounded-2xl bg-neutral-900 text-white space-y-2">
-          <h3 className="text-sm font-bold text-emerald-400">Questions or Legal Inquiries?</h3>
-          <p className="text-xs text-neutral-300">
-            Contact our compliance and legal department at <strong>legal@vaziro.in</strong> or <strong>support@vaziro.in</strong>.
-          </p>
-          <div className="text-[11px] text-neutral-400 pt-1">
-            Proanta Technologies Private Limited • Delhi NCR, India
-          </div>
-        </div>
+    <PolicySection title="9. Cancellation, refunds and disputes">
+      <p>
+        Cancellation and refunds follow the{' '}
+        <Link className="font-semibold underline" to="/refund-policy">Refund & Cancellation Policy</Link>.
+        Nothing in these Terms removes a consumer’s right to a refund or remedy where a service is
+        defective, deficient, not as described or agreed, or delivered late, under the Consumer
+        Protection Act, 2019. First raise the issue through Vaziro support or the{' '}
+        <Link className="font-semibold underline" to="/grievance">Grievance Policy</Link> so we can
+        review the job record.
+      </p>
+    </PolicySection>
 
-      </div>
-    </div>
-  );
-};
+    <PolicySection title="10. Availability and liability">
+      <p>
+        We work to keep Vaziro available and accurate, but listings, availability and prices are
+        provided by users and can change. To the extent permitted by Indian law, Vaziro is not
+        liable for loss caused by a customer’s or professional’s act or omission, work done outside
+        the agreed scope, or payment made outside Vaziro. Nothing limits liability that cannot
+        lawfully be limited, or your statutory consumer rights.
+      </p>
+    </PolicySection>
+
+    <PolicySection title="11. Changes, law and jurisdiction">
+      <p>
+        We may update these Terms for legal, safety or product reasons. The updated version and date
+        will be published here; material changes will be brought to users’ attention through the
+        website, app, email or message where appropriate. Continued use after the effective date
+        means you accept the updated Terms, except where fresh consent is required by law.
+      </p>
+      <p>
+        Indian law applies. Courts in New Delhi will have jurisdiction, without limiting a
+        consumer’s right to approach the appropriate consumer commission or authority where the law
+        allows.
+      </p>
+    </PolicySection>
+  </PolicyLayout>
+);

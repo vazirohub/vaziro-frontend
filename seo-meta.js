@@ -38,6 +38,18 @@ const ROUTE_META = {
   "title": "Disclaimer | Vaziro",
   "description": "Important disclaimer for home care services booked through Vaziro."
  },
+ "/consent": {
+  "title": "Consent Policy | Vaziro",
+  "description": "How Vaziro asks for unticked, purpose-wise consent and how to withdraw it."
+ },
+ "/grievance": {
+  "title": "Grievance Policy | Vaziro",
+  "description": "How to raise a complaint about a Vaziro job, payment, profile, content or privacy issue."
+ },
+ "/cookie-policy": {
+  "title": "Cookie Policy | Vaziro",
+  "description": "Cookies and essential local storage used by vaziro.in."
+ },
  "/services/home-nurse-delhi-ncr": {
   "title": "Home Nurse in Delhi NCR | Hire Verified Nurses at Home — Vaziro",
   "description": "Hire a home nurse in Delhi, Noida or Gurugram for injections, dressing, vitals and post-hospital care. Compare independent nurse profiles and quotes free on Vaziro.",

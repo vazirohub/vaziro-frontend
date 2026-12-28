@@ -26,6 +26,8 @@ import { ProfileStrengthCard } from '../components/ProfileStrengthCard';
 import { TrustScoreCard } from '../components/TrustScoreCard';
 import { Category, ProfileStrengthResult, TrustScoreResult } from '../types';
 import { resizeAvatarFile, resizeAvatarSource } from '../utils/avatar';
+import { ConsentSettings } from '../components/ConsentSettings';
+import { CONSENT_VERSION } from '../components/ConsentChoices';
 
 export const ProfilePage: React.FC = () => {
   const { user, isAuthenticated, updateUser, openAuthModal } = useAuth();
@@ -93,6 +95,7 @@ export const ProfilePage: React.FC = () => {
   const [workingHours, setWorkingHours] = useState('09:00 AM - 06:00 PM');
   const [workingPreferences, setWorkingPreferences] = useState('In-person, At customer premises');
   const [visibility, setVisibility] = useState<'PUBLIC' | 'HIDDEN'>('PUBLIC');
+  const [publicProfileConsent, setPublicProfileConsent] = useState(false);
   const [slug, setSlug] = useState('');
 
   // Strength & Trust score states
@@ -165,6 +168,10 @@ export const ProfilePage: React.FC = () => {
     } else if (user.professionalProfile?.avatarUrl) {
       setAvatarUrl(user.professionalProfile.avatarUrl);
     }
+
+    api.getConsents().then((res) => {
+      if (res.data?.data?.latest?.public_profile?.granted) setPublicProfileConsent(true);
+    }).catch(() => {});
 
     if (isProfessional) {
       // Load full professional profile with computed strength & trust
@@ -486,6 +493,10 @@ export const ProfilePage: React.FC = () => {
   // Save Profile Changes
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isProfessional && activeTab === 'preferences' && visibility === 'PUBLIC' && !publicProfileConsent) {
+      setErrorMessage('Please tick the public-profile consent box, or choose Hidden, before saving.');
+      return;
+    }
     setIsSaving(true);
     setSuccessMessage(null);
     setErrorMessage(null);
@@ -543,6 +554,14 @@ export const ProfilePage: React.FC = () => {
         });
 
         if (avatarToSave) syncAvatarToHeader(avatarToSave);
+        if (activeTab === 'preferences') {
+          await api.recordConsent({
+            purpose: 'public_profile',
+            granted: visibility === 'PUBLIC' && publicProfileConsent,
+            version: CONSENT_VERSION,
+            source: 'profile-preferences',
+          }).catch(() => {});
+        }
         if (profRes.data?.data) {
           const updated = profRes.data.data;
           if (updated.profileStrength) setStrength(updated.profileStrength);
@@ -1575,6 +1594,24 @@ export const ProfilePage: React.FC = () => {
                 </div>
               </div>
 
+              {visibility === 'PUBLIC' && (
+                <label className="flex items-start gap-2.5 rounded-2xl border border-neutral-200 bg-neutral-50 p-4 text-xs leading-5 text-neutral-700">
+                  <input
+                    type="checkbox"
+                    checked={publicProfileConsent}
+                    onChange={(e) => setPublicProfileConsent(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-neutral-300 accent-emerald-700 cursor-pointer"
+                  />
+                  <span>
+                    I consent to Vaziro showing my public profile — name, photo, services, service
+                    areas, rates, experience and reviews — in public search and to customers. I can
+                    withdraw this anytime by choosing Hidden and saving.
+                  </span>
+                </label>
+              )}
+
+              <ConsentSettings />
+
               {slug && (
                 <div className="pt-2">
                   <label className="block text-xs font-bold text-neutral-800 uppercase tracking-wider mb-1">
@@ -1609,6 +1646,8 @@ export const ProfilePage: React.FC = () => {
                   Protect your account and booking history with a secure password.
                 </p>
               </div>
+
+              <ConsentSettings />
 
               {passwordSuccess && (
                 <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">

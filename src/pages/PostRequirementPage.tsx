@@ -4,6 +4,7 @@ import { api } from '../services/api';
 import { Category, Subcategory, City } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { CategoryIcon } from '../components/CategoryIcon';
+import { ConsentChoices, makeConsent } from '../components/ConsentChoices';
 import {
   CheckCircle2,
   ChevronRight,
@@ -205,6 +206,8 @@ interface RequirementDraft {
   idempotencyKey: string;
   pendingPublish: boolean;
   savedAt: number;
+  bookingConsent?: boolean;
+  marketingConsent?: boolean;
 }
 
 export const PostRequirementPage: React.FC = () => {
@@ -246,6 +249,8 @@ export const PostRequirementPage: React.FC = () => {
   const [frequency, setFrequency] = useState('ONE_TIME');
   const [genderPreference, setGenderPreference] = useState('NO_PREFERENCE');
   const [specialInstructions, setSpecialInstructions] = useState('');
+  const [bookingConsent, setBookingConsent] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
 
   // Step wizard: 1 = Service, 2 = Details & Location, 3 = Budget & Timeline
   const [step, setStep] = useState(1);
@@ -270,6 +275,8 @@ export const PostRequirementPage: React.FC = () => {
           if (draft.genderPreference) setGenderPreference(draft.genderPreference);
           if (draft.specialInstructions) setSpecialInstructions(draft.specialInstructions);
           if (draft.step) setStep(draft.step);
+          if (draft.bookingConsent) setBookingConsent(true);
+          if (draft.marketingConsent) setMarketingConsent(true);
           setDraftRestored(true);
         }
       } catch (e) {
@@ -419,6 +426,8 @@ export const PostRequirementPage: React.FC = () => {
         idempotencyKey: key,
         pendingPublish: pending,
         savedAt: Date.now(),
+        bookingConsent,
+        marketingConsent,
       };
       localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
     }
@@ -438,6 +447,8 @@ export const PostRequirementPage: React.FC = () => {
     genderPreference,
     specialInstructions,
     step,
+    bookingConsent,
+    marketingConsent,
   ]);
 
   const handleCategorySelect = (cat: Category) => {
@@ -487,6 +498,13 @@ export const PostRequirementPage: React.FC = () => {
         return;
       }
 
+      const consentGiven = overrideData?.bookingConsent ?? bookingConsent;
+      if (!consentGiven) {
+        setStep(3);
+        setError('Please tick the required booking consent box so we can share this requirement with relevant professionals. Marketing consent is optional.');
+        return;
+      }
+
       const payload = {
         categoryId: targetCatId,
         subcategoryId: targetSubId,
@@ -502,6 +520,7 @@ export const PostRequirementPage: React.FC = () => {
         frequency: targetFreq,
         genderPreference: targetGender,
         specialInstructions: targetInstructions,
+        consent: makeConsent(true, overrideData?.marketingConsent ?? marketingConsent, 'booking-post-requirement'),
       };
 
       const res = await api.createRequirement(payload);
@@ -584,6 +603,11 @@ export const PostRequirementPage: React.FC = () => {
       return;
     }
 
+    if (!bookingConsent) {
+      setError('Please tick the required booking consent box so we can share this requirement with relevant professionals. Marketing consent is optional.');
+      return;
+    }
+
     if (!isAuthenticated) {
       // Save draft with pendingPublish = true and open auth modal
       const draftKey = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
@@ -606,6 +630,8 @@ export const PostRequirementPage: React.FC = () => {
         idempotencyKey: draftKey,
         pendingPublish: true,
         savedAt: Date.now(),
+        bookingConsent,
+        marketingConsent,
       };
       localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
       openAuthModal('CUSTOMER');
@@ -742,6 +768,11 @@ export const PostRequirementPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
+                  if (!bookingConsent) {
+                    setStep(3);
+                    setError('Please tick the required booking consent box so we can share this requirement with relevant professionals. Marketing consent is optional.');
+                    return;
+                  }
                   const draftKey = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
                   const draft: RequirementDraft = {
                     categoryId: selectedCategory.id,
@@ -762,6 +793,8 @@ export const PostRequirementPage: React.FC = () => {
                     idempotencyKey: draftKey,
                     pendingPublish: true,
                     savedAt: Date.now(),
+                    bookingConsent,
+                    marketingConsent,
                   };
                   localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
                   openAuthModal('CUSTOMER');
@@ -1164,6 +1197,15 @@ export const PostRequirementPage: React.FC = () => {
                 ))}
               </div>
             </div>
+
+            <ConsentChoices
+              idPrefix="booking"
+              serviceChecked={bookingConsent}
+              onServiceChange={setBookingConsent}
+              marketingChecked={marketingConsent}
+              onMarketingChange={setMarketingConsent}
+              serviceLabel={<>I consent to Vaziro sharing this requirement — service, locality, schedule, budget and instructions — with relevant professionals so they can send quotations, and using it to manage the job and disputes. My contact details are shared only as needed for a confirmed job or where I choose to share them. I can withdraw consent as explained in the</>}
+            />
 
             {/* Submit Bar */}
             <div className="sticky bottom-0 -mx-5 flex justify-between gap-3 border-t border-[#e8e9e2] bg-[#fffefa]/95 px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur sm:-mx-7 sm:px-7 lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:pb-4">
