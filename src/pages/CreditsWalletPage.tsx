@@ -9,7 +9,7 @@ import {
   ProfessionalTransaction,
   FeaturedStatus,
 } from '../types';
-import { FEATURED_PLANS, featuredSourceLabel, formatFeaturedUntil, isFeaturedActive } from '../utils/professionals';
+import { featuredSourceLabel, formatFeaturedUntil, isFeaturedActive } from '../utils/professionals';
 import { useAuth } from '../context/AuthContext';
 import {
   Coins,
@@ -28,7 +28,17 @@ import {
   ExternalLink,
   Wallet,
 } from 'lucide-react';
-import { openRazorpayCheckout } from '../utils/razorpay';
+import { openRazorpayCheckout, RazorpayCheckoutError } from '../utils/razorpay';
+import {
+  assertApiSuccess,
+  clearPendingPayment,
+  loadPendingPayment,
+  newIdempotencyKey,
+  savePendingPayment,
+  serverErrorMessage,
+  validateOrder,
+  verifyWithNetworkRetry,
+} from '../utils/payment';
 
 /** Normalise the featured-status response, whatever nesting the API uses. */
 const normalizeFeaturedStatus = (raw: any): FeaturedStatus | null => {
@@ -41,10 +51,11 @@ const normalizeFeaturedStatus = (raw: any): FeaturedStatus | null => {
           days: Number(plan.days ?? plan.durationDays),
           credits: Number(plan.credits ?? plan.costCredits ?? plan.cost ?? plan.priceCredits),
         }))
-        .filter((plan: any) => Number.isFinite(plan.days) && Number.isFinite(plan.credits))
+        .filter((plan: any) => Number.isInteger(plan.days) && plan.days > 0 && Number.isInteger(plan.credits) && plan.credits > 0)
     : undefined;
   const orderRaw = src.featuredOrder ?? src.order ?? null;
   return {
+    visibility: src.visibility ?? null,
     isFeatured: Boolean(src.isFeatured ?? src.featured ?? src.active),
     featuredUntil: src.featuredUntil ?? src.featuredExpiresAt ?? src.expiresAt ?? null,
     featuredOrder: orderRaw == null || orderRaw === '' ? null : Number(orderRaw),
@@ -74,6 +85,11 @@ export const CreditsWalletPage: React.FC = () => {
   const [selectedFeaturedDays, setSelectedFeaturedDays] = useState<number | null>(null);
   const [buyingFeatured, setBuyingFeatured] = useState(false);
   const [featuredMessage, setFeaturedMessage] = useState<string | null>(null);
+  const [loadErrors, setLoadErrors] = useState<Record<string, string>>({});
+  const [walletLoaded, setWalletLoaded] = useState(false);
+  const purchasingRef = useRef(false);
+  const buyingFeaturedRef = useRef(false);
+  const fetchSeqRef = useRef(0);
 
   const isProfessional = user?.roles?.includes('PROFESSIONAL');
   const isAdmin = user?.roles?.some((r) => ['ADMIN', 'SUPER_ADMIN'].includes(r));
@@ -83,43 +99,47 @@ export const CreditsWalletPage: React.FC = () => {
       setLoading(false);
       return;
     }
-    try {
-      setLoading(true);
-      const [walletRes, plansRes, batchesRes, ledgerRes, txRes, featuredRes] = await Promise.all([
-        api.getCreditWallet().catch(() => null),
-        api.getCreditPlans().catch(() => null),
-        api.getCreditBatches().catch(() => null),
-        api.getCreditLedger().catch(() => null),
-        api.getProfessionalTransactions().catch(() => null),
-        isProfessional ? api.getFeaturedStatus().catch(() => null) : Promise.resolve(null),
-      ]);
-
-      if (walletRes?.data?.data) {
-        setWallet(walletRes.data.data);
+    const seq = ++fetchSeqRef.current;
+    setLoading(true);
+    const errors: Record<string, string> = {};
+    const settle = async <T,>(key: string, promise: Promise<any>, fallback: string): Promise<T | null> => {
+      try {
+        const res = await promise;
+        return assertApiSuccess<T>(res, fallback);
+      } catch (err: any) {
+        errors[key] = serverErrorMessage(err, fallback);
+        return null;
       }
-      if (plansRes?.data?.data) {
-        setPlans(Array.isArray(plansRes.data.data) ? plansRes.data.data : []);
-      }
-      if (batchesRes?.data?.data) {
-        setBatches(batchesRes.data.data);
-      }
-      if (ledgerRes?.data?.data) {
-        setLedger(ledgerRes.data.data);
-      }
-      if (txRes?.data?.data?.transactions) {
-        setTransactions(txRes.data.data.transactions);
-      }
-      if (featuredRes?.data?.data) {
-        setFeaturedStatus(normalizeFeaturedStatus(featuredRes.data.data));
-        setFeaturedError(null);
-      } else if (isProfessional) {
-        setFeaturedError('Featured status could not be loaded. You can still choose a plan below.');
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
+    };
+    const [walletData, plansData, batchesData, ledgerData, txData, featuredData] = await Promise.all([
+      settle<any>('wallet', api.getCreditWallet(), 'Your credit balance could not be loaded.'),
+      settle<any>('plans', api.getCreditPlans(), 'Credit plans could not be loaded.'),
+      settle<any>('batches', api.getCreditBatches(), 'Credit batches could not be loaded.'),
+      settle<any>('ledger', api.getCreditLedger(), 'Credit ledger could not be loaded.'),
+      settle<any>('transactions', api.getProfessionalTransactions(), 'Transaction history could not be loaded.'),
+      isProfessional
+        ? settle<any>('featured', api.getFeaturedStatus(), 'Featured status could not be loaded.')
+        : Promise.resolve(null),
+    ]);
+    if (seq !== fetchSeqRef.current) return;
+    if (walletData) {
+      setWallet(walletData);
+      setWalletLoaded(true);
     }
+    if (Array.isArray(plansData)) {
+      setPlans(plansData.filter((plan: any) => plan.isActive !== false && Number(plan.price) > 0 && Number(plan.totalCredits) > 0));
+    }
+    if (Array.isArray(batchesData)) setBatches(batchesData);
+    if (Array.isArray(ledgerData)) setLedger(ledgerData);
+    if (Array.isArray(txData?.transactions)) setTransactions(txData.transactions);
+    if (featuredData) {
+      setFeaturedStatus(normalizeFeaturedStatus(featuredData));
+      setFeaturedError(null);
+    } else if (isProfessional) {
+      setFeaturedError(errors.featured || 'Featured status could not be loaded.');
+    }
+    setLoadErrors(errors);
+    setLoading(false);
   };
 
   useEffect(() => {
@@ -127,10 +147,17 @@ export const CreditsWalletPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, user?.id]);
 
-  const featuredPlans = FEATURED_PLANS.map((plan) => {
-    const fromApi = featuredStatus?.plans?.find((item) => item.days === plan.days);
-    return { days: plan.days, credits: fromApi?.credits ?? plan.credits };
-  });
+  // Featured pricing comes from the API only; no purchasable fallback plans.
+  const featuredPlans = featuredStatus?.plans ?? [];
+  const featuredUnavailableReason = featuredError
+    ? 'Featured plans could not be loaded. Please refresh before buying.'
+    : featuredStatus && featuredPlans.length === 0
+    ? 'Featured plans are not available right now.'
+    : featuredStatus?.visibility && featuredStatus.visibility !== 'PUBLIC'
+    ? 'Make your profile public before buying Featured placement.'
+    : null;
+
+  const balance = wallet?.balance ?? 0;
 
   const scrollToCreditPlans = () => {
     setActiveTab('plans');
@@ -138,25 +165,44 @@ export const CreditsWalletPage: React.FC = () => {
   };
 
   const handleBuyFeatured = async (days: number, credits: number) => {
+    if (buyingFeaturedRef.current || featuredUnavailableReason) return;
+    const plan = featuredPlans.find((item) => item.days === days);
+    if (!plan || plan.credits !== credits) {
+      setFeaturedMessage('Featured pricing has changed. Please refresh and choose again.');
+      return;
+    }
+    if (!walletLoaded) {
+      setFeaturedMessage('Your credit balance could not be loaded. Please refresh before buying.');
+      return;
+    }
+    if (balance < credits) {
+      setFeaturedMessage('You do not have enough credits for this plan. Buy credits first, then come back to Get Featured.');
+      return;
+    }
+    buyingFeaturedRef.current = true;
     try {
       setBuyingFeatured(true);
       setFeaturedMessage(null);
       const res = await api.buyFeatured(days);
-      const next = normalizeFeaturedStatus(res.data?.data);
+      const data = assertApiSuccess<any>(res, 'Could not buy Featured. Please try again.');
+      const next = normalizeFeaturedStatus(data);
       if (next) setFeaturedStatus(next);
       setSelectedFeaturedDays(null);
+      const spent = Number(data?.creditsSpent ?? credits);
       setFeaturedMessage(
-        `You are now Featured${next?.featuredUntil ? ` until ${formatFeaturedUntil(next.featuredUntil)}` : ''}. ${credits} credits were used.`
+        `You are now Featured${next?.featuredUntil ? ` until ${formatFeaturedUntil(next.featuredUntil)}` : ''}. ${spent} credits were used.`
       );
       await fetchData();
     } catch (err: any) {
-      const serverMessage = err.response?.data?.error?.message || err.response?.data?.message || err.message || '';
+      const serverMessage = serverErrorMessage(err, '');
       if (/insufficient|not enough|low balance/i.test(serverMessage)) {
         setFeaturedMessage('You do not have enough credits for this plan. Buy credits first, then come back to Get Featured.');
       } else {
         setFeaturedMessage(serverMessage || 'Could not buy Featured. Please try again.');
       }
+      await fetchData();
     } finally {
+      buyingFeaturedRef.current = false;
       setBuyingFeatured(false);
     }
   };
@@ -166,24 +212,43 @@ export const CreditsWalletPage: React.FC = () => {
       openAuthModal('PROFESSIONAL');
       return;
     }
-
+    if (purchasingRef.current) return;
+    const existingPending = loadPendingPayment('credits', plan.id);
+    if (existingPending?.stage === 'paid_unverified') {
+      setMessage(
+        `A previous payment for ${plan.name} is still being confirmed (reference ${existingPending.paymentId || existingPending.orderId}). Please do not pay again — refresh your credits in a few minutes or contact support.`
+      );
+      return;
+    }
+    purchasingRef.current = true;
+    let paidResponse: { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string } | null = null;
     try {
       setPurchasingPlan(plan.id);
       setMessage(null);
 
-      // 1. Create Razorpay order on backend
-      const orderRes = await api.createCreditOrder(plan.id);
-      if (!orderRes.data?.data) {
-        throw new Error('Could not initiate payment order.');
+      let order: ReturnType<typeof validateOrder>;
+      let userInfo: any = null;
+      if (existingPending && Math.abs(existingPending.amountInr - plan.price) <= 0.01) {
+        order = validateOrder(
+          { orderId: existingPending.orderId, keyId: existingPending.keyId, amount: Math.round(existingPending.amountInr * 100), amountInr: existingPending.amountInr, currency: 'INR' },
+          plan.price
+        );
+      } else {
+        const orderRes = await api.createCreditOrder(plan.id, newIdempotencyKey('credits', plan.id));
+        const orderData = assertApiSuccess<any>(orderRes, 'Could not initiate payment order.');
+        order = validateOrder(orderData, plan.price);
+        userInfo = orderData.user;
+        savePendingPayment({
+          kind: 'credits', entityId: plan.id, orderId: order.orderId, keyId: order.keyId,
+          amountInr: order.amountInr, stage: 'order_created', createdAt: Date.now(),
+        });
       }
 
-      const { orderId, amount, keyId, user: userInfo } = orderRes.data.data;
-
-      // 2. Open official Razorpay Checkout modal
-      const paymentResponse = await openRazorpayCheckout({
-        keyId,
-        orderId,
-        amount,
+      paidResponse = await openRazorpayCheckout({
+        keyId: order.keyId,
+        orderId: order.orderId,
+        amount: order.amountPaise,
+        currency: order.currency,
         name: 'Vaziro™ Professional Plan',
         description: `${plan.name} Plan — ${plan.totalCredits} Credits (${plan.visibilityTier} Visibility)`,
         prefill: {
@@ -193,28 +258,39 @@ export const CreditsWalletPage: React.FC = () => {
         },
       });
 
-      // 3. Cryptographically verify signature on backend and award credits
-      const verifyRes = await api.verifyCreditPayment({
-        orderId: paymentResponse.razorpay_order_id,
-        paymentId: paymentResponse.razorpay_payment_id,
-        signature: paymentResponse.razorpay_signature,
-        planId: plan.id,
+      savePendingPayment({
+        kind: 'credits', entityId: plan.id, orderId: paidResponse.razorpay_order_id, keyId: order.keyId,
+        amountInr: order.amountInr, paymentId: paidResponse.razorpay_payment_id,
+        stage: 'paid_unverified', createdAt: Date.now(),
       });
 
-      if (verifyRes.data?.success) {
-        navigate(
-          `/payment/success?paymentId=${encodeURIComponent(paymentResponse.razorpay_payment_id)}&orderId=${encodeURIComponent(paymentResponse.razorpay_order_id)}&amount=${plan.price}&planName=${encodeURIComponent(plan.name)}&type=credits`
-        );
-      } else {
-        setMessage('Payment received by Razorpay, but confirmation is pending. Please do not pay again; check your credits after a few minutes or contact support.');
-      }
+      const verifyRes = await verifyWithNetworkRetry(() =>
+        api.verifyCreditPayment({
+          orderId: paidResponse!.razorpay_order_id,
+          paymentId: paidResponse!.razorpay_payment_id,
+          signature: paidResponse!.razorpay_signature,
+          planId: plan.id,
+        })
+      );
+      assertApiSuccess(verifyRes, 'Payment verification could not be completed.');
+      clearPendingPayment('credits', plan.id);
+      navigate(
+        `/payment/success?paymentId=${encodeURIComponent(paidResponse.razorpay_payment_id)}&orderId=${encodeURIComponent(paidResponse.razorpay_order_id)}&amount=${order.amountInr}&planName=${encodeURIComponent(plan.name)}&type=credits`
+      );
     } catch (err: any) {
-      if (err.message?.includes('cancelled')) {
-        setMessage('Payment was cancelled. No amount was charged.');
+      if (paidResponse) {
+        setMessage(
+          `Payment received by Razorpay (reference ${paidResponse.razorpay_payment_id}), but confirmation is pending. Please do not pay again; refresh your credits after a few minutes or contact support.`
+        );
+      } else if (err instanceof RazorpayCheckoutError && err.kind === 'dismissed') {
+        setMessage('Payment window closed before payment was completed. No payment was taken.');
+      } else if (err instanceof RazorpayCheckoutError && err.kind === 'failed') {
+        setMessage(`${err.message} If money was debited for this failed attempt, your bank usually reverses it automatically within 5–7 business days.`);
       } else {
-        setMessage(err.response?.data?.error?.message || err.message || 'Failed to complete credit purchase');
+        setMessage(serverErrorMessage(err, 'Failed to complete credit purchase'));
       }
     } finally {
+      purchasingRef.current = false;
       setPurchasingPlan(null);
     }
   };
@@ -292,7 +368,6 @@ export const CreditsWalletPage: React.FC = () => {
     );
   }
 
-  const balance = wallet?.balance ?? 0;
   const creditValue = wallet?.creditValueInr ?? balance * 10;
   const purchased = wallet?.purchasedCredits ?? 0;
   const bonus = wallet?.bonusCredits ?? 0;
@@ -326,7 +401,7 @@ export const CreditsWalletPage: React.FC = () => {
             </span>
           </div>
           <p className="text-xs sm:text-sm text-gray-500">
-            1 Credit = ₹10. Full credit refund guarantee if customer chooses another professional or if requirement expires.
+            1 Credit = ₹10. Application credits are restored to your wallet if the customer hires another professional or the requirement expires or is cancelled.
           </p>
         </div>
         <button
@@ -342,6 +417,20 @@ export const CreditsWalletPage: React.FC = () => {
         <div className="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-sm font-semibold flex items-center gap-2">
           <Check className="w-5 h-5 text-emerald-600" />
           {message}
+        </div>
+      )}
+
+      {Object.keys(loadErrors).length > 0 && (
+        <div role="alert" className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800">
+          <p>Some wallet information could not be loaded. Balances or lists below may be incomplete — this is not the same as zero or empty.</p>
+          <ul className="mt-1 list-disc pl-5 text-xs font-medium">
+            {Object.values(loadErrors).map((error) => (
+              <li key={error}>{error}</li>
+            ))}
+          </ul>
+          <button type="button" onClick={fetchData} className="mt-3 rounded-lg bg-black px-3 py-1.5 text-xs font-bold text-white cursor-pointer">
+            Try again
+          </button>
         </div>
       )}
 
@@ -476,8 +565,8 @@ export const CreditsWalletPage: React.FC = () => {
             </div>
           </div>
 
-          {featuredError && !featuredMessage && (
-            <p className="mt-3 rounded-xl bg-amber-100/70 px-3.5 py-2.5 text-xs font-semibold text-amber-900">{featuredError}</p>
+          {featuredUnavailableReason && (
+            <p className="mt-3 rounded-xl bg-amber-100/70 px-3.5 py-2.5 text-xs font-semibold text-amber-900">{featuredUnavailableReason}</p>
           )}
           {featuredMessage && (
             <p className="mt-3 rounded-xl bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-900 ring-1 ring-emerald-200">{featuredMessage}</p>
@@ -491,6 +580,7 @@ export const CreditsWalletPage: React.FC = () => {
                 <button
                   key={plan.days}
                   type="button"
+                  disabled={Boolean(featuredUnavailableReason) || buyingFeatured}
                   onClick={() => { setSelectedFeaturedDays(selected ? null : plan.days); setFeaturedMessage(null); }}
                   aria-pressed={selected}
                   className={`rounded-2xl border-2 bg-white p-4 text-left transition cursor-pointer ${
@@ -523,7 +613,9 @@ export const CreditsWalletPage: React.FC = () => {
                       Use <strong>{plan.credits} credits</strong> to be Featured for <strong>{plan.days} days</strong>?
                       <span className="block text-xs font-medium text-gray-500">
                         Credits are deducted from your balance ({balance} → {balance - plan.credits}).
-                        {isFeaturedActive(featuredStatus) ? ' Your new expiry will be shown after purchase.' : ''}
+                        {isFeaturedActive(featuredStatus) && featuredStatus?.featuredUntil
+                          ? ` This extends your current expiry (${formatFeaturedUntil(featuredStatus.featuredUntil)}) by ${plan.days} days.`
+                          : ` Featured starts today and runs for ${plan.days} days.`}
                       </span>
                     </>
                   ) : (
@@ -625,10 +717,19 @@ export const CreditsWalletPage: React.FC = () => {
               Choose Your Vaziro Professional Plan
             </h2>
             <p className="text-xs text-gray-500 mt-1">
-              Select a plan that fits your business volume. 1 Credit = ₹10. Unused base credits valid for 90 days with full refund guarantee.
+              Select a plan that fits your business volume. 1 Credit = ₹10. Purchased credits are valid for 90 days; see the Refund Policy for unused-credit refunds.
             </p>
           </div>
 
+          {plans.length === 0 && (
+            <div className="mb-8 rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center">
+              <p className="text-sm font-bold text-gray-800">
+                {loadErrors.plans ? 'Credit plans could not be loaded.' : 'No credit plans are available right now.'}
+              </p>
+              <p className="mt-1 text-xs text-gray-500">Plans are shown only when loaded from Vaziro — please refresh before buying.</p>
+              <button type="button" onClick={fetchData} className="mt-4 rounded-xl bg-black px-4 py-2 text-xs font-bold text-white cursor-pointer">Try again</button>
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
             {plans.map((plan) => {
               const isPopular = plan.isPopular || plan.slug === 'popular' || plan.price === 500;
@@ -685,14 +786,14 @@ export const CreditsWalletPage: React.FC = () => {
                       </li>
                       <li className="flex items-center gap-1.5">
                         <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        <span>Unused base refund guarantee</span>
+                        <span>Credits restored if not hired</span>
                       </li>
                     </ul>
                   </div>
 
                   <button
                     onClick={() => handlePurchase(plan)}
-                    disabled={purchasingPlan === plan.id}
+                    disabled={purchasingPlan !== null}
                     className={`w-full py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition shadow-sm cursor-pointer ${
                       isPopular
                         ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
@@ -709,7 +810,7 @@ export const CreditsWalletPage: React.FC = () => {
           <div className="bg-emerald-50/60 border border-emerald-200/70 rounded-2xl p-4 text-xs text-emerald-900 flex items-start gap-3">
             <Info className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
             <p>
-              <strong>Fair Refund Guarantee:</strong> When you submit a quotation on a lead, credits are held temporarily. If the customer hires another professional, or if the requirement expires or is cancelled without hiring, 100% of your application credits are automatically restored to your wallet.
+              <strong>Application credits:</strong> When you submit a quotation, credits are deducted. If the customer hires another professional, or if the requirement expires or is cancelled without hiring you, those application credits are restored to your wallet (credit restore, not a cash refund). Cash refunds for unused purchased credits follow the Refund Policy.
             </p>
           </div>
         </div>
@@ -868,7 +969,7 @@ export const CreditsWalletPage: React.FC = () => {
           ) : (
             <div className="text-center py-12 text-gray-400">
               <History className="w-10 h-10 mx-auto mb-2 text-gray-300" />
-              <p className="text-sm font-semibold text-gray-700">No transactions match this filter</p>
+              <p className="text-sm font-semibold text-gray-700">{loadErrors.transactions ? 'Transaction history could not be loaded' : 'No transactions match this filter'}</p>
               <p className="text-xs text-gray-400 mt-1">
                 Your credits debited for applications and subsequent refunds will appear here.
               </p>
@@ -948,7 +1049,7 @@ export const CreditsWalletPage: React.FC = () => {
             </div>
           ) : (
             <div className="text-center py-8 text-xs text-gray-400">
-              No credit batches found. Purchase a Professional Plan above to activate your first batch!
+              {loadErrors.batches ? 'Credit batches could not be loaded. Please refresh.' : 'No credit batches found. Purchase a Professional Plan above to activate your first batch!'}
             </div>
           )}
         </div>
@@ -1001,7 +1102,7 @@ export const CreditsWalletPage: React.FC = () => {
               ))}
             </div>
           ) : (
-            <p className="text-xs text-gray-500 py-4 text-center">No ledger records found yet.</p>
+            <p className="text-xs text-gray-500 py-4 text-center">{loadErrors.ledger ? 'Credit ledger could not be loaded. Please refresh.' : 'No ledger records found yet.'}</p>
           )}
         </div>
       )}

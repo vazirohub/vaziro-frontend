@@ -236,15 +236,15 @@ export const api = {
   getCreditPlans: () => apiClient.get<ApiResponse<ProfessionalPlan[]>>('/credits/plans'),
   calculateCreditFee: (budgetMin: number, budgetMax?: number) =>
     apiClient.post<ApiResponse<{ creditsRequired: number; nominalCostInr: number }>>('/credits/calculate-fee', { budgetMin, budgetMax }),
-  purchaseCreditPlan: (planId: string) => apiClient.post<ApiResponse<any>>('/credits/purchase', { planId }),
-  createCreditOrder: (planId: string) => apiClient.post<ApiResponse<any>>('/credits/create-order', { planId }),
+  createCreditOrder: (planId: string, idempotencyKey?: string) =>
+    apiClient.post<ApiResponse<any>>('/credits/create-order', { planId }, idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined),
   verifyCreditPayment: (data: { orderId: string; paymentId: string; signature: string; planId: string }) =>
     apiClient.post<ApiResponse<any>>('/credits/verify-payment', data),
 
   // Customer Boost
   getBoostPackages: () => apiClient.get<ApiResponse<BoostPackage[]>>('/boost/packages'),
-  createBoostOrder: (requirementId: string, packageId: string) =>
-    apiClient.post<ApiResponse<any>>('/boost/create-order', { requirementId, packageId }),
+  createBoostOrder: (requirementId: string, packageId: string, idempotencyKey?: string) =>
+    apiClient.post<ApiResponse<any>>('/boost/create-order', { requirementId, packageId }, idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined),
   verifyBoostPayment: (data: { orderId: string; paymentId: string; signature: string; requirementId: string; packageId: string }) =>
     apiClient.post<ApiResponse<any>>('/boost/verify-payment', data),
   getRequirementBoost: (requirementId: string) =>
@@ -296,8 +296,9 @@ export const api = {
 
   // Payments & Payouts
   getPaymentConfig: () => apiClient.get<ApiResponse<{ keyId: string; currency: string }>>('/payments/config'),
-  createPaymentOrder: (jobId: string, amount: number, paymentMethod?: string) =>
-    apiClient.post<ApiResponse<any>>('/payments/create-order', { jobId, amount, paymentMethod }),
+  // Amount is calculated by the server from the job; the client never sends one.
+  createPaymentOrder: (jobId: string, paymentMethod?: string, idempotencyKey?: string) =>
+    apiClient.post<ApiResponse<any>>('/payments/create-order', { jobId, paymentMethod }, idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined),
   verifyJobPayment: (data: { orderId: string; paymentId: string; signature: string; jobId: string; internalPaymentId?: string }) =>
     apiClient.post<ApiResponse<any>>('/payments/verify-payment', data),
   releasePayment: (jobId: string) => apiClient.post<ApiResponse<any>>(`/payments/${encodeURIComponent(jobId)}/release`),
@@ -471,9 +472,32 @@ export const api = {
   getAdminQuotes: (params?: any) => apiClient.get<ApiResponse<any>>('/admin/quotes', { params }),
   updateAdminQuoteStatus: (id: string, status: string, notes?: string) =>
     apiClient.patch<ApiResponse<any>>(`/admin/quotes/${encodeURIComponent(id)}/status`, { status, notes }),
+  getAdminPayments: (params?: { search?: string; status?: string; page?: number; limit?: number }) =>
+    apiClient.get<ApiResponse<any>>('/admin/payments', { params }),
   getAdminRefunds: (params?: any) => apiClient.get<ApiResponse<any>>('/admin/refunds', { params }),
-  updateAdminRefundStatus: (id: string, status: string, notes?: string) =>
-    apiClient.patch<ApiResponse<any>>(`/admin/refunds/${encodeURIComponent(id)}/status`, { status, notes }),
+  // Default initiates a REAL Razorpay refund; recordOnly only bookkeeps a
+  // refund already processed outside Vaziro.
+  createAdminRefundRecord: (
+    paymentId: string,
+    data: { amount: number; reason?: string; recordOnly?: boolean; idempotencyKey?: string }
+  ) => apiClient.post<ApiResponse<any>>(`/admin/payments/${encodeURIComponent(paymentId)}/refunds`, data),
+  reconcileAdminPayment: (paymentId: string) =>
+    apiClient.post<ApiResponse<any>>(`/admin/payments/${encodeURIComponent(paymentId)}/reconcile`, {}),
+  reconcileAdminRefund: (refundId: string) =>
+    apiClient.post<ApiResponse<any>>(`/admin/refunds/${encodeURIComponent(refundId)}/reconcile`, {}),
+  updateAdminRefundStatus: (id: string, status: string, notes?: string, providerRefundId?: string) =>
+    apiClient.patch<ApiResponse<any>>(`/admin/refunds/${encodeURIComponent(id)}/status`, {
+      status,
+      ...(notes ? { reason: notes } : {}),
+      ...(providerRefundId ? { providerRefundId } : {}),
+    }),
+  getAdminDisputes: (params?: { status?: string; page?: number; limit?: number }) =>
+    apiClient.get<ApiResponse<any>>('/admin/disputes', { params }),
+  getAdminDispute: (id: string) => apiClient.get<ApiResponse<any>>(`/admin/disputes/${encodeURIComponent(id)}`),
+  updateAdminDisputeStatus: (id: string, status: string, reason?: string) =>
+    apiClient.patch<ApiResponse<any>>(`/admin/disputes/${encodeURIComponent(id)}/status`, { status, reason }),
+  resolveAdminDispute: (id: string, data: { outcome: string; refundAmount?: number; notes?: string }) =>
+    apiClient.post<ApiResponse<any>>(`/admin/disputes/${encodeURIComponent(id)}/resolve`, data),
   getAdminAuditLogs: (params?: any) => apiClient.get<ApiResponse<any>>('/admin/audit-logs', { params }),
   createAdminCity: (data: any) => apiClient.post<ApiResponse<any>>('/admin/cities', data),
   updateAdminCity: (id: string, data: any) =>

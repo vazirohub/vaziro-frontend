@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { api } from '../services/api';
 import {
@@ -31,7 +31,20 @@ import {
   Loader2,
   MessageCircle,
 } from 'lucide-react';
-import { openRazorpayCheckout } from '../utils/razorpay';
+import { openRazorpayCheckout, RazorpayCheckoutError } from '../utils/razorpay';
+import {
+  assertApiSuccess,
+  clearPendingPayment,
+  feeBreakdown,
+  formatFeePercent,
+  loadPendingPayment,
+  newIdempotencyKey,
+  savePendingPayment,
+  serverErrorMessage,
+  usePlatformFeePercent,
+  validateOrder,
+  verifyWithNetworkRetry,
+} from '../utils/payment';
 import { CategoryIcon } from '../components/CategoryIcon';
 import { AddCreditsModal } from '../components/AddCreditsModal';
 
@@ -48,6 +61,11 @@ export const RequirementDetailPage: React.FC = () => {
   const [selectedBoostPkg, setSelectedBoostPkg] = useState<BoostPackage | null>(null);
   const [boosting, setBoosting] = useState(false);
   const [boostSuccess, setBoostSuccess] = useState<string | null>(null);
+  const [boostError, setBoostError] = useState<string | null>(null);
+  const [boostPackagesError, setBoostPackagesError] = useState<string | null>(null);
+  const [activeBoost, setActiveBoost] = useState<any>(null);
+  const boostingRef = useRef(false);
+  const platformFeePercent = usePlatformFeePercent();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [hiring, setHiring] = useState<string | null>(null);
@@ -75,10 +93,11 @@ export const RequirementDetailPage: React.FC = () => {
       if (silent) setRefreshing(true);
       if (!silent) setLoading(true);
       setError(null);
-      const [reqRes, quotesRes, boostRes] = await Promise.all([
+      const [reqRes, quotesRes, boostRes, activeBoostRes] = await Promise.all([
         api.getRequirementById(id),
         api.getQuotationsForRequirement(id),
-        api.getBoostPackages().catch(() => null),
+        api.getBoostPackages().catch((err: any) => ({ __error: err } as any)),
+        api.getRequirementBoost(id).catch(() => null),
       ]);
 
       if (reqRes.data?.data) {
@@ -96,8 +115,18 @@ export const RequirementDetailPage: React.FC = () => {
       if (quotesRes.data?.data) {
         setQuotations(quotesRes.data.data);
       }
-      if (boostRes?.data?.data) {
-        setBoostPackages(boostRes.data.data);
+      if ((boostRes as any)?.__error) {
+        setBoostPackages([]);
+        setBoostPackagesError(serverErrorMessage((boostRes as any).__error, 'Boost packages could not be loaded.'));
+      } else if (boostRes?.data?.success === false) {
+        setBoostPackages([]);
+        setBoostPackagesError(boostRes.data.error?.message || 'Boost packages could not be loaded.');
+      } else if (Array.isArray(boostRes?.data?.data)) {
+        setBoostPackages(boostRes.data.data.filter((pkg: BoostPackage) => pkg.isActive !== false && Number(pkg.price) > 0 && Number(pkg.durationDays) > 0));
+        setBoostPackagesError(null);
+      }
+      if (activeBoostRes?.data?.success !== false) {
+        setActiveBoost(activeBoostRes?.data?.data ?? null);
       }
     } catch (err: any) {
       setError('We could not load this request. Please try again.');
@@ -160,28 +189,35 @@ export const RequirementDetailPage: React.FC = () => {
       };
 
       const res = await api.submitQuotation(payload);
-      if (res.data?.success) {
-        setQuoteSuccess(`Quotation submitted! ${res.data.data.creditsDeducted} Credits deducted.`);
-        await fetchWallet();
-        setTimeout(() => {
-          setIsQuoteModalOpen(false);
-          fetchDetails();
-        }, 1200);
-      }
+      const data = assertApiSuccess<any>(res, 'Failed to submit quotation');
+      setQuoteSuccess(
+        data?.creditsDeducted != null
+          ? `Quotation submitted! ${data.creditsDeducted} Credits deducted.`
+          : 'Quotation submitted!'
+      );
+      await fetchWallet();
+      setTimeout(() => {
+        setIsQuoteModalOpen(false);
+        fetchDetails(true);
+      }, 1200);
     } catch (err: any) {
-      setQuoteError(err.response?.data?.error?.message || err.message || 'Failed to submit quotation');
+      setQuoteError(serverErrorMessage(err, 'Failed to submit quotation'));
     } finally {
       setSubmittingQuote(false);
     }
   };
 
   const handleHire = async (quotationId: string) => {
+    if (hiring) return;
     const quotation = quotations.find((item) => item.id === quotationId);
     const professionalName = quotation?.professional?.user?.firstName || 'this professional';
     const price = quotation?.proposedPrice || 0;
-    const fee = Math.round(price * 0.06);
+    const breakdown = feeBreakdown(price, platformFeePercent);
+    const feeNote = breakdown
+      ? ` Vaziro's ${formatFeePercent(breakdown.percent)}% fee (₹${breakdown.amount.toLocaleString('en-IN')}) is deducted from the professional's payout, not added to your deposit.`
+      : ` Vaziro's platform fee is deducted from the professional's payout, not added to your deposit; the exact fee is shown before release.`;
     const protectionNote = usePaymentProtection
-      ? `\n\nPay through Vaziro: after hiring, you will deposit ₹${price.toLocaleString('en-IN')}. We release it to ${professionalName} only after you confirm the work is done. Vaziro's 6% fee (₹${fee.toLocaleString('en-IN')}) is deducted from the professional's payout, not added to your deposit.`
+      ? `\n\nPay through Vaziro: after hiring, you will deposit ₹${price.toLocaleString('en-IN')}. We release it to ${professionalName} only after you confirm the work is done.${feeNote}`
       : `\n\nPayment protection is off: you will pay ${professionalName} directly, and Vaziro cannot help with payment disputes.`;
     if (!window.confirm(`Hire ${professionalName} for ₹${price.toLocaleString('en-IN')}?${protectionNote}`)) return;
     try {
@@ -189,11 +225,9 @@ export const RequirementDetailPage: React.FC = () => {
       setError(null);
 
       const res = await api.hireProfessional(quotationId, usePaymentProtection);
-      if (res.data?.success && res.data?.data) {
-        navigate(`/jobs/${res.data.data.id}`);
-      } else {
-        setError('We could not create the service contract. Please refresh and try again.');
-      }
+      const job = assertApiSuccess<any>(res, 'We could not create the service contract. Please refresh and try again.');
+      if (!job?.id) throw new Error('We could not create the service contract. Please refresh and try again.');
+      navigate(`/jobs/${job.id}`);
     } catch (err: any) {
       setError(err.response?.data?.error?.message || err.message || 'Failed to hire professional.');
     } finally {
@@ -208,7 +242,7 @@ export const RequirementDetailPage: React.FC = () => {
     try {
       setMessagingId(quotation.id);
       const res = await api.createConversation({ requirementId: requirement.id, otherUserId });
-      const threadId = res.data?.data?.id;
+      const threadId = assertApiSuccess<any>(res, 'Chat could not be opened. Please try again.')?.id;
       navigate(threadId ? `/chat?thread=${encodeURIComponent(threadId)}` : '/chat');
     } catch (err: any) {
       setError(err.response?.data?.error?.message || 'Chat could not be opened. Please try again.');
@@ -222,7 +256,7 @@ export const RequirementDetailPage: React.FC = () => {
     if (!window.confirm('Cancel this request? Professionals will no longer be able to send prices.')) return;
     try {
       setIsDeleting(true);
-      await api.deleteRequirement(requirement.id);
+      assertApiSuccess(await api.deleteRequirement(requirement.id), 'Failed to cancel request');
       navigate('/dashboard');
     } catch (err: any) {
       alert(err.response?.data?.error?.message || err.message || 'Failed to cancel request');
@@ -234,7 +268,7 @@ export const RequirementDetailPage: React.FC = () => {
     try {
       setQuoteActionId(quoteId);
       setError(null);
-      await api.shortlistQuotation(quoteId);
+      assertApiSuccess(await api.shortlistQuotation(quoteId), 'Could not shortlist this proposal. Try again.');
       await fetchDetails(true);
     } catch (err: any) {
       setError(err.response?.data?.error?.message || err.message || 'Could not shortlist this proposal. Try again.');
@@ -248,7 +282,7 @@ export const RequirementDetailPage: React.FC = () => {
     try {
       setQuoteActionId(quoteId);
       setError(null);
-      await api.rejectQuotation(quoteId);
+      assertApiSuccess(await api.rejectQuotation(quoteId), 'Could not update this proposal. Try again.');
       await fetchDetails(true);
     } catch (err: any) {
       setError(err.response?.data?.error?.message || err.message || 'Could not update this proposal. Try again.');
@@ -258,24 +292,49 @@ export const RequirementDetailPage: React.FC = () => {
   };
 
   const handleBoostRequirement = async (pkg: BoostPackage) => {
-    if (!id || !requirement) return;
+    if (!id || !requirement || boostingRef.current) return;
+    const boostableStatuses = ['PUBLISHED', 'RECEIVING_QUOTES', 'SHORTLISTED', 'OPEN'];
+    if (!boostableStatuses.includes(String(requirement.status).toUpperCase())) {
+      setBoostError(`This request cannot be boosted while its status is ${requirement.status.replace(/_/g, ' ')}.`);
+      return;
+    }
+    const existingPending = loadPendingPayment('boost', id);
+    if (existingPending?.stage === 'paid_unverified') {
+      setBoostError(
+        `A previous boost payment is still being confirmed (reference ${existingPending.paymentId || existingPending.orderId}). Please do not pay again — refresh this page in a few minutes or contact support.`
+      );
+      return;
+    }
+    boostingRef.current = true;
+    let paidResponse: { razorpay_payment_id: string; razorpay_order_id: string; razorpay_signature: string } | null = null;
     try {
       setBoosting(true);
+      setBoostError(null);
       setError(null);
 
-      // 1. Create boost order
-      const orderRes = await api.createBoostOrder(id, pkg.id);
-      if (!orderRes.data?.data) {
-        throw new Error('Failed to create boost order.');
+      let order: ReturnType<typeof validateOrder>;
+      let userInfo: any = null;
+      if (existingPending && Math.abs(existingPending.amountInr - pkg.price) <= 0.01) {
+        order = validateOrder(
+          { orderId: existingPending.orderId, keyId: existingPending.keyId, amount: Math.round(existingPending.amountInr * 100), amountInr: existingPending.amountInr, currency: 'INR' },
+          pkg.price
+        );
+      } else {
+        const orderRes = await api.createBoostOrder(id, pkg.id, newIdempotencyKey('boost', id));
+        const orderData = assertApiSuccess<any>(orderRes, 'Failed to create boost order.');
+        order = validateOrder(orderData, pkg.price);
+        userInfo = orderData.user;
+        savePendingPayment({
+          kind: 'boost', entityId: id, orderId: order.orderId, keyId: order.keyId,
+          amountInr: order.amountInr, stage: 'order_created', createdAt: Date.now(),
+        });
       }
 
-      const { orderId, amount, keyId, user: userInfo } = orderRes.data.data;
-
-      // 2. Open Razorpay Checkout
-      const paymentResponse = await openRazorpayCheckout({
-        keyId,
-        orderId,
-        amount,
+      paidResponse = await openRazorpayCheckout({
+        keyId: order.keyId,
+        orderId: order.orderId,
+        amount: order.amountPaise,
+        currency: order.currency,
         name: 'Vaziro™ Requirement Boost',
         description: `${pkg.name} — ${pkg.durationDays} Days Priority Placement`,
         prefill: {
@@ -285,25 +344,45 @@ export const RequirementDetailPage: React.FC = () => {
         },
       });
 
-      // 3. Verify Payment
-      const verifyRes = await api.verifyBoostPayment({
-        orderId: paymentResponse.razorpay_order_id,
-        paymentId: paymentResponse.razorpay_payment_id,
-        signature: paymentResponse.razorpay_signature,
-        requirementId: id,
-        packageId: pkg.id,
+      savePendingPayment({
+        kind: 'boost', entityId: id, orderId: paidResponse.razorpay_order_id, keyId: order.keyId,
+        amountInr: order.amountInr, paymentId: paidResponse.razorpay_payment_id,
+        stage: 'paid_unverified', createdAt: Date.now(),
       });
 
-      if (verifyRes.data?.success) {
-        setBoostSuccess(verifyRes.data.message || 'Requirement boosted successfully!');
-        setIsBoostModalOpen(false);
-        fetchDetails();
-      }
+      const verifyRes = await verifyWithNetworkRetry(() =>
+        api.verifyBoostPayment({
+          orderId: paidResponse!.razorpay_order_id,
+          paymentId: paidResponse!.razorpay_payment_id,
+          signature: paidResponse!.razorpay_signature,
+          requirementId: id,
+          packageId: pkg.id,
+        })
+      );
+      const data = assertApiSuccess<any>(verifyRes, 'Boost payment verification could not be completed.');
+      clearPendingPayment('boost', id);
+      const expiresAt = data?.boost?.expiresAt || data?.requirement?.boostExpiresAt;
+      setBoostSuccess(
+        expiresAt
+          ? `Boost active until ${new Date(expiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}.`
+          : verifyRes.data.message || 'Requirement boosted successfully!'
+      );
+      setIsBoostModalOpen(false);
+      await fetchDetails(true);
     } catch (err: any) {
-      if (!err.message?.includes('cancelled')) {
-        setError(err.response?.data?.error?.message || err.message || 'Failed to complete boost.');
+      if (paidResponse) {
+        setBoostError(
+          `Payment received by Razorpay (reference ${paidResponse.razorpay_payment_id}), but boost confirmation is pending. Please do not pay again — refresh this page in a few minutes or contact support.`
+        );
+      } else if (err instanceof RazorpayCheckoutError && err.kind === 'dismissed') {
+        setBoostError('Payment window closed before payment was completed. No payment was taken.');
+      } else if (err instanceof RazorpayCheckoutError && err.kind === 'failed') {
+        setBoostError(`${err.message} If money was debited for this failed attempt, your bank usually reverses it automatically within 5–7 business days.`);
+      } else {
+        setBoostError(serverErrorMessage(err, 'Failed to complete boost.'));
       }
     } finally {
+      boostingRef.current = false;
       setBoosting(false);
     }
   };
@@ -332,7 +411,12 @@ export const RequirementDetailPage: React.FC = () => {
   const isAdmin = user && (user.roles?.includes('ADMIN') || user.roles?.includes('SUPER_ADMIN'));
   const isProfessional = Boolean(user && user.roles?.includes('PROFESSIONAL'));
   const canManageRequirement = Boolean(isCustomerOwner || isAdmin);
-  const isBoostActive = Boolean(requirement.isBoosted);
+  const boostExpiresAt = activeBoost?.expiresAt || requirement.boostExpiresAt;
+  const isBoostActive = Boolean(
+    (activeBoost && new Date(activeBoost.expiresAt).getTime() > Date.now()) ||
+      (requirement.isBoosted && (!requirement.boostExpiresAt || new Date(requirement.boostExpiresAt).getTime() > Date.now()))
+  );
+  const boostAvailable = ['PUBLISHED', 'RECEIVING_QUOTES', 'SHORTLISTED', 'OPEN'].includes(String(requirement.status).toUpperCase());
   const myQuote = quotations.find(
     (q) =>
       (q.professional?.user as any)?.id === user?.id ||
@@ -411,7 +495,7 @@ export const RequirementDetailPage: React.FC = () => {
         </div>
 
         {/* Customer Boost Banner (Section 25, 26) */}
-        {isCustomerOwner && requirement.status.toUpperCase() === 'OPEN' && !isHired && (isBoostActive || quotations.length === 0) && (
+        {isCustomerOwner && boostAvailable && !isHired && (isBoostActive || quotations.length === 0) && (
           <div className="mt-6 pt-6 border-t border-gray-100">
             {isBoostActive ? (
               <div className="p-4 bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -423,7 +507,7 @@ export const RequirementDetailPage: React.FC = () => {
                     <span className="text-xs font-bold text-amber-950 block">Boost is active</span>
                     <p className="text-[11px] text-amber-800">
                       Your request is shown higher to professionals nearby
-                      {requirement.boostExpiresAt && ` until ${new Date(requirement.boostExpiresAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}`}.
+                      {boostExpiresAt && ` until ${new Date(boostExpiresAt).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}`}. Extending adds the package days to this expiry.
                     </p>
                   </div>
                 </div>
@@ -443,7 +527,9 @@ export const RequirementDetailPage: React.FC = () => {
                   <div>
                     <span className="text-xs font-bold text-gray-900 block">Optional: show my request first</span>
                     <p className="text-[11px] text-gray-500">
-                      Posting and receiving prices is free. Boost only shows your request higher to professionals nearby, from ₹29.
+                      {boostPackages.length > 0
+                        ? `Posting and receiving prices is free. Boost only shows your request higher to professionals nearby, from ₹${Math.min(...boostPackages.map((pkg) => pkg.price)).toLocaleString('en-IN')}.`
+                        : 'Posting and receiving prices is free. Boost only shows your request higher to professionals nearby.'}
                     </p>
                   </div>
                 </div>
@@ -507,7 +593,9 @@ export const RequirementDetailPage: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-gray-600 mt-0.5">
-                After you hire, you deposit the agreed price. We hold it and release it only after you confirm the work is done. Vaziro deducts its 6% fee from the professional payout. Turn it off to pay directly.
+                {platformFeePercent != null
+                  ? `After you hire, you deposit the agreed price. We hold it and release it only after you confirm the work is done. Vaziro deducts its ${formatFeePercent(platformFeePercent)}% fee from the professional payout. Turn it off to pay directly.`
+                  : 'After you hire, you deposit the agreed price. We hold it and release it only after you confirm the work is done. Vaziro deducts its platform fee from the professional payout; the exact fee is shown before release. Turn it off to pay directly.'}
               </p>
             </div>
           </div>
@@ -751,8 +839,11 @@ export const RequirementDetailPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-neutral-200 relative max-h-[90vh] overflow-y-auto">
             <button
+              type="button"
+              disabled={boosting}
               onClick={() => setIsBoostModalOpen(false)}
-              className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 cursor-pointer"
+              className="absolute top-5 right-5 text-gray-400 hover:text-gray-600 cursor-pointer disabled:opacity-50"
+              aria-label="Close"
             >
               <X className="w-5 h-5" />
             </button>
@@ -767,6 +858,14 @@ export const RequirementDetailPage: React.FC = () => {
               </p>
             </div>
 
+            {boostError && (
+              <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-800">{boostError}</div>
+            )}
+            {boostPackages.length === 0 && (
+              <div className="mb-6 rounded-2xl border border-dashed border-gray-300 p-5 text-center text-sm font-semibold text-gray-600">
+                {boostPackagesError || 'No boost packages are available right now.'}
+              </div>
+            )}
             <div className="space-y-3 mb-6">
               {boostPackages.map((pkg) => {
                 const isSelected = selectedBoostPkg?.id === pkg.id;
@@ -775,6 +874,7 @@ export const RequirementDetailPage: React.FC = () => {
                     type="button"
                     key={pkg.id}
                     aria-pressed={isSelected}
+                    disabled={boosting}
                     onClick={() => setSelectedBoostPkg(pkg)}
                     className={`w-full text-left p-4 rounded-2xl border transition cursor-pointer flex items-center justify-between ${
                       isSelected
@@ -802,7 +902,9 @@ export const RequirementDetailPage: React.FC = () => {
 
             <div className="bg-neutral-50 p-3.5 rounded-xl border border-neutral-200 text-[11px] text-neutral-500 mb-6 leading-relaxed">
               <span className="font-bold text-neutral-900 block mb-0.5">Instant Activation Disclosure:</span>
-              Boosts are activated immediately upon payment. Professional quotations are submitted directly by verified local experts. Posting requirements is always free; boosts are an optional acceleration tool.
+{isBoostActive && boostExpiresAt
+                ? `Your boost is active until ${new Date(boostExpiresAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}; buying a package extends it by that package's days.`
+                : 'Boosts start after payment is confirmed by Vaziro.'} Posting requirements is always free; boosts are an optional acceleration tool and do not guarantee quotations.
             </div>
 
             <button

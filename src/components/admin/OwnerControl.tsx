@@ -21,6 +21,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { api } from '../../services/api';
+import { assertApiSuccess, serverErrorMessage } from '../../utils/payment';
 import { AdminFeaturedProfessional } from '../../types';
 import { featuredSourceLabel, formatFeaturedUntil, initials, isFeaturedActive } from '../../utils/professionals';
 import {
@@ -227,8 +228,11 @@ interface ListState {
   items: any[];
   loading: boolean;
   error: string | null;
+  total: number;
+  page: number;
+  pages: number;
 }
-const emptyList: ListState = { items: [], loading: true, error: null };
+const emptyList: ListState = { items: [], loading: true, error: null, total: 0, page: 1, pages: 1 };
 
 export interface OwnerControlProps {
   plans: any[];
@@ -263,12 +267,14 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
   const [refundSearch, setRefundSearch] = useState('');
   const [auditSearch, setAuditSearch] = useState('');
   const [statusDrafts, setStatusDrafts] = useState<Record<string, string>>({});
+  const [providerRefundIds, setProviderRefundIds] = useState<Record<string, string>>({});
+  const [featuredPlans, setFeaturedPlans] = useState<{ days: number; credits: number }[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const [policyKey, setPolicyKey] = useState<PolicyKey>('terms');
   const [blogForm, setBlogForm] = useState<CmsBlog | null>(null);
   const [deleteBlogId, setDeleteBlogId] = useState<string | null>(null);
-  const [planEdits, setPlanEdits] = useState<Record<string, { price: string; credits: string }>>({});
+  const [planEdits, setPlanEdits] = useState<Record<string, { price: string; baseCredits: string; bonusCredits: string }>>({});
   const [boostEdits, setBoostEdits] = useState<Record<string, { price: string; days: string }>>({});
   const [settingEdits, setSettingEdits] = useState<Record<string, string>>({});
   const [featuredPros, setFeaturedPros] = useState<AdminFeaturedProfessional[]>([]);
@@ -310,23 +316,35 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
   }, []);
 
   const loadList = useCallback(
-    async (kind: 'quotes' | 'refunds' | 'audit') => {
+    async (kind: 'quotes' | 'refunds' | 'audit', page = 1) => {
       const setState = kind === 'quotes' ? setQuotes : kind === 'refunds' ? setRefunds : setAudit;
-      setState((s) => ({ ...s, loading: true, error: null }));
+      setState((state) => ({ ...state, loading: true, error: null }));
       try {
+        const params = { page, limit: 50 };
         const res =
           kind === 'quotes'
-            ? await api.getAdminQuotes()
+            ? await api.getAdminQuotes(params)
             : kind === 'refunds'
-              ? await api.getAdminRefunds()
-              : await api.getAdminAuditLogs();
+              ? await api.getAdminRefunds(params)
+              : await api.getAdminAuditLogs(params);
+        assertApiSuccess(res, `Could not load ${kind}.`);
+        const items = extractList(res, kind === 'audit' ? ['auditLogs', 'logs', 'audit'] : [kind]);
+        const pagination: any = res?.data?.pagination || {};
         setState({
-          items: extractList(res, kind === 'audit' ? ['auditLogs', 'logs', 'audit'] : [kind]),
+          items,
           loading: false,
           error: null,
+          total: Number(pagination.total ?? items.length),
+          page: Number(pagination.page ?? page),
+          pages: Math.max(1, Number(pagination.pages ?? pagination.totalPages ?? 1)),
         });
       } catch (err: any) {
-        setState({ items: [], loading: false, error: errMessage(err, `Could not load ${kind}.`) });
+        setState((state) => ({
+          ...state,
+          items: [],
+          loading: false,
+          error: serverErrorMessage(err, `Could not load ${kind}.`),
+        }));
       }
     },
     []
@@ -342,7 +360,7 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
   const persistContent = async (next: SiteContent, successMessage: string): Promise<boolean> => {
     setSaving(true);
     try {
-      await api.updateAdminSiteContent(siteContentPayload(next));
+      assertApiSuccess(await api.updateAdminSiteContent(siteContentPayload(next)), 'Could not save. Please try again.');
       setContent(next);
       setSavedSnapshot(JSON.stringify(next));
       setContentError(null);
@@ -357,7 +375,17 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
     }
   };
 
-  const saveContent = () => persistContent(content, 'Website content saved and live.');
+  const saveContent = () => {
+    const rawFee = content.pricing.platformFeePercent.trim();
+    if (rawFee !== '') {
+      const fee = Number(rawFee);
+      if (!Number.isFinite(fee) || fee < 0 || fee > 50) {
+        notify('error', 'Platform fee must be a number between 0 and 50 (%).');
+        return;
+      }
+    }
+    void persistContent(content, 'Website content saved and live.');
+  };
 
   const patch = <K extends keyof SiteContent>(key: K, value: Partial<SiteContent[K]>) =>
     setContent((c) => ({ ...c, [key]: { ...(c[key] as any), ...value } }));
@@ -429,9 +457,18 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
   );
 
   const saveSetting = async (key: string) => {
+    const value = settingEdits[key] ?? '';
+    if (/fee|commission/i.test(key)) {
+      const fee = Number(value);
+      if (!Number.isFinite(fee) || fee < 0 || fee > 50) {
+        notify('error', 'Platform fee must be a number between 0 and 50 (%).');
+        return;
+      }
+      if (!window.confirm(`Change ${key} to ${fee}%? This controls the fee deducted on future payment releases.`)) return;
+    }
     setBusyId(`setting-${key}`);
     try {
-      await api.updateAdminSetting(key, settingEdits[key] ?? '');
+      assertApiSuccess(await api.updateAdminSetting(key, value), 'Could not save setting.');
       notify('success', `Setting "${key}" updated.`);
       await onRefresh();
     } catch (err: any) {
@@ -444,19 +481,39 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
   const savePlan = async (plan: any) => {
     const edit = planEdits[plan.id];
     if (!edit) return;
+    const price = Number(edit.price);
+    const baseCredits = Number(edit.baseCredits);
+    const bonusCredits = Number(edit.bonusCredits);
+    if (!Number.isFinite(price) || price <= 0) {
+      notify('error', `Plan "${plan.name}": price must be more than ₹0.`);
+      return;
+    }
+    if (!Number.isInteger(baseCredits) || baseCredits <= 0 || !Number.isInteger(bonusCredits) || bonusCredits < 0) {
+      notify('error', `Plan "${plan.name}": base credits must be above 0 and bonus credits cannot be negative.`);
+      return;
+    }
     setBusyId(`plan-${plan.id}`);
     try {
-      await api.updateAdminPlan(plan.id, {
-        name: plan.name,
-        credits: Number(edit.credits),
-        priceInr: Number(edit.price),
-        price: Number(edit.price),
-        badge: plan.badge || '',
-      });
+      assertApiSuccess(
+        await api.updateAdminPlan(plan.id, {
+          name: plan.name,
+          slug: plan.slug,
+          price,
+          baseCredits,
+          bonusCredits,
+          totalCredits: baseCredits + bonusCredits,
+          visibilityTier: plan.visibilityTier,
+          description: plan.description ?? null,
+          isPopular: Boolean(plan.isPopular),
+          isActive: plan.isActive !== false,
+          displayOrder: Number(plan.displayOrder ?? 0),
+        }),
+        'Could not update plan.'
+      );
       notify('success', `Plan "${plan.name}" updated.`);
       await onRefresh();
     } catch (err: any) {
-      notify('error', errMessage(err, 'Could not update plan.'));
+      notify('error', serverErrorMessage(err, 'Could not update plan.'));
     } finally {
       setBusyId(null);
     }
@@ -465,18 +522,35 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
   const saveBoost = async (pkg: any) => {
     const edit = boostEdits[pkg.id];
     if (!edit) return;
+    const price = Number(edit.price);
+    const durationDays = Number(edit.days);
+    if (!Number.isFinite(price) || price <= 0) {
+      notify('error', `Boost "${pkg.name}": price must be more than ₹0.`);
+      return;
+    }
+    if (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > 365) {
+      notify('error', `Boost "${pkg.name}": duration must be 1–365 whole days.`);
+      return;
+    }
     setBusyId(`boost-${pkg.id}`);
     try {
-      await api.updateAdminBoostPackage(pkg.id, {
-        name: pkg.name,
-        price: Number(edit.price),
-        priceInr: Number(edit.price),
-        durationDays: Number(edit.days),
-      });
+      assertApiSuccess(
+        await api.updateAdminBoostPackage(pkg.id, {
+          name: pkg.name,
+          slug: pkg.slug,
+          price,
+          durationDays,
+          priority: Number(pkg.priority ?? 0),
+          description: pkg.description ?? null,
+          isActive: pkg.isActive !== false,
+          displayOrder: Number(pkg.displayOrder ?? 0),
+        }),
+        'Could not update boost package.'
+      );
       notify('success', `Boost package "${pkg.name}" updated.`);
       await onRefresh();
     } catch (err: any) {
-      notify('error', errMessage(err, 'Could not update boost package.'));
+      notify('error', serverErrorMessage(err, 'Could not update boost package.'));
     } finally {
       setBusyId(null);
     }
@@ -486,14 +560,49 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
   const updateStatus = async (kind: 'quotes' | 'refunds', item: any) => {
     const status = statusDrafts[`${kind}-${item.id}`] || item.status;
     if (!status || status === item.status) return;
+    let providerRefundId: string | undefined;
+    if (kind === 'refunds') {
+      providerRefundId = (providerRefundIds[item.id] ?? item.providerRefundId ?? '').trim() || undefined;
+      if (status === 'PROCESSED' && !providerRefundId) {
+        notify('error', 'Enter the Razorpay refund id before marking this refund PROCESSED. Vaziro verifies it with Razorpay for this payment and amount.');
+        return;
+      }
+      const amount = Number(item.amount ?? 0).toLocaleString('en-IN');
+      const confirmText =
+        status === 'PROCESSED'
+          ? `Mark this ₹${amount} refund PROCESSED with provider refund id ${providerRefundId}?\n\nVaziro verifies this refund id with Razorpay (same payment, same amount, processed) before marking it. This does not send new money.`
+          : `Change this ₹${amount} refund record to ${status}? This updates the record only and does not send money. To send a refund, use Payments → Refund via Razorpay.`;
+      if (!window.confirm(confirmText)) return;
+    }
     setBusyId(`${kind}-${item.id}`);
     try {
-      if (kind === 'quotes') await api.updateAdminQuoteStatus(item.id, status);
-      else await api.updateAdminRefundStatus(item.id, status);
-      notify('success', `${kind === 'quotes' ? 'Quote' : 'Refund'} status updated to ${status}.`);
-      await loadList(kind);
+      const res =
+        kind === 'quotes'
+          ? await api.updateAdminQuoteStatus(item.id, status)
+          : await api.updateAdminRefundStatus(item.id, status, undefined, providerRefundId);
+      assertApiSuccess(res, 'Could not update status.');
+      notify(
+        'success',
+        res.data?.message ||
+          `${kind === 'quotes' ? 'Quote' : 'Refund'} status updated to ${status}.`
+      );
+      await loadList(kind, kind === 'refunds' ? refunds.page : quotes.page);
     } catch (err: any) {
-      notify('error', errMessage(err, 'Could not update status.'));
+      notify('error', serverErrorMessage(err, 'Could not update status.'));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const reconcileRefund = async (item: any) => {
+    setBusyId(`reconcile-${item.id}`);
+    try {
+      const res = await api.reconcileAdminRefund(item.id);
+      assertApiSuccess(res, 'Could not reconcile refund with Razorpay.');
+      notify('success', res.data?.message || 'Refund reconciled with Razorpay.');
+      await loadList('refunds', refunds.page);
+    } catch (err: any) {
+      notify('error', serverErrorMessage(err, 'Could not reconcile refund with Razorpay.'));
     } finally {
       setBusyId(null);
     }
@@ -505,6 +614,15 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
     setFeaturedError(null);
     try {
       const res = await api.getAdminFeaturedProfessionals();
+      assertApiSuccess(res, 'Could not load professionals for Featured Listing.');
+      const plansRaw = res?.data?.data?.plans;
+      if (Array.isArray(plansRaw)) {
+        setFeaturedPlans(
+          plansRaw
+            .map((plan: any) => ({ days: Number(plan.days), credits: Number(plan.credits) }))
+            .filter((plan: any) => Number.isInteger(plan.days) && plan.days > 0 && Number.isInteger(plan.credits) && plan.credits > 0)
+        );
+      }
       const list = extractList(res, ['professionals', 'featuredProfessionals', 'featured'])
         .map(normalizeFeaturedPro)
         .filter(Boolean) as AdminFeaturedProfessional[];
@@ -539,12 +657,12 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
     }
     setBusyId(`featured-${pro.id}`);
     try {
-      await api.updateAdminFeaturedProfessional(pro.id, {
+      assertApiSuccess(await api.updateAdminFeaturedProfessional(pro.id, {
         featured: draft.featured,
         // days 0 = keep the current expiry, so omit it instead of resetting the period.
         ...(draft.featured && draft.days > 0 ? { days: draft.days } : {}),
         ...(orderValue !== undefined ? { order: orderValue } : {}),
-      });
+      }), 'Could not save featured listing. Please try again.');
       notify(
         'success',
         draft.featured
@@ -979,20 +1097,27 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
               <div className="space-y-3">
                 {plans.map((plan: any) => {
                   const edit = planEdits[plan.id] ?? {
-                    price: String(plan.priceInr ?? plan.price ?? ''),
-                    credits: String(plan.credits ?? plan.totalCredits ?? plan.baseCredits ?? ''),
+                    price: String(plan.price ?? ''),
+                    baseCredits: String(plan.baseCredits ?? ''),
+                    bonusCredits: String(plan.bonusCredits ?? 0),
                   };
                   return (
                     <div key={plan.id} className="flex flex-wrap items-end gap-3 rounded-2xl bg-neutral-50 p-4">
                       <div className="min-w-[140px] flex-1">
                         <p className="text-sm font-extrabold text-neutral-900">{plan.name}</p>
-                        {plan.badge && <p className="text-xs text-neutral-500">{plan.badge}</p>}
+                        <p className="text-xs text-neutral-500">
+                          {plan.totalCredits ?? Number(plan.baseCredits || 0) + Number(plan.bonusCredits || 0)} credits · {plan.visibilityTier || 'STANDARD'}
+                          {plan.isActive === false ? ' · INACTIVE' : ''}
+                        </p>
                       </div>
                       <div className="w-32">
                         <Field label="Price (₹)" type="number" value={edit.price} onChange={(v) => setPlanEdits((d) => ({ ...d, [plan.id]: { ...edit, price: v } }))} />
                       </div>
                       <div className="w-32">
-                        <Field label="Credits" type="number" value={edit.credits} onChange={(v) => setPlanEdits((d) => ({ ...d, [plan.id]: { ...edit, credits: v } }))} />
+                        <Field label="Base credits" type="number" value={edit.baseCredits} onChange={(v) => setPlanEdits((d) => ({ ...d, [plan.id]: { ...edit, baseCredits: v } }))} />
+                      </div>
+                      <div className="w-32">
+                        <Field label="Bonus credits" type="number" value={edit.bonusCredits} onChange={(v) => setPlanEdits((d) => ({ ...d, [plan.id]: { ...edit, bonusCredits: v } }))} />
                       </div>
                       <button type="button" disabled={busyId === `plan-${plan.id}` || !planEdits[plan.id]} onClick={() => savePlan(plan)} className={primaryBtn}>
                         {busyId === `plan-${plan.id}` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
@@ -1012,7 +1137,7 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
               <div className="space-y-3">
                 {boostPackages.map((pkg: any) => {
                   const edit = boostEdits[pkg.id] ?? {
-                    price: String(pkg.priceInr ?? pkg.price ?? ''),
+                    price: String(pkg.price ?? ''),
                     days: String(pkg.durationDays ?? ''),
                   };
                   return (
@@ -1056,7 +1181,13 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
             <ul className="list-disc space-y-1.5 pl-5 text-xs leading-5 text-neutral-600">
               <li>Featured professionals show <strong className="text-neutral-900">first</strong> on the home page and on Find Professionals, with a yellow <strong className="text-amber-800">Featured</strong> badge.</li>
               <li><strong className="text-neutral-900">Order:</strong> lower number shows first (1, then 2, then 3…).</li>
-              <li>Professionals can also buy Featured themselves with credits from their Credits page: 7 days = 20 credits, 15 days = 35, 30 days = 60. Owner-set featured is free.</li>
+              <li>
+                Professionals can also buy Featured themselves with credits from their Credits page
+                {featuredPlans.length > 0
+                  ? `: ${featuredPlans.map((plan) => `${plan.days} days = ${plan.credits} credits`).join(', ')}.`
+                  : '.'}{' '}
+                Owner-set featured is free.
+              </li>
               <li>Featured is a promoted listing only. It does <strong className="text-neutral-900">not</strong> mean the professional is verified or top-rated, and customers see that note.</li>
               <li>When the expiry date passes, the badge and first position stop automatically.</li>
             </ul>
@@ -1265,8 +1396,19 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
       {/* ================= REFUNDS ================= */}
       {section === 'refunds' && (
         <div className="space-y-4">
+          <Card title="How refunds are processed" hint="Refunds are initiated from Payments; this list tracks and verifies them.">
+            <ol className="list-decimal space-y-1 pl-5 text-xs leading-5 text-neutral-600">
+              <li>To send money, open Payments, view the payment, and use “Refund via Razorpay”.</li>
+              <li>A refund already processed outside Vaziro can be added as “record only” there; it stays PENDING here.</li>
+              <li>Enter its Razorpay refund id (starts with rfnd_) below and mark PROCESSED — Vaziro verifies the id, payment and amount with Razorpay first.</li>
+              <li>Use Reconcile to sync a refund’s latest status from Razorpay.</li>
+            </ol>
+            <p className="mt-2 text-xs font-semibold text-neutral-700">
+              {refunds.total} refund record(s) · page {refunds.page} of {refunds.pages}
+            </p>
+          </Card>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            {searchBox(refundSearch, setRefundSearch, 'Search refunds…')}
+            {searchBox(refundSearch, setRefundSearch, 'Search loaded refunds…')}
             <button type="button" onClick={() => loadList('refunds')} className={ghostBtn}>
               <RefreshCw className={`h-3.5 w-3.5 ${refunds.loading ? 'animate-spin' : ''}`} /> Refresh
             </button>
@@ -1301,12 +1443,39 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
                       ₹{Number(r.amount ?? r.amountInr ?? r.refundAmountInr ?? 0).toLocaleString('en-IN')}
                     </p>
                   </div>
-                  <div className="mt-4 flex justify-end border-t border-neutral-100 pt-3">
+                  <div className="mt-4 flex flex-wrap items-end justify-end gap-2 border-t border-neutral-100 pt-3">
+                    <div className="min-w-[220px]">
+                      <label className={labelCls} htmlFor={`provider-refund-${r.id}`}>Razorpay refund id</label>
+                      <input
+                        id={`provider-refund-${r.id}`}
+                        value={providerRefundIds[r.id] ?? r.providerRefundId ?? ''}
+                        onChange={(e) => setProviderRefundIds((d) => ({ ...d, [r.id]: e.target.value }))}
+                        placeholder="rfnd_… (required for PROCESSED)"
+                        className={inputCls}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      disabled={busyId === `reconcile-${r.id}`}
+                      onClick={() => reconcileRefund(r)}
+                      className={ghostBtn}
+                    >
+                      {busyId === `reconcile-${r.id}` ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+                      Reconcile
+                    </button>
                     {statusEditor('refunds', r, ['PENDING', 'APPROVED', 'PROCESSING', 'PROCESSED', 'REJECTED', 'FAILED', 'CANCELLED'])}
                   </div>
                 </div>
               ))
           )}
+        </div>
+      )}
+
+      {section === 'refunds' && refunds.pages > 1 && (
+        <div className="flex items-center justify-between text-xs font-bold text-neutral-700">
+          <button type="button" disabled={refunds.page <= 1 || refunds.loading} onClick={() => loadList('refunds', refunds.page - 1)} className={ghostBtn}>Previous</button>
+          <span>Page {refunds.page} of {refunds.pages} · {refunds.total} refunds</span>
+          <button type="button" disabled={refunds.page >= refunds.pages || refunds.loading} onClick={() => loadList('refunds', refunds.page + 1)} className={ghostBtn}>Next</button>
         </div>
       )}
 

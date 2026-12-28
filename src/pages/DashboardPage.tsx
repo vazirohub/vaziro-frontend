@@ -359,7 +359,7 @@ export const DashboardPage: React.FC = () => {
               </div>
 
               <p className="text-xs text-slate-300 mt-2 max-w-xl leading-relaxed">
-                100% refund guarantee: When customer chooses another pro or the lead expires, spent application credits automatically return to your wallet.
+                Application credits return to your wallet if the customer chooses another professional or the requirement expires or is cancelled.
               </p>
 
               {/* Wallet Sub-metrics */}

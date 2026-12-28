@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -50,6 +50,7 @@ import { Employee, StaffRole } from '../types';
 import { OwnerControl } from '../components/admin/OwnerControl';
 import { UserActivityModal } from '../components/admin/UserActivityModal';
 import { LocationsManager } from '../components/admin/LocationsManager';
+import { assertApiSuccess, newIdempotencyKey, serverErrorMessage } from '../utils/payment';
 
 const defaultAdminLocations = [
   {
@@ -111,6 +112,23 @@ export const AdminDashboardPage: React.FC = () => {
   const isSupport = user?.roles?.includes('SUPPORT') || isAdmin;
   const isFinance = user?.roles?.includes('FINANCE') || isAdmin;
   const isVerificationAdmin = user?.roles?.includes('VERIFICATION_ADMIN') || isAdmin;
+  // Tab access mirrors backend route roles; URL ?tab= cannot bypass it.
+  const tabAccess: Record<TabType, boolean> = {
+    metrics: Boolean(isStaff),
+    owner: Boolean(isAdmin),
+    employees: Boolean(isAdmin),
+    users: Boolean(isAdmin || isSupport || isVerificationAdmin),
+    marketplace: Boolean(isAdmin || isSupport),
+    verifications: Boolean(isAdmin || isVerificationAdmin),
+    categories: Boolean(isAdmin),
+    plans: Boolean(isAdmin || isFinance),
+    disputes: Boolean(isAdmin || isSupport || isFinance),
+    payments: Boolean(isAdmin || isFinance),
+    locations: Boolean(isAdmin),
+    settings: Boolean(isAdmin),
+  };
+
+  const canResolveDisputes = Boolean(isAdmin || isFinance);
 
   // Platform Data States
   const [metrics, setMetrics] = useState<any>(null);
@@ -185,6 +203,33 @@ export const AdminDashboardPage: React.FC = () => {
   const [verificationSearch, setVerificationSearch] = useState<string>('');
   const [paymentFilterStatus, setPaymentFilterStatus] = useState<string>('ALL');
   const [paymentSearch, setPaymentSearch] = useState<string>('');
+  const [paymentPage, setPaymentPage] = useState(1);
+  const [paymentPagination, setPaymentPagination] = useState<{ total: number; page: number; limit: number; pages: number }>({ total: 0, page: 1, limit: 20, pages: 1 });
+  const [paymentsLoading, setPaymentsLoading] = useState(false);
+  const [paymentsError, setPaymentsError] = useState<string | null>(null);
+  const [paymentsLoaded, setPaymentsLoaded] = useState(false);
+  const [selectedPayment, setSelectedPayment] = useState<any | null>(null);
+  const [refundAmount, setRefundAmount] = useState('');
+  const [refundReason, setRefundReason] = useState('');
+  const [creatingRefund, setCreatingRefund] = useState(false);
+  const [refundRecordOnly, setRefundRecordOnly] = useState(false);
+  const [reconcilingPayment, setReconcilingPayment] = useState(false);
+  const refundAttemptRef = useRef<{ fingerprint: string; key: string } | null>(null);
+  const [disputes, setDisputes] = useState<any[]>([]);
+  const [disputesLoading, setDisputesLoading] = useState(false);
+  const [disputesError, setDisputesError] = useState<string | null>(null);
+  const [disputesLoaded, setDisputesLoaded] = useState(false);
+  const [disputeStatusFilter, setDisputeStatusFilter] = useState('ALL');
+  const [disputePage, setDisputePage] = useState(1);
+  const [disputePagination, setDisputePagination] = useState<{ total: number; page: number; limit: number; pages: number }>({ total: 0, page: 1, limit: 20, pages: 1 });
+  const [resolveDisputeCase, setResolveDisputeCase] = useState<any | null>(null);
+  const [disputeOutcome, setDisputeOutcome] = useState('PARTIAL_REFUND');
+  const [disputeRefundAmount, setDisputeRefundAmount] = useState('');
+  const [disputeNotes, setDisputeNotes] = useState('');
+  const [submittingDisputeResolve, setSubmittingDisputeResolve] = useState(false);
+  const [sectionErrors, setSectionErrors] = useState<Record<string, string>>({});
+  const paymentsSeqRef = useRef(0);
+  const disputesSeqRef = useRef(0);
   const [reportStatusFilter, setReportStatusFilter] = useState<string>('ALL');
 
   // Settings State
@@ -237,10 +282,27 @@ export const AdminDashboardPage: React.FC = () => {
   const [planModalOpen, setPlanModalOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState<any | null>(null);
   const [planName, setPlanName] = useState('');
-  const [planCredits, setPlanCredits] = useState(20);
+  const [planSlug, setPlanSlug] = useState('');
+  const [planBaseCredits, setPlanBaseCredits] = useState(20);
+  const [planBonusCredits, setPlanBonusCredits] = useState(0);
   const [planPrice, setPlanPrice] = useState(799);
-  const [planDiscount, setPlanDiscount] = useState('');
+  const [planTier, setPlanTier] = useState('STANDARD');
+  const [planDescription, setPlanDescription] = useState('');
+  const [planPopular, setPlanPopular] = useState(false);
+  const [planActive, setPlanActive] = useState(true);
+  const [planDisplayOrder, setPlanDisplayOrder] = useState(0);
   const [submittingPlan, setSubmittingPlan] = useState(false);
+  const [boostModalOpen, setBoostModalOpen] = useState(false);
+  const [editingBoost, setEditingBoost] = useState<any | null>(null);
+  const [boostName, setBoostName] = useState('');
+  const [boostSlug, setBoostSlug] = useState('');
+  const [boostDays, setBoostDays] = useState(3);
+  const [boostPrice, setBoostPrice] = useState(99);
+  const [boostPriority, setBoostPriority] = useState(1);
+  const [boostDescription, setBoostDescription] = useState('');
+  const [boostActive, setBoostActive] = useState(true);
+  const [boostDisplayOrder, setBoostDisplayOrder] = useState(0);
+  const [submittingBoost, setSubmittingBoost] = useState(false);
 
   // Dispute / Report Resolve Modal
   const [resolveReportModalCase, setResolveReportModalCase] = useState<any | null>(null);
@@ -267,58 +329,56 @@ export const AdminDashboardPage: React.FC = () => {
     onConfirm: () => Promise<void> | void;
   } | null>(null);
 
-  // Fetch all admin data
+  // Fetch admin data — only endpoints this staff role may use. A failed
+  // section is recorded as an error, never silently shown as empty/zero.
   const fetchAdminData = async (silent = false) => {
     try {
       if (silent) setRefreshing(true);
       else setLoading(true);
       setLoadError(null);
+      const errors: Record<string, string> = {};
+      const settle = async (key: string, allowed: boolean, promise: () => Promise<any>): Promise<any> => {
+        if (!allowed) return null;
+        try {
+          const res = await promise();
+          assertApiSuccess(res, `Could not load ${key}.`);
+          return res;
+        } catch (err: any) {
+          errors[key] = serverErrorMessage(err, `Could not load ${key}.`);
+          return null;
+        }
+      };
 
-      const [
-        mRes,
-        uRes,
-        reqRes,
-        jobsRes,
-        vRes,
-        sRes,
-        statesRes,
-        payRes,
-        catRes,
-        plansRes,
-        boostRes,
-        repRes,
-        empRes,
-      ] = await Promise.all([
-        api.getAdminMetrics().catch(() => null),
-        api.getAdminUsers().catch(() => null),
-        api.getAdminRequirements().catch(() => null),
-        api.getAdminJobs().catch(() => null),
-        api.getAdminVerifications().catch(() => null),
-        api.getAdminSettings().catch(() => null),
-        api.getAdminLocations().catch(() => null),
-        api.getPaymentTransactions().catch(() => null),
-        api.getAdminCategories().catch(() => api.getCategories().catch(() => null)),
-        api.getAdminPlans().catch(() => null),
-        api.getAdminBoostPackages().catch(() => null),
-        api.getAdminReports().catch(() => null),
-        isAdmin ? api.getAdminEmployees().catch(() => null) : Promise.resolve(null),
-      ]);
+      const [mRes, uRes, reqRes, jobsRes, vRes, sRes, statesRes, catRes, plansRes, boostRes, repRes, empRes] =
+        await Promise.all([
+          settle('metrics', Boolean(isStaff), () => api.getAdminMetrics()),
+          settle('users', tabAccess.users, () => api.getAdminUsers()),
+          settle('requirements', tabAccess.marketplace, () => api.getAdminRequirements()),
+          settle('jobs', tabAccess.marketplace, () => api.getAdminJobs()),
+          settle('verifications', tabAccess.verifications, () => api.getAdminVerifications()),
+          settle('settings', Boolean(isAdmin), () => api.getAdminSettings()),
+          settle('locations', Boolean(isAdmin), () => api.getAdminLocations()),
+          settle('categories', Boolean(isAdmin), () => api.getAdminCategories()),
+          settle('plans', tabAccess.plans, () => api.getAdminPlans()),
+          settle('boost packages', tabAccess.plans, () => api.getAdminBoostPackages()),
+          settle('reports', tabAccess.disputes, () => api.getAdminReports()),
+          settle('employees', Boolean(isAdmin), () => api.getAdminEmployees()),
+        ]);
 
       if (mRes?.data?.data) setMetrics(mRes.data.data);
-      if (uRes?.data?.data) setUsers(uRes.data.data);
-      if (empRes?.data?.data) setEmployees(empRes.data.data);
-      if (reqRes?.data?.data) setRequirements(reqRes.data.data);
-      if (jobsRes?.data?.data) setJobs(jobsRes.data.data);
-      if (vRes?.data?.data) setVerifications(vRes.data.data);
-      if (payRes?.data?.data?.payments) setPayments(payRes.data.data.payments);
-      if (catRes?.data?.data) setCategories(catRes.data.data);
-      if (plansRes?.data?.data) setPlans(plansRes.data.data);
-      if (boostRes?.data?.data) setBoostPackages(boostRes.data.data);
+      if (Array.isArray(uRes?.data?.data)) setUsers(uRes.data.data);
+      if (Array.isArray(empRes?.data?.data)) setEmployees(empRes.data.data);
+      if (Array.isArray(reqRes?.data?.data)) setRequirements(reqRes.data.data);
+      if (Array.isArray(jobsRes?.data?.data)) setJobs(jobsRes.data.data);
+      if (Array.isArray(vRes?.data?.data)) setVerifications(vRes.data.data);
+      if (Array.isArray(catRes?.data?.data)) setCategories(catRes.data.data);
+      if (Array.isArray(plansRes?.data?.data)) setPlans(plansRes.data.data);
+      if (Array.isArray(boostRes?.data?.data)) setBoostPackages(boostRes.data.data);
       if (repRes?.data?.data) {
-        setReports(repRes.data.data.reports || repRes.data.data || []);
+        const reportsData = repRes.data.data.reports || repRes.data.data;
+        if (Array.isArray(reportsData)) setReports(reportsData);
       }
-
-      if (sRes?.data?.data) {
+      if (Array.isArray(sRes?.data?.data)) {
         setSettings(sRes.data.data);
         const map: Record<string, string> = {};
         sRes.data.data.forEach((item: any) => {
@@ -326,11 +386,15 @@ export const AdminDashboardPage: React.FC = () => {
         });
         setEditingSettings(map);
       }
-
-      if (statesRes?.data?.data && statesRes.data.data.length > 0) {
+      if (Array.isArray(statesRes?.data?.data) && statesRes.data.data.length > 0) {
         setStates(statesRes.data.data);
-      } else {
+      } else if (isAdmin && !errors.locations) {
         setStates(defaultAdminLocations);
+      }
+      setSectionErrors(errors);
+      const failed = Object.keys(errors);
+      if (failed.length > 0) {
+        setLoadError(`Could not load: ${failed.join(', ')}. Those sections may be incomplete — not empty.`);
       }
     } catch (err) {
       setLoadError('Some admin data could not be refreshed. Check network connectivity.');
@@ -340,11 +404,97 @@ export const AdminDashboardPage: React.FC = () => {
     }
   };
 
+  // Owner payments ledger: server search + pagination (ADMIN/SUPER_ADMIN/FINANCE).
+  const fetchPayments = useCallback(async () => {
+    if (!tabAccess.payments) return;
+    const seq = ++paymentsSeqRef.current;
+    setPaymentsLoading(true);
+    try {
+      const res = await api.getAdminPayments({
+        search: paymentSearch.trim() || undefined,
+        status: paymentFilterStatus !== 'ALL' ? paymentFilterStatus : undefined,
+        page: paymentPage,
+        limit: 20,
+      });
+      const data = assertApiSuccess<any>(res, 'Payments could not be loaded.');
+      if (seq !== paymentsSeqRef.current) return;
+      const rows = Array.isArray(data) ? data : data?.payments || [];
+      setPayments(rows);
+      const pagination = res.data?.pagination || data?.pagination;
+      setPaymentPagination({
+        total: Number(pagination?.total ?? rows.length),
+        page: Number(pagination?.page ?? paymentPage),
+        limit: Number(pagination?.limit ?? 20),
+        pages: Math.max(1, Number(pagination?.pages ?? pagination?.totalPages ?? 1)),
+      });
+      setPaymentsError(null);
+      setPaymentsLoaded(true);
+    } catch (err: any) {
+      if (seq !== paymentsSeqRef.current) return;
+      setPaymentsError(serverErrorMessage(err, 'Payments could not be loaded.'));
+      setPaymentsLoaded(true);
+    } finally {
+      if (seq === paymentsSeqRef.current) setPaymentsLoading(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paymentSearch, paymentFilterStatus, paymentPage, isAdmin, isFinance]);
+
+  // Real job disputes (ADMIN/SUPER_ADMIN/SUPPORT), separate from reports.
+  const fetchDisputes = useCallback(async () => {
+    if (!tabAccess.disputes) return;
+    const seq = ++disputesSeqRef.current;
+    setDisputesLoading(true);
+    try {
+      const res = await api.getAdminDisputes({
+        status: disputeStatusFilter !== 'ALL' ? disputeStatusFilter : undefined,
+        page: disputePage,
+        limit: 20,
+      });
+      const data = assertApiSuccess<any>(res, 'Disputes could not be loaded.');
+      if (seq !== disputesSeqRef.current) return;
+      const rows = Array.isArray(data) ? data : data?.disputes || [];
+      setDisputes(rows);
+      const pagination = res.data?.pagination || data?.pagination;
+      setDisputePagination({
+        total: Number(pagination?.total ?? rows.length),
+        page: Number(pagination?.page ?? disputePage),
+        limit: Number(pagination?.limit ?? 20),
+        pages: Math.max(1, Number(pagination?.pages ?? pagination?.totalPages ?? 1)),
+      });
+      setDisputesError(null);
+      setDisputesLoaded(true);
+    } catch (err: any) {
+      if (seq !== disputesSeqRef.current) return;
+      setDisputesError(serverErrorMessage(err, 'Disputes could not be loaded.'));
+      setDisputesLoaded(true);
+    } finally {
+      if (seq === disputesSeqRef.current) setDisputesLoading(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [disputeStatusFilter, disputePage, isAdmin, isSupport]);
+
   useEffect(() => {
     if (!feedback) return;
     const timeout = window.setTimeout(() => setFeedback(null), 6000);
     return () => window.clearTimeout(timeout);
   }, [feedback]);
+
+  // Redirect away from tabs this role cannot use (including via ?tab=).
+  useEffect(() => {
+    if (!isAuthLoading && isAuthenticated && isStaff && !tabAccess[activeTab]) {
+      setActiveTab('metrics');
+      setFeedback({ type: 'error', message: 'Your staff role does not have access to that section.' });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, isAuthLoading, isAuthenticated, isStaff, user?.id]);
+
+  useEffect(() => {
+    if (activeTab === 'payments') fetchPayments();
+  }, [activeTab, fetchPayments]);
+
+  useEffect(() => {
+    if (activeTab === 'disputes') fetchDisputes();
+  }, [activeTab, fetchDisputes]);
 
   useEffect(() => {
     if (!isAuthLoading) {
@@ -354,27 +504,36 @@ export const AdminDashboardPage: React.FC = () => {
         setLoading(false);
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, isAdmin, isStaff, isAuthLoading]);
 
   // User Actions Handlers
   const handleAdjustCredits = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!creditModalUser) return;
+    if (!creditModalUser || submittingCredit) return;
+    if (!(isAdmin || isFinance)) {
+      setFeedback({ type: 'error', message: 'Your staff role cannot adjust credits.' });
+      return;
+    }
+    const amount = Number(creditAmount);
+    if (!Number.isInteger(amount) || amount < 0 || (creditMode !== 'SET' && amount === 0)) {
+      setFeedback({ type: 'error', message: 'Enter a whole number of credits (more than 0, or 0 only when setting balance).' });
+      return;
+    }
+    if (!window.confirm(`${creditMode} ${amount} credits for ${creditModalUser.firstName || 'this user'}?`)) return;
     try {
       setSubmittingCredit(true);
       const res = await api.adjustAdminUserCredits(creditModalUser.id, {
-        amount: Number(creditAmount),
+        amount,
         mode: creditMode,
-        notes: creditNotes,
+        notes: creditNotes.trim() || undefined,
       });
-
-      if (res.data?.success) {
-        setFeedback({ type: 'success', message: res.data.message || 'Credits adjusted successfully.' });
-        setCreditModalUser(null);
-        await fetchAdminData(true);
-      }
+      assertApiSuccess(res, 'Could not adjust credits.');
+      setFeedback({ type: 'success', message: res.data.message || 'Credits adjusted successfully.' });
+      setCreditModalUser(null);
+      await fetchAdminData(true);
     } catch (err: any) {
-      setFeedback({ type: 'error', message: err.response?.data?.error?.message || err.message || 'Could not adjust credits.' });
+      setFeedback({ type: 'error', message: serverErrorMessage(err, 'Could not adjust credits.') });
     } finally {
       setSubmittingCredit(false);
     }
@@ -565,36 +724,269 @@ export const AdminDashboardPage: React.FC = () => {
     }
   };
 
-  // Credit Plan Save Handler
+  // Credit Plan Save Handler — fields match the backend plan model.
   const handleSavePlan = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!planName.trim()) return;
+    if (submittingPlan) return;
+    if (!tabAccess.plans) {
+      setFeedback({ type: 'error', message: 'Your staff role cannot manage credit plans.' });
+      return;
+    }
+    const name = planName.trim();
+    const slug = (planSlug.trim() || name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const price = Number(planPrice);
+    const baseCredits = Number(planBaseCredits);
+    const bonusCredits = Number(planBonusCredits);
+    const displayOrder = Number(planDisplayOrder);
+    if (!name || !slug) {
+      setFeedback({ type: 'error', message: 'Plan name and slug are required.' });
+      return;
+    }
+    if (!Number.isFinite(price) || price <= 0 || price > 1000000) {
+      setFeedback({ type: 'error', message: 'Plan price must be more than ₹0.' });
+      return;
+    }
+    if (!Number.isInteger(baseCredits) || baseCredits <= 0 || !Number.isInteger(bonusCredits) || bonusCredits < 0) {
+      setFeedback({ type: 'error', message: 'Base credits must be a whole number above 0; bonus credits cannot be negative.' });
+      return;
+    }
+    if (!Number.isInteger(displayOrder) || displayOrder < 0) {
+      setFeedback({ type: 'error', message: 'Display order must be a whole number, 0 or more.' });
+      return;
+    }
+    const payload = {
+      name,
+      slug,
+      price,
+      baseCredits,
+      bonusCredits,
+      totalCredits: baseCredits + bonusCredits,
+      visibilityTier: planTier,
+      description: planDescription.trim() || null,
+      isPopular: planPopular,
+      isActive: planActive,
+      displayOrder,
+    };
     try {
       setSubmittingPlan(true);
-      if (editingPlan) {
-        await api.updateAdminPlan(editingPlan.id, {
-          name: planName,
-          credits: Number(planCredits),
-          priceInr: Number(planPrice),
-          badge: planDiscount,
-        });
-        setFeedback({ type: 'success', message: 'Credit plan updated successfully.' });
-      } else {
-        await api.createAdminPlan({
-          name: planName,
-          credits: Number(planCredits),
-          priceInr: Number(planPrice),
-          badge: planDiscount,
-        });
-        setFeedback({ type: 'success', message: 'New credit plan created successfully.' });
-      }
+      const res = editingPlan ? await api.updateAdminPlan(editingPlan.id, payload) : await api.createAdminPlan(payload);
+      assertApiSuccess(res, 'Could not save credit plan.');
+      setFeedback({ type: 'success', message: editingPlan ? 'Credit plan updated successfully.' : 'New credit plan created successfully.' });
       setPlanModalOpen(false);
       setEditingPlan(null);
       await fetchAdminData(true);
     } catch (err: any) {
-      setFeedback({ type: 'error', message: 'Could not save credit plan.' });
+      setFeedback({ type: 'error', message: serverErrorMessage(err, 'Could not save credit plan.') });
     } finally {
       setSubmittingPlan(false);
+    }
+  };
+
+  const handleSaveBoostPackage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submittingBoost) return;
+    if (!tabAccess.plans) {
+      setFeedback({ type: 'error', message: 'Your staff role cannot manage boost packages.' });
+      return;
+    }
+    const name = boostName.trim();
+    const slug = (boostSlug.trim() || name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const price = Number(boostPrice);
+    const durationDays = Number(boostDays);
+    const priority = Number(boostPriority);
+    const displayOrder = Number(boostDisplayOrder);
+    if (!name || !slug) {
+      setFeedback({ type: 'error', message: 'Boost package name and slug are required.' });
+      return;
+    }
+    if (!Number.isFinite(price) || price <= 0) {
+      setFeedback({ type: 'error', message: 'Boost price must be more than ₹0.' });
+      return;
+    }
+    if (!Number.isInteger(durationDays) || durationDays < 1 || durationDays > 365) {
+      setFeedback({ type: 'error', message: 'Boost duration must be 1–365 whole days.' });
+      return;
+    }
+    if (!Number.isInteger(priority) || priority < 0 || !Number.isInteger(displayOrder) || displayOrder < 0) {
+      setFeedback({ type: 'error', message: 'Priority and display order must be whole numbers, 0 or more.' });
+      return;
+    }
+    const payload = {
+      name, slug, price, durationDays, priority,
+      description: boostDescription.trim() || null,
+      isActive: boostActive, displayOrder,
+    };
+    try {
+      setSubmittingBoost(true);
+      const res = editingBoost
+        ? await api.updateAdminBoostPackage(editingBoost.id, payload)
+        : await api.createAdminBoostPackage(payload);
+      assertApiSuccess(res, 'Could not save boost package.');
+      setFeedback({ type: 'success', message: editingBoost ? 'Boost package updated.' : 'Boost package created.' });
+      setBoostModalOpen(false);
+      setEditingBoost(null);
+      await fetchAdminData(true);
+    } catch (err: any) {
+      setFeedback({ type: 'error', message: serverErrorMessage(err, 'Could not save boost package.') });
+    } finally {
+      setSubmittingBoost(false);
+    }
+  };
+
+  // Refund a payment. By default this initiates a REAL Razorpay refund
+  // (backend POST /admin/payments/:id/refunds). Only when "record only" is
+  // ticked does it bookkeep a refund already processed outside Vaziro.
+  const handleCreateRefundRecord = async () => {
+    if (!selectedPayment || creatingRefund) return;
+    if (!tabAccess.payments) {
+      setFeedback({ type: 'error', message: 'Your staff role cannot refund payments.' });
+      return;
+    }
+    const amount = Number(refundAmount);
+    const paid = Number(selectedPayment.amount);
+    const alreadyRecorded = (selectedPayment.refunds || [])
+      .filter((r: any) => ['PENDING', 'PROCESSING', 'APPROVED', 'PROCESSED'].includes(r.status))
+      .reduce((sum: number, r: any) => sum + Number(r.amount || 0), 0);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setFeedback({ type: 'error', message: 'Enter a refund amount more than ₹0.' });
+      return;
+    }
+    if (alreadyRecorded + amount > paid + 0.01) {
+      setFeedback({
+        type: 'error',
+        message: `Refunds already total ₹${alreadyRecorded.toLocaleString('en-IN')} of ₹${paid.toLocaleString('en-IN')}; this would exceed the payment amount.`,
+      });
+      return;
+    }
+    const confirmText = refundRecordOnly
+      ? `Record a refund of ₹${amount.toLocaleString('en-IN')} for this payment WITHOUT sending money?\n\nUse this only if the refund was already processed outside Vaziro. The record stays PENDING until its Razorpay refund id is verified in Owner Control → Refunds.`
+      : `Refund ₹${amount.toLocaleString('en-IN')} to the customer through Razorpay now?\n\nThis sends real money back to the original payment method. It cannot be undone.`;
+    if (!window.confirm(confirmText)) return;
+    // Stable idempotency key per identical attempt so a retry after a
+    // network failure cannot create a second gateway refund.
+    const fingerprint = `${selectedPayment.id}|${amount}|${refundReason.trim()}|${refundRecordOnly}`;
+    if (refundAttemptRef.current?.fingerprint !== fingerprint) {
+      refundAttemptRef.current = { fingerprint, key: newIdempotencyKey('refund', selectedPayment.id) };
+    }
+    try {
+      setCreatingRefund(true);
+      const res = await api.createAdminRefundRecord(selectedPayment.id, {
+        amount,
+        reason: refundReason.trim() || undefined,
+        recordOnly: refundRecordOnly || undefined,
+        idempotencyKey: refundAttemptRef.current.key,
+      });
+      const refund = assertApiSuccess<any>(res, 'Could not process refund.');
+      refundAttemptRef.current = null;
+      setFeedback({
+        type: 'success',
+        message:
+          res.data.message ||
+          (refund?.status === 'PROCESSED'
+            ? 'Razorpay refund processed.'
+            : refundRecordOnly
+              ? 'Refund record created (PENDING, record only). No money has moved.'
+              : 'Razorpay refund initiated and processing; status will reconcile via webhook.'),
+      });
+      setRefundAmount('');
+      setRefundReason('');
+      setRefundRecordOnly(false);
+      setSelectedPayment(null);
+      await fetchPayments();
+    } catch (err: any) {
+      setFeedback({
+        type: 'error',
+        message: `${serverErrorMessage(err, 'Could not process refund.')} If this was a network failure, retrying with the same amount and reason reuses the same idempotency key and will not refund twice.`,
+      });
+    } finally {
+      setCreatingRefund(false);
+    }
+  };
+
+  const handleReconcilePayment = async () => {
+    if (!selectedPayment || reconcilingPayment) return;
+    if (!tabAccess.payments) {
+      setFeedback({ type: 'error', message: 'Your staff role cannot reconcile payments.' });
+      return;
+    }
+    try {
+      setReconcilingPayment(true);
+      const res = await api.reconcileAdminPayment(selectedPayment.id);
+      assertApiSuccess(res, 'Could not reconcile payment with Razorpay.');
+      setFeedback({ type: 'success', message: res.data.message || 'Payment reconciled with Razorpay.' });
+      setSelectedPayment(null);
+      await fetchPayments();
+    } catch (err: any) {
+      setFeedback({ type: 'error', message: serverErrorMessage(err, 'Could not reconcile payment with Razorpay.') });
+    } finally {
+      setReconcilingPayment(false);
+    }
+  };
+
+  const handleResolveDispute = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resolveDisputeCase || submittingDisputeResolve) return;
+    if (!canResolveDisputes) {
+      setFeedback({ type: 'error', message: 'Only Admin or Finance can resolve a dispute, because resolution can refund or release real money.' });
+      return;
+    }
+    const agreed = Number(resolveDisputeCase.job?.agreedPrice ?? resolveDisputeCase.amountDisputed ?? 0);
+    const refundAmount = disputeRefundAmount.trim() === '' ? 0 : Number(disputeRefundAmount);
+    if (disputeOutcome === 'MUTUAL_SETTLEMENT') {
+      if (!Number.isFinite(refundAmount) || refundAmount < 0) {
+        setFeedback({ type: 'error', message: 'Enter a valid settlement refund amount (₹0 if none).' });
+        return;
+      }
+      if (agreed > 0 && refundAmount > agreed + 0.01) {
+        setFeedback({ type: 'error', message: `Refund cannot exceed the job amount ₹${agreed.toLocaleString('en-IN')}.` });
+        return;
+      }
+    }
+    if (['FULL_REFUND', 'PARTIAL_REFUND'].includes(disputeOutcome)) {
+      if (!Number.isFinite(refundAmount) || refundAmount <= 0) {
+        setFeedback({ type: 'error', message: 'Enter the refund amount for this outcome.' });
+        return;
+      }
+      if (agreed > 0 && refundAmount > agreed + 0.01) {
+        setFeedback({ type: 'error', message: `Refund cannot exceed the job amount ₹${agreed.toLocaleString('en-IN')}.` });
+        return;
+      }
+      if (disputeOutcome === 'FULL_REFUND' && agreed > 0 && Math.abs(refundAmount - agreed) > 0.01) {
+        setFeedback({ type: 'error', message: 'Full refund amount must equal the job amount. Use Partial refund for a smaller amount.' });
+        return;
+      }
+    }
+    if (!disputeNotes.trim()) {
+      setFeedback({ type: 'error', message: 'Add resolution notes so both sides can see why.' });
+      return;
+    }
+    if (
+      !window.confirm(
+        `Resolve this dispute as ${disputeOutcome.replace(/_/g, ' ')}?\n\nThis moves real money: a refund outcome initiates a Razorpay refund to the customer, and any retained amount is released to the professional. It cannot be undone.`
+      )
+    ) {
+      return;
+    }
+    try {
+      setSubmittingDisputeResolve(true);
+      const res = await api.resolveAdminDispute(resolveDisputeCase.id, {
+        outcome: disputeOutcome,
+        refundAmount,
+        notes: disputeNotes.trim(),
+      });
+      assertApiSuccess(res, 'Could not resolve dispute.');
+      setFeedback({
+        type: 'success',
+        message:
+          res.data.message ||
+          ((res.data as any).gatewayRefund ? 'Dispute resolved. Razorpay refund initiated.' : 'Dispute resolved.'),
+      });
+      setResolveDisputeCase(null);
+      await fetchDisputes();
+    } catch (err: any) {
+      setFeedback({ type: 'error', message: serverErrorMessage(err, 'Could not resolve dispute.') });
+    } finally {
+      setSubmittingDisputeResolve(false);
     }
   };
 
@@ -604,10 +996,13 @@ export const AdminDashboardPage: React.FC = () => {
     if (!resolveReportModalCase) return;
     try {
       setSubmittingResolveReport(true);
-      await api.resolveAdminReport(resolveReportModalCase.id, {
-        status: resolveReportOutcome,
-        adminNotes: resolveReportNotes,
-      });
+      assertApiSuccess(
+        await api.resolveAdminReport(resolveReportModalCase.id, {
+          status: resolveReportOutcome,
+          adminNotes: resolveReportNotes,
+        }),
+        'Failed to resolve report.'
+      );
       setFeedback({ type: 'success', message: 'Report resolved and archived.' });
       setResolveReportModalCase(null);
       await fetchAdminData(true);
@@ -620,9 +1015,14 @@ export const AdminDashboardPage: React.FC = () => {
 
   // Trigger Expired Credit Batches
   const handleTriggerExpiredBatches = async () => {
+    if (!tabAccess.plans) {
+      setFeedback({ type: 'error', message: 'Your staff role cannot process credit batches.' });
+      return;
+    }
+    if (!window.confirm('Process expired credit batches now? Unused purchased credits become refund-pending; bonus credits expire.')) return;
     try {
       setSavingActionKey('expire-batches');
-      await api.triggerBatchExpiry();
+      assertApiSuccess(await api.triggerBatchExpiry(), 'Failed to process expired batches.');
       setFeedback({ type: 'success', message: 'Expired credit batches processed successfully.' });
       await fetchAdminData(true);
     } catch (err: any) {
@@ -659,9 +1059,22 @@ export const AdminDashboardPage: React.FC = () => {
 
   // Settings Save
   const handleSaveSetting = async (key: string) => {
+    if (!isAdmin) {
+      setFeedback({ type: 'error', message: 'Only Admin / Super Admin can change platform settings.' });
+      return;
+    }
+    const value = editingSettings[key];
+    if (/fee|commission/i.test(key)) {
+      const pct = Number(value);
+      if (!Number.isFinite(pct) || pct < 0 || pct > 50) {
+        setFeedback({ type: 'error', message: 'Platform fee must be a number between 0 and 50 (%).' });
+        return;
+      }
+      if (!window.confirm(`Change ${key} to ${pct}%? This controls the fee deducted on future payment releases.`)) return;
+    }
     try {
       setSavingKey(key);
-      await api.updateAdminSetting(key, editingSettings[key]);
+      assertApiSuccess(await api.updateAdminSetting(key, value), 'Failed to save setting.');
       setFeedback({ type: 'success', message: `Setting "${key}" updated.` });
       await fetchAdminData(true);
     } catch (err) {
@@ -764,15 +1177,8 @@ export const AdminDashboardPage: React.FC = () => {
     });
   }, [verifications, verificationSearch, verificationFilterStatus]);
 
-  // Filtered Payments
-  const filteredPayments = useMemo(() => {
-    return payments.filter((p) => {
-      const q = paymentSearch.toLowerCase();
-      const matchQ = !q || p.id?.toLowerCase().includes(q) || p.orderId?.toLowerCase().includes(q);
-      const matchStatus = paymentFilterStatus === 'ALL' || p.status === paymentFilterStatus;
-      return matchQ && matchStatus;
-    });
-  }, [payments, paymentSearch, paymentFilterStatus]);
+  // Payments are searched/paginated on the server; this is the current page.
+  const filteredPayments = payments;
 
   const pendingVerificationCount = verifications.filter((v) => v.status === 'PENDING').length;
   const pendingReportsCount = reports.filter((r) => r.status === 'PENDING').length;
@@ -1056,6 +1462,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   // 1. Export Users (Excel & CSV)
   const handleExportUsersExcel = (selectedOnly = false) => {
+    if (!(tabAccess.users)) { setFeedback({ type: 'error', message: 'Your staff role cannot export users.' }); return; }
     const targetData = selectedOnly && selectedUserIds.length > 0
       ? filteredUsers.filter((u) => selectedUserIds.includes(u.id))
       : filteredUsers;
@@ -1078,6 +1485,7 @@ export const AdminDashboardPage: React.FC = () => {
   };
 
   const handleExportUsersCSV = (selectedOnly = false) => {
+    if (!(tabAccess.users)) { setFeedback({ type: 'error', message: 'Your staff role cannot export users.' }); return; }
     const targetData = selectedOnly && selectedUserIds.length > 0
       ? filteredUsers.filter((u) => selectedUserIds.includes(u.id))
       : filteredUsers;
@@ -1102,6 +1510,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   // 2. Export Verifications (Excel & CSV)
   const handleExportVerificationsExcel = (selectedOnly = false) => {
+    if (!(tabAccess.verifications)) { setFeedback({ type: 'error', message: 'Your staff role cannot export verifications.' }); return; }
     const targetData = selectedOnly && selectedVerificationIds.length > 0
       ? filteredVerifications.filter((v) => selectedVerificationIds.includes(v.id))
       : filteredVerifications;
@@ -1124,6 +1533,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   // 3. Export Requirements (Excel & CSV)
   const handleExportRequirementsExcel = (selectedOnly = false) => {
+    if (!(tabAccess.marketplace)) { setFeedback({ type: 'error', message: 'Your staff role cannot export requirements.' }); return; }
     const targetData = selectedOnly && selectedRequirementIds.length > 0
       ? filteredRequirements.filter((r) => selectedRequirementIds.includes(r.id))
       : filteredRequirements;
@@ -1156,6 +1566,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   // 4. Export Jobs (Excel & CSV)
   const handleExportJobsExcel = (selectedOnly = false) => {
+    if (!(tabAccess.marketplace)) { setFeedback({ type: 'error', message: 'Your staff role cannot export jobs.' }); return; }
     const targetData = selectedOnly && selectedJobIds.length > 0
       ? filteredJobs.filter((j) => selectedJobIds.includes(j.id))
       : filteredJobs;
@@ -1188,23 +1599,28 @@ export const AdminDashboardPage: React.FC = () => {
 
   // 5. Export Payments (Excel & CSV)
   const handleExportPaymentsExcel = () => {
+    if (!(tabAccess.payments)) { setFeedback({ type: 'error', message: 'Your staff role cannot export payments.' }); return; }
     const columns = [
       { header: 'Payment ID', accessor: (p: any) => p.id },
       { header: 'Order ID', accessor: (p: any) => p.orderId || p.razorpayOrderId || '' },
       { header: 'Job ID', accessor: (p: any) => p.jobId || '' },
       { header: 'Amount (INR)', accessor: (p: any) => p.amount || 0 },
       { header: 'Status', accessor: (p: any) => p.status || '' },
-      { header: 'Payment Method', accessor: (p: any) => p.paymentMethod || 'Razorpay' },
+      { header: 'Razorpay Payment ID', accessor: (p: any) => p.razorpayPaymentId || '' },
+      { header: 'Currency', accessor: (p: any) => p.currency || 'INR' },
+      { header: 'Payment Method', accessor: (p: any) => p.paymentMethod || '' },
+      { header: 'Purpose', accessor: (p: any) => p.paymentPurpose || p.description || '' },
       { header: 'Created Date', accessor: (p: any) => p.createdAt ? new Date(p.createdAt).toLocaleString('en-IN') : '' },
     ];
 
     exportToExcel('vaziro-payments', 'Payments', columns, filteredPayments);
-    setFeedback({ type: 'success', message: `Exported ${filteredPayments.length} payments to Excel (.xlsx) successfully.` });
+    setFeedback({ type: 'success', message: `Exported ${filteredPayments.length} payments (current page) to Excel (.xlsx).` });
   };
 
   const handleExportUsers = () => handleExportUsersExcel(false);
 
   const handleExportVerificationsCSV = (selectedOnly = false) => {
+    if (!(tabAccess.verifications)) { setFeedback({ type: 'error', message: 'Your staff role cannot export verifications.' }); return; }
     const targetData = selectedOnly && selectedVerificationIds.length > 0
       ? filteredVerifications.filter((v) => selectedVerificationIds.includes(v.id))
       : filteredVerifications;
@@ -1226,6 +1642,7 @@ export const AdminDashboardPage: React.FC = () => {
   const handleExportVerifications = () => handleExportVerificationsCSV(false);
 
   const handleExportRequirementsCSV = (selectedOnly = false) => {
+    if (!(tabAccess.marketplace)) { setFeedback({ type: 'error', message: 'Your staff role cannot export requirements.' }); return; }
     const targetData = selectedOnly && selectedRequirementIds.length > 0
       ? filteredRequirements.filter((r) => selectedRequirementIds.includes(r.id))
       : filteredRequirements;
@@ -1248,6 +1665,7 @@ export const AdminDashboardPage: React.FC = () => {
   };
 
   const handleExportJobsCSV = (selectedOnly = false) => {
+    if (!(tabAccess.marketplace)) { setFeedback({ type: 'error', message: 'Your staff role cannot export jobs.' }); return; }
     const targetData = selectedOnly && selectedJobIds.length > 0
       ? filteredJobs.filter((j) => selectedJobIds.includes(j.id))
       : filteredJobs;
@@ -1277,23 +1695,28 @@ export const AdminDashboardPage: React.FC = () => {
   };
 
   const handleExportPaymentsCSV = () => {
-    const headers = ['Payment ID', 'Order ID', 'Job ID', 'Amount', 'Status', 'Payment Method', 'Created At'];
+    if (!(tabAccess.payments)) { setFeedback({ type: 'error', message: 'Your staff role cannot export payments.' }); return; }
+    const headers = ['Payment ID', 'Order ID', 'Razorpay Payment ID', 'Job ID', 'Amount', 'Currency', 'Status', 'Payment Method', 'Purpose', 'Created At'];
     const rows = filteredPayments.map((p) => [
       p.id,
-      p.orderId || p.razorpayOrderId || '',
+      p.razorpayOrderId || p.orderId || '',
+      p.razorpayPaymentId || '',
       p.jobId || '',
-      p.amount || 0,
+      p.amount ?? '',
+      p.currency || 'INR',
       p.status || '',
-      p.paymentMethod || 'Razorpay',
+      p.paymentMethod || '',
+      p.paymentPurpose || p.description || '',
       p.createdAt || '',
     ]);
     exportToCSV('vaziro-payments', headers, rows);
-    setFeedback({ type: 'success', message: `Exported ${filteredPayments.length} payments to CSV.` });
+    setFeedback({ type: 'success', message: `Exported ${filteredPayments.length} payments (current page) to CSV.` });
   };
   const handleExportPayments = () => handleExportPaymentsCSV();
 
   // 6. Export Categories Taxonomy (Excel)
   const handleExportCategoriesExcel = () => {
+    if (!(isAdmin)) { setFeedback({ type: 'error', message: 'Your staff role cannot export categories.' }); return; }
     const columns = [
       { header: 'Category Name', accessor: (c: any) => c.name },
       { header: 'Slug', accessor: (c: any) => c.slug },
@@ -1306,12 +1729,16 @@ export const AdminDashboardPage: React.FC = () => {
 
   // 7. Export Plans & Batches (Excel)
   const handleExportPlansExcel = () => {
+    if (!(tabAccess.plans)) { setFeedback({ type: 'error', message: 'Your staff role cannot export plans.' }); return; }
     const columns = [
       { header: 'Plan ID', accessor: (p: any) => p.id },
       { header: 'Plan Name', accessor: (p: any) => p.name },
-      { header: 'Credits Allotted', accessor: (p: any) => p.credits },
-      { header: 'Price (INR)', accessor: (p: any) => p.priceInr },
-      { header: 'Validity (Days)', accessor: (p: any) => p.validityDays },
+      { header: 'Slug', accessor: (p: any) => p.slug || '' },
+      { header: 'Base Credits', accessor: (p: any) => p.baseCredits ?? '' },
+      { header: 'Bonus Credits', accessor: (p: any) => p.bonusCredits ?? '' },
+      { header: 'Total Credits', accessor: (p: any) => p.totalCredits ?? '' },
+      { header: 'Price (INR)', accessor: (p: any) => p.price ?? '' },
+      { header: 'Visibility Tier', accessor: (p: any) => p.visibilityTier || '' },
       { header: 'Active', accessor: (p: any) => p.isActive ? 'YES' : 'NO' },
     ];
     exportToExcel('vaziro-credit-plans', 'Plans', columns, plans);
@@ -1320,6 +1747,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   // 8. Export Moderation Reports (Excel)
   const handleExportReportsExcel = (selectedOnly = false) => {
+    if (!(tabAccess.disputes)) { setFeedback({ type: 'error', message: 'Your staff role cannot export reports.' }); return; }
     const targetData = selectedOnly && selectedReportIds.length > 0
       ? reports.filter((r) => selectedReportIds.includes(r.id))
       : reports;
@@ -1508,6 +1936,7 @@ export const AdminDashboardPage: React.FC = () => {
   };
 
   const handleExportEmployeesExcel = () => {
+    if (!(isAdmin)) { setFeedback({ type: 'error', message: 'Your staff role cannot export employees.' }); return; }
     const columns = [
       { header: 'Full Name', accessor: (e: Employee) => `${e.firstName || ''} ${e.lastName || ''}`.trim() },
       { header: 'Email', accessor: (e: Employee) => e.email || '' },
@@ -1611,27 +2040,21 @@ export const AdminDashboardPage: React.FC = () => {
                   <ChevronDown className="w-3 h-3 text-neutral-400" />
                 </button>
                 <div className="absolute right-0 mt-1 w-44 bg-white rounded-xl shadow-xl border border-neutral-200 py-1 hidden group-hover:block z-50 animate-in fade-in zoom-in-95 duration-100">
-                  <button
-                    type="button"
-                    onClick={handleExportUsers}
-                    className="w-full text-left px-3.5 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 flex items-center gap-2"
-                  >
-                    <Users className="w-3.5 h-3.5 text-neutral-400" /> Users Database
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleExportPayments}
-                    className="w-full text-left px-3.5 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 flex items-center gap-2"
-                  >
-                    <CreditCard className="w-3.5 h-3.5 text-neutral-400" /> Payments
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleExportMarketplace}
-                    className="w-full text-left px-3.5 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 flex items-center gap-2"
-                  >
-                    <Layers className="w-3.5 h-3.5 text-neutral-400" /> Marketplace
-                  </button>
+                  {tabAccess.users && (
+                    <button type="button" onClick={handleExportUsers} className="w-full text-left px-3.5 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 flex items-center gap-2">
+                      <Users className="w-3.5 h-3.5 text-neutral-400" /> Users Database
+                    </button>
+                  )}
+                  {tabAccess.payments && (
+                    <button type="button" onClick={handleExportPayments} className="w-full text-left px-3.5 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 flex items-center gap-2">
+                      <CreditCard className="w-3.5 h-3.5 text-neutral-400" /> Payments (current page)
+                    </button>
+                  )}
+                  {tabAccess.marketplace && (
+                    <button type="button" onClick={handleExportMarketplace} className="w-full text-left px-3.5 py-2 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 flex items-center gap-2">
+                      <Layers className="w-3.5 h-3.5 text-neutral-400" /> Marketplace
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -2034,7 +2457,7 @@ export const AdminDashboardPage: React.FC = () => {
                 >
                   <CreditCard className="w-5 h-5 text-neutral-700 mb-2" />
                   <div className="font-bold text-xs text-neutral-900">Payments</div>
-                  <div className="text-[11px] text-neutral-500 mt-0.5">{payments.length} transactions recorded</div>
+                  <div className="text-[11px] text-neutral-500 mt-0.5">{tabAccess.payments ? (paymentsLoaded ? `${paymentPagination.total} transactions recorded` : 'Open payments ledger') : 'Finance / Admin only'}</div>
                 </button>
 
                 <button
@@ -2465,7 +2888,7 @@ export const AdminDashboardPage: React.FC = () => {
         {/* =================================================================== */}
         {/* TAB 2: USERS & CREDITS DIRECTORY                                    */}
         {/* =================================================================== */}
-        {activeTab === 'users' && (
+        {activeTab === 'users' && tabAccess.users && (
           <div className="space-y-5 animate-in fade-in duration-200">
             {/* Search & Filters */}
             <div className="bg-white p-4 rounded-2xl border border-neutral-200/90 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -2746,7 +3169,7 @@ export const AdminDashboardPage: React.FC = () => {
         {/* =================================================================== */}
         {/* TAB 3: MARKETPLACE REQUIREMENTS & JOBS                              */}
         {/* =================================================================== */}
-        {activeTab === 'marketplace' && (
+        {activeTab === 'marketplace' && tabAccess.marketplace && (
           <div className="space-y-5 animate-in fade-in duration-200">
             {/* Sub-tab Switcher */}
             <div className="flex items-center justify-between">
@@ -3061,7 +3484,7 @@ export const AdminDashboardPage: React.FC = () => {
         {/* =================================================================== */}
         {/* TAB 4: VERIFICATION WORKBENCH QUEUE                                 */}
         {/* =================================================================== */}
-        {activeTab === 'verifications' && (
+        {activeTab === 'verifications' && tabAccess.verifications && (
           <div className="space-y-5 animate-in fade-in duration-200">
             {/* Search and Filters */}
             <div className="bg-white p-4 rounded-2xl border border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -3227,7 +3650,7 @@ export const AdminDashboardPage: React.FC = () => {
         {/* =================================================================== */}
         {/* TAB 5: CATEGORIES & SERVICE TAXONOMY (NEW!)                        */}
         {/* =================================================================== */}
-        {activeTab === 'categories' && (
+        {activeTab === 'categories' && isAdmin && (
           <div className="space-y-5 animate-in fade-in duration-200">
             <div className="flex items-center justify-between">
               <div>
@@ -3319,115 +3742,180 @@ export const AdminDashboardPage: React.FC = () => {
         {/* =================================================================== */}
         {/* TAB 6: CREDIT PACKS & BOOST PACKAGES (NEW!)                         */}
         {/* =================================================================== */}
-        {activeTab === 'plans' && (
+        {activeTab === 'plans' && tabAccess.plans && (
           <div className="space-y-5 animate-in fade-in duration-200">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="font-extrabold text-base text-neutral-900">Proposal Credit Packs Governance</h3>
-                <p className="text-xs text-neutral-500">Manage package prices, credit quantities, and volume discounts.</p>
+                <h3 className="font-extrabold text-base text-neutral-900">Plans & Boost</h3>
+                <p className="text-xs text-neutral-500">Credit plan and boost package prices professionals/customers actually pay.</p>
               </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleExportPlansExcel}
-                  className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition cursor-pointer"
-                  title="Export credit plans to Excel"
-                >
-                  <FileSpreadsheet className="w-3.5 h-3.5" />
-                  <span>Export Excel</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleTriggerExpiredBatches}
-                  className="px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs rounded-xl flex items-center gap-1.5 transition cursor-pointer"
-                  title="Purge expired credit batches"
-                >
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>Process Expired Batches</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingPlan(null);
-                    setPlanName('');
-                    setPlanCredits(20);
-                    setPlanPrice(799);
-                    setPlanDiscount('');
-                    setPlanModalOpen(true);
-                  }}
-                  className="px-4 py-2 bg-[#0b7a43] hover:bg-[#09663a] text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Create Credit Pack</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Credit Packs Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {plans.map((p) => (
-                <div
-                  key={p.id}
-                  className="bg-white rounded-3xl border border-neutral-200/90 p-6 shadow-2xs hover:shadow-md transition flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="font-extrabold text-sm text-neutral-900">{p.name}</span>
-                      {p.badge && (
-                        <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                          {p.badge}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-baseline gap-1 my-3">
-                      <span className="text-3xl font-black text-neutral-900">₹{p.priceInr}</span>
-                      <span className="text-xs text-neutral-500">/ pack</span>
-                    </div>
-
-                    <div className="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/60 flex items-center justify-between">
-                      <span className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-                        <Zap className="w-4 h-4 text-amber-600" />
-                        <span>Credits Granted:</span>
-                      </span>
-                      <span className="font-black text-sm text-amber-950">{p.credits} Credits</span>
-                    </div>
-                  </div>
-
-                  <div className="mt-5 pt-3 border-t border-neutral-100 flex items-center justify-end">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex rounded-xl bg-neutral-100 p-1">
+                  {(['plans', 'boost'] as const).map((sub) => (
                     <button
+                      key={sub}
                       type="button"
-                      onClick={() => {
-                        setEditingPlan(p);
-                        setPlanName(p.name);
-                        setPlanCredits(p.credits);
-                        setPlanPrice(p.priceInr);
-                        setPlanDiscount(p.badge || '');
-                        setPlanModalOpen(true);
-                      }}
-                      className="text-xs font-bold text-[#0b7a43] hover:underline cursor-pointer"
+                      onClick={() => setPlansSubTab(sub)}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-bold cursor-pointer ${plansSubTab === sub ? 'bg-white text-neutral-900 shadow-xs' : 'text-neutral-500'}`}
                     >
-                      Edit Package &rarr;
+                      {sub === 'plans' ? 'Credit Plans' : 'Boost Packages'}
                     </button>
-                  </div>
+                  ))}
                 </div>
-              ))}
+                <button type="button" onClick={handleExportPlansExcel} className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition cursor-pointer">
+                  <FileSpreadsheet className="w-3.5 h-3.5" /><span>Export Plans</span>
+                </button>
+                <button type="button" onClick={handleTriggerExpiredBatches} className="px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold text-xs rounded-xl flex items-center gap-1.5 transition cursor-pointer">
+                  <Clock className="w-3.5 h-3.5" /><span>Process Expired Batches</span>
+                </button>
+                {plansSubTab === 'plans' ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingPlan(null); setPlanName(''); setPlanSlug(''); setPlanBaseCredits(20);
+                      setPlanBonusCredits(0); setPlanPrice(799); setPlanTier('STANDARD');
+                      setPlanDescription(''); setPlanPopular(false); setPlanActive(true); setPlanDisplayOrder(0);
+                      setPlanModalOpen(true);
+                    }}
+                    className="px-4 py-2 bg-[#0b7a43] hover:bg-[#09663a] text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" /><span>Create Credit Plan</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingBoost(null); setBoostName(''); setBoostSlug(''); setBoostDays(3);
+                      setBoostPrice(99); setBoostPriority(1); setBoostDescription('');
+                      setBoostActive(true); setBoostDisplayOrder(0); setBoostModalOpen(true);
+                    }}
+                    className="px-4 py-2 bg-[#0b7a43] hover:bg-[#09663a] text-white font-bold text-xs rounded-xl shadow-xs flex items-center gap-1.5 transition cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" /><span>Create Boost Package</span>
+                  </button>
+                )}
+              </div>
             </div>
+
+            {plansSubTab === 'plans' ? (
+              <>
+                {sectionErrors.plans && (
+                  <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800">
+                    Credit plans could not be loaded: {sectionErrors.plans}
+                  </div>
+                )}
+                {plans.length === 0 && !sectionErrors.plans && (
+                  <div className="rounded-3xl border border-dashed border-neutral-300 bg-white p-10 text-center text-sm font-semibold text-neutral-600">
+                    No credit plans yet. Create one to start selling credits.
+                  </div>
+                )}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {plans.map((p) => (
+                    <div key={p.id} className="bg-white rounded-3xl border border-neutral-200/90 p-6 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="font-extrabold text-sm text-neutral-900">{p.name}</span>
+                          <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${p.isActive === false ? 'bg-neutral-200 text-neutral-600' : 'bg-emerald-100 text-emerald-800'}`}>
+                            {p.isActive === false ? 'INACTIVE' : p.isPopular ? 'POPULAR' : 'ACTIVE'}
+                          </span>
+                        </div>
+                        <div className="flex items-baseline gap-1 my-3">
+                          <span className="text-3xl font-black text-neutral-900">₹{Number(p.price ?? 0).toLocaleString('en-IN')}</span>
+                          <span className="text-xs text-neutral-500">/ pack</span>
+                        </div>
+                        <div className="p-3 rounded-2xl bg-amber-50/70 border border-amber-200/60 flex items-center justify-between">
+                          <span className="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+                            <Zap className="w-4 h-4 text-amber-600" /><span>Credits:</span>
+                          </span>
+                          <span className="font-black text-sm text-amber-950">
+                            {p.totalCredits ?? Number(p.baseCredits || 0) + Number(p.bonusCredits || 0)}
+                            <span className="text-[11px] font-semibold text-amber-800"> ({p.baseCredits ?? 0} base + {p.bonusCredits ?? 0} bonus)</span>
+                          </span>
+                        </div>
+                        <p className="mt-2 text-[11px] text-neutral-500">{p.visibilityTier || 'STANDARD'} visibility · slug {p.slug || '—'} · order {p.displayOrder ?? 0}</p>
+                        {p.description && <p className="mt-1 text-xs text-neutral-600">{p.description}</p>}
+                      </div>
+                      <div className="mt-5 pt-3 border-t border-neutral-100 flex items-center justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingPlan(p); setPlanName(p.name || ''); setPlanSlug(p.slug || '');
+                            setPlanBaseCredits(Number(p.baseCredits ?? 0)); setPlanBonusCredits(Number(p.bonusCredits ?? 0));
+                            setPlanPrice(Number(p.price ?? 0)); setPlanTier(p.visibilityTier || 'STANDARD');
+                            setPlanDescription(p.description || ''); setPlanPopular(Boolean(p.isPopular));
+                            setPlanActive(p.isActive !== false); setPlanDisplayOrder(Number(p.displayOrder ?? 0));
+                            setPlanModalOpen(true);
+                          }}
+                          className="text-xs font-bold text-[#0b7a43] hover:underline cursor-pointer"
+                        >
+                          Edit Plan &rarr;
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <>
+                {sectionErrors['boost packages'] && (
+                  <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800">
+                    Boost packages could not be loaded: {sectionErrors['boost packages']}
+                  </div>
+                )}
+                {boostPackages.length === 0 && !sectionErrors['boost packages'] && (
+                  <div className="rounded-3xl border border-dashed border-neutral-300 bg-white p-10 text-center text-sm font-semibold text-neutral-600">
+                    No boost packages yet. Create one to sell requirement boosts.
+                  </div>
+                )}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {boostPackages.map((pkg) => (
+                    <div key={pkg.id} className="bg-white rounded-3xl border border-neutral-200/90 p-6 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="font-extrabold text-sm text-neutral-900">{pkg.name}</span>
+                          <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${pkg.isActive === false ? 'bg-neutral-200 text-neutral-600' : 'bg-amber-100 text-amber-900'}`}>
+                            {pkg.isActive === false ? 'INACTIVE' : `${pkg.durationDays} DAYS`}
+                          </span>
+                        </div>
+                        <div className="flex items-baseline gap-1 my-3">
+                          <span className="text-3xl font-black text-neutral-900">₹{Number(pkg.price ?? 0).toLocaleString('en-IN')}</span>
+                          <span className="text-xs text-neutral-500">/ {pkg.durationDays} days</span>
+                        </div>
+                        <p className="text-[11px] text-neutral-500">Priority {pkg.priority ?? 0} · slug {pkg.slug || '—'} · order {pkg.displayOrder ?? 0}</p>
+                        {pkg.description && <p className="mt-1 text-xs text-neutral-600">{pkg.description}</p>}
+                      </div>
+                      <div className="mt-5 pt-3 border-t border-neutral-100 flex items-center justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingBoost(pkg); setBoostName(pkg.name || ''); setBoostSlug(pkg.slug || '');
+                            setBoostDays(Number(pkg.durationDays ?? 1)); setBoostPrice(Number(pkg.price ?? 0));
+                            setBoostPriority(Number(pkg.priority ?? 0)); setBoostDescription(pkg.description || '');
+                            setBoostActive(pkg.isActive !== false); setBoostDisplayOrder(Number(pkg.displayOrder ?? 0));
+                            setBoostModalOpen(true);
+                          }}
+                          className="text-xs font-bold text-[#0b7a43] hover:underline cursor-pointer"
+                        >
+                          Edit Package &rarr;
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
           </div>
         )}
 
         {/* =================================================================== */}
         {/* TAB 7: DISPUTES & COMMUNICATION MODERATION (NEW!)                   */}
         {/* =================================================================== */}
-        {activeTab === 'disputes' && (
+        {activeTab === 'disputes' && tabAccess.disputes && (
           <div className="space-y-5 animate-in fade-in duration-200">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-extrabold text-base text-neutral-900">Disputes & Incident Desk</h3>
-                <p className="text-xs text-neutral-500">Arbitrate flagged communications, escrow issues, and user reports.</p>
+                <h3 className="font-extrabold text-base text-neutral-900">Job Disputes & Reports</h3>
+                <p className="text-xs text-neutral-500">Resolve real job disputes below; communication reports are listed separately after them.</p>
               </div>
 
               <div className="flex items-center gap-2">
@@ -3467,11 +3955,121 @@ export const AdminDashboardPage: React.FC = () => {
               </div>
             </div>
 
+            {/* Real job disputes */}
+            <div className="rounded-3xl border border-neutral-200 bg-white p-5 shadow-2xs">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h4 className="text-sm font-extrabold text-neutral-900">Job disputes ({disputePagination.total})</h4>
+                  <p className="text-xs text-neutral-500">Resolving records the decision and closes the job. Refund money still moves through Razorpay + a refund record.</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <select
+                    value={disputeStatusFilter}
+                    onChange={(e) => { setDisputeStatusFilter(e.target.value); setDisputePage(1); }}
+                    className="text-xs font-bold text-neutral-700 bg-white border border-neutral-200 rounded-xl px-3 py-1.5 focus:outline-none cursor-pointer"
+                    aria-label="Dispute status"
+                  >
+                    <option value="ALL">All dispute statuses</option>
+                    <option value="OPEN">Open</option>
+                    <option value="UNDER_REVIEW">Under review</option>
+                    <option value="WAITING_FOR_CUSTOMER">Waiting for customer</option>
+                    <option value="WAITING_FOR_PROFESSIONAL">Waiting for professional</option>
+                    <option value="RESOLUTION_PROPOSED">Resolution proposed</option>
+                    <option value="RESOLVED">Resolved</option>
+                    <option value="CLOSED">Closed</option>
+                  </select>
+                  <button type="button" onClick={fetchDisputes} disabled={disputesLoading} className="px-3 py-1.5 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold rounded-xl cursor-pointer disabled:opacity-50">
+                    {disputesLoading ? 'Loading…' : 'Refresh'}
+                  </button>
+                </div>
+              </div>
+              {disputesError ? (
+                <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800">
+                  Disputes could not be loaded: {disputesError}
+                  <button type="button" onClick={fetchDisputes} className="ml-3 rounded-lg bg-black px-3 py-1 text-xs font-bold text-white cursor-pointer">Try again</button>
+                </div>
+              ) : disputesLoading && !disputesLoaded ? (
+                <p className="py-8 text-center text-sm font-semibold text-neutral-500">Loading job disputes…</p>
+              ) : disputes.length === 0 ? (
+                <p className="py-8 text-center text-sm font-semibold text-neutral-600">No job disputes match this filter.</p>
+              ) : (
+                <div className="divide-y divide-neutral-100">
+                  {disputes.map((d: any) => {
+                    const customerName = [d.job?.customer?.user?.firstName, d.job?.customer?.user?.lastName].filter(Boolean).join(' ');
+                    const proName = [d.job?.professional?.user?.firstName, d.job?.professional?.user?.lastName].filter(Boolean).join(' ');
+                    const raisedBy = [d.raisedBy?.firstName, d.raisedBy?.lastName].filter(Boolean).join(' ') || d.raisedBy?.email || '';
+                    const resolution = d.resolutions?.[0];
+                    const closed = ['RESOLVED', 'CLOSED'].includes(d.status);
+                    return (
+                      <div key={d.id} className="flex flex-wrap items-start justify-between gap-4 py-4">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-bold text-sm text-neutral-900">{d.job?.requirement?.title || 'Job dispute'}</span>
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${closed ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
+                              {String(d.status || 'OPEN').replace(/_/g, ' ')}
+                            </span>
+                          </div>
+                          <p className="text-xs text-neutral-600">{d.reason}</p>
+                          <p className="text-[11px] text-neutral-500">
+                            Job ₹{Number(d.job?.agreedPrice ?? d.amountDisputed ?? 0).toLocaleString('en-IN')}
+                            {customerName ? ` · Customer: ${customerName}` : ''}
+                            {proName ? ` · Professional: ${proName}` : ''}
+                            {raisedBy ? ` · Raised by: ${raisedBy}` : ''}
+                            {d.createdAt ? ` · ${new Date(d.createdAt).toLocaleString('en-IN')}` : ''}
+                            {d._count?.evidences ? ` · ${d._count.evidences} evidence file(s)` : ''}
+                          </p>
+                          {resolution && (
+                            <p className="text-[11px] font-semibold text-emerald-800">
+                              {String(resolution.resolutionOutcome || '').replace(/_/g, ' ')}
+                              {Number(resolution.refundAmount) > 0 ? ` · Refund ₹${Number(resolution.refundAmount).toLocaleString('en-IN')}` : ''}
+                              {resolution.notes ? ` · ${resolution.notes}` : ''}
+                            </p>
+                          )}
+                        </div>
+                        {!closed && !canResolveDisputes && (
+                          <span className="shrink-0 rounded-xl bg-neutral-100 px-3 py-1.5 text-[11px] font-bold text-neutral-500">
+                            Admin / Finance resolves
+                          </span>
+                        )}
+                        {!closed && canResolveDisputes && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setResolveDisputeCase(d);
+                              setDisputeOutcome('PARTIAL_REFUND');
+                              setDisputeRefundAmount('');
+                              setDisputeNotes('');
+                            }}
+                            className="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition shrink-0 cursor-pointer"
+                          >
+                            Resolve dispute
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              {disputePagination.pages > 1 && (
+                <div className="mt-4 flex items-center justify-between text-xs font-bold text-neutral-700">
+                  <button type="button" disabled={disputePage <= 1 || disputesLoading} onClick={() => setDisputePage((pg) => Math.max(1, pg - 1))} className="rounded-lg border border-neutral-300 px-3 py-1.5 cursor-pointer disabled:opacity-50">Previous</button>
+                  <span>Page {disputePagination.page} of {disputePagination.pages} · {disputePagination.total} disputes</span>
+                  <button type="button" disabled={disputePage >= disputePagination.pages || disputesLoading} onClick={() => setDisputePage((pg) => pg + 1)} className="rounded-lg border border-neutral-300 px-3 py-1.5 cursor-pointer disabled:opacity-50">Next</button>
+                </div>
+              )}
+            </div>
+
+            <h4 className="pt-2 text-sm font-extrabold text-neutral-900">Communication reports</h4>
+            {sectionErrors.reports && (
+              <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800">
+                Reports could not be loaded: {sectionErrors.reports}
+              </div>
+            )}
             {reports.length === 0 ? (
               <div className="bg-white rounded-3xl p-12 text-center border border-neutral-200">
                 <CheckCircle2 className="w-12 h-12 text-[#0b7a43] mx-auto mb-3" />
-                <h4 className="font-bold text-sm text-neutral-900">No Open Disputes</h4>
-                <p className="text-xs text-neutral-500 mt-1">Platform moderation queues and communication logs are clean.</p>
+                <h4 className="font-bold text-sm text-neutral-900">No Reports</h4>
+                <p className="text-xs text-neutral-500 mt-1">No communication reports match this filter.</p>
               </div>
             ) : (
               <div className="bg-white rounded-3xl border border-neutral-200 overflow-hidden shadow-2xs">
@@ -3533,111 +4131,225 @@ export const AdminDashboardPage: React.FC = () => {
         {/* =================================================================== */}
         {/* TAB 8: PAYMENTS & ESCROW VAULT                                      */}
         {/* =================================================================== */}
-        {activeTab === 'payments' && (
+        {activeTab === 'payments' && tabAccess.payments && (
           <div className="space-y-5 animate-in fade-in duration-200">
-            {/* Search & Export Toolbar */}
             <div className="bg-white p-4 rounded-2xl border border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-3">
               <input
-                type="text"
-                placeholder="Search payments by Order ID, Razorpay Ref, or Job ID..."
+                type="search"
+                placeholder="Search by Razorpay payment/order id, email or phone…"
                 value={paymentSearch}
-                onChange={(e) => setPaymentSearch(e.target.value)}
+                onChange={(e) => { setPaymentSearch(e.target.value); setPaymentPage(1); }}
                 className="flex-1 w-full sm:w-auto px-3.5 py-2 text-xs font-semibold bg-neutral-50 border border-neutral-200 rounded-xl focus:outline-none focus:bg-white"
+                aria-label="Search payments"
               />
-
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <select
                   value={paymentFilterStatus}
-                  onChange={(e) => setPaymentFilterStatus(e.target.value)}
+                  onChange={(e) => { setPaymentFilterStatus(e.target.value); setPaymentPage(1); }}
                   className="text-xs font-bold text-neutral-700 bg-neutral-50 border border-neutral-200 rounded-xl px-3 py-2 focus:outline-none cursor-pointer"
+                  aria-label="Payment status"
                 >
-                  <option value="ALL">All Transactions ({payments.length})</option>
-                  <option value="SECURED">Secured in Escrow</option>
-                  <option value="COMPLETED">Released to Pro</option>
+                  <option value="ALL">All statuses ({paymentPagination.total})</option>
+                  <option value="CREATED">Created (unpaid)</option>
+                  <option value="CAPTURED">Captured</option>
+                  <option value="PAID">Paid</option>
+                  <option value="SECURED">Secured</option>
+                  <option value="FAILED">Failed</option>
                   <option value="REFUNDED">Refunded</option>
+                  <option value="PARTIALLY_REFUNDED">Partially refunded</option>
                 </select>
-
-                <button
-                  type="button"
-                  onClick={handleExportPaymentsExcel}
-                  className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs transition cursor-pointer"
-                  title="Export payments ledger to Excel (.xlsx)"
-                >
-                  <FileSpreadsheet className="w-3.5 h-3.5" />
-                  <span>Excel</span>
+                <button type="button" onClick={fetchPayments} disabled={paymentsLoading} className="px-3.5 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold rounded-xl cursor-pointer disabled:opacity-50">
+                  {paymentsLoading ? 'Loading…' : 'Refresh'}
                 </button>
-
-                <button
-                  type="button"
-                  onClick={handleExportPayments}
-                  className="px-3.5 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold rounded-xl flex items-center gap-1.5 transition cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>CSV</span>
+                <button type="button" onClick={handleExportPaymentsExcel} disabled={payments.length === 0} className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-xs transition cursor-pointer disabled:opacity-50" title="Export current page to Excel">
+                  <FileSpreadsheet className="w-3.5 h-3.5" /><span>Excel (page)</span>
+                </button>
+                <button type="button" onClick={handleExportPayments} disabled={payments.length === 0} className="px-3.5 py-2 bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold rounded-xl flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50" title="Export current page to CSV">
+                  <Download className="w-3.5 h-3.5" /><span>CSV (page)</span>
                 </button>
               </div>
             </div>
 
-            {/* Payments Ledger Table */}
-            <div className="bg-white rounded-3xl border border-neutral-200/90 shadow-2xs overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-400 uppercase font-black tracking-wider text-[10px]">
-                    <tr>
-                      <th className="p-4">Payment Ref</th>
-                      <th className="p-4">Job Contract</th>
-                      <th className="p-4">Amount</th>
-                      <th className="p-4">Status</th>
-                      <th className="p-4">Method</th>
-                      <th className="p-4">Timestamp</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-neutral-100">
-                    {filteredPayments.map((p) => (
-                      <tr key={p.id} className="hover:bg-neutral-50/60 transition">
-                        <td className="p-4 font-mono font-bold text-neutral-900">
-                          #{p.id.substring(0, 14)}
-                        </td>
-                        <td className="p-4 text-neutral-600 font-mono text-[11px]">
-                          {p.jobId ? `#${p.jobId.substring(0, 10)}` : 'Credit Pack / Boost'}
-                        </td>
-                        <td className="p-4 font-black text-neutral-900 text-sm">
-                          ₹{p.amount?.toLocaleString('en-IN') || 0}
-                        </td>
-                        <td className="p-4">
-                          <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                              p.status === 'COMPLETED'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : p.status === 'SECURED'
-                                ? 'bg-indigo-100 text-indigo-800'
-                                : 'bg-neutral-100 text-neutral-800'
-                            }`}
-                          >
-                            {p.status || 'CAPTURED'}
-                          </span>
-                        </td>
-                        <td className="p-4 text-neutral-600">{p.paymentMethod || 'Razorpay Gateway'}</td>
-                        <td className="p-4 text-neutral-400 text-[11px]">
-                          {p.createdAt ? new Date(p.createdAt).toLocaleDateString() : 'Recent'}
-                        </td>
+            {paymentsError ? (
+              <div role="alert" className="rounded-3xl border border-red-200 bg-red-50 p-6 text-sm font-semibold text-red-800">
+                Payments could not be loaded: {paymentsError}
+                <button type="button" onClick={fetchPayments} className="ml-3 rounded-lg bg-black px-3 py-1.5 text-xs font-bold text-white cursor-pointer">Try again</button>
+              </div>
+            ) : paymentsLoading && !paymentsLoaded ? (
+              <div className="rounded-3xl border border-neutral-200 bg-white p-10 text-center text-sm font-semibold text-neutral-500">Loading payments…</div>
+            ) : payments.length === 0 ? (
+              <div className="rounded-3xl border border-dashed border-neutral-300 bg-white p-10 text-center text-sm font-semibold text-neutral-600">
+                No payments match this search/status.
+              </div>
+            ) : (
+              <div className="bg-white rounded-3xl border border-neutral-200/90 shadow-2xs overflow-hidden">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-400 uppercase font-black tracking-wider text-[10px]">
+                      <tr>
+                        <th className="p-4">Payment</th>
+                        <th className="p-4">Customer / Job</th>
+                        <th className="p-4">Amount</th>
+                        <th className="p-4">Status</th>
+                        <th className="p-4">Method</th>
+                        <th className="p-4">Date</th>
+                        <th className="p-4">Details</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-neutral-100">
+                      {payments.map((pay) => (
+                        <tr key={pay.id} className="hover:bg-neutral-50/60 transition">
+                          <td className="p-4">
+                            <span className="block font-mono font-bold text-neutral-900">{pay.razorpayPaymentId || '—'}</span>
+                            <span className="block font-mono text-[11px] text-neutral-500">{pay.razorpayOrderId || pay.orderId || pay.id}</span>
+                          </td>
+                          <td className="p-4 text-neutral-600">
+                            <span className="block font-semibold text-neutral-800">
+                              {[pay.user?.firstName, pay.user?.lastName].filter(Boolean).join(' ') || pay.email || '—'}
+                            </span>
+                            <span className="block text-[11px] text-neutral-500">
+                              {pay.job?.requirement?.title || (pay.jobId ? `Job ${String(pay.jobId).slice(0, 8)}` : pay.paymentPurpose || pay.description || '—')}
+                            </span>
+                          </td>
+                          <td className="p-4 font-black text-neutral-900 text-sm">₹{Number(pay.amount ?? 0).toLocaleString('en-IN')}</td>
+                          <td className="p-4">
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                              ['CAPTURED', 'PAID', 'SECURED', 'COMPLETED'].includes(pay.status)
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : pay.status === 'FAILED'
+                                ? 'bg-red-100 text-red-800'
+                                : String(pay.status || '').includes('REFUND')
+                                ? 'bg-blue-100 text-blue-800'
+                                : 'bg-neutral-100 text-neutral-800'
+                            }`}>
+                              {String(pay.status || '—').replace(/_/g, ' ')}
+                            </span>
+                            {(pay.refunds || []).length > 0 && (
+                              <span className="mt-1 block text-[11px] text-neutral-500">
+                                {(pay.refunds || []).length} refund record(s)
+                              </span>
+                            )}
+                          </td>
+                          <td className="p-4 text-neutral-600">{pay.paymentMethod || '—'}</td>
+                          <td className="p-4 text-neutral-400 text-[11px]">{pay.createdAt ? new Date(pay.createdAt).toLocaleString('en-IN') : '—'}</td>
+                          <td className="p-4">
+                            <button
+                              type="button"
+                              onClick={() => { setSelectedPayment(pay); setRefundAmount(''); setRefundReason(''); }}
+                              className="rounded-lg bg-neutral-900 px-3 py-1.5 text-[11px] font-bold text-white cursor-pointer"
+                            >
+                              View
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="flex items-center justify-between border-t border-neutral-100 p-4 text-xs font-bold text-neutral-700">
+                  <button type="button" disabled={paymentPage <= 1 || paymentsLoading} onClick={() => setPaymentPage((pg) => Math.max(1, pg - 1))} className="rounded-lg border border-neutral-300 px-3 py-1.5 cursor-pointer disabled:opacity-50">Previous</button>
+                  <span>Page {paymentPagination.page} of {paymentPagination.pages} · {paymentPagination.total} payments</span>
+                  <button type="button" disabled={paymentPage >= paymentPagination.pages || paymentsLoading} onClick={() => setPaymentPage((pg) => pg + 1)} className="rounded-lg border border-neutral-300 px-3 py-1.5 cursor-pointer disabled:opacity-50">Next</button>
+                </div>
               </div>
-            </div>
+            )}
+
+            {selectedPayment && (
+              <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-2xs">
+                <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h4 className="text-sm font-extrabold text-neutral-900">Payment details</h4>
+                    <p className="mt-0.5 font-mono text-[11px] text-neutral-500">
+                      {selectedPayment.razorpayPaymentId || 'No Razorpay payment id'} · {selectedPayment.razorpayOrderId || selectedPayment.orderId || selectedPayment.id}
+                    </p>
+                  </div>
+                  <button type="button" disabled={creatingRefund} onClick={() => setSelectedPayment(null)} className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-bold cursor-pointer disabled:opacity-50">Close</button>
+                </div>
+                <dl className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+                  {[
+                    ['Amount', `₹${Number(selectedPayment.amount ?? 0).toLocaleString('en-IN')} ${selectedPayment.currency || 'INR'}`],
+                    ['Status', String(selectedPayment.status || '—').replace(/_/g, ' ')],
+                    ['Method', selectedPayment.paymentMethod || '—'],
+                    ['Purpose', selectedPayment.paymentPurpose || selectedPayment.description || '—'],
+                    ['Customer', [selectedPayment.user?.firstName, selectedPayment.user?.lastName].filter(Boolean).join(' ') || selectedPayment.email || '—'],
+                    ['Email', selectedPayment.user?.email || selectedPayment.email || '—'],
+                    ['Phone', selectedPayment.user?.phone || selectedPayment.contact || '—'],
+                    ['Job', selectedPayment.job?.requirement?.title || selectedPayment.jobId || '—'],
+                    ['Created', selectedPayment.createdAt ? new Date(selectedPayment.createdAt).toLocaleString('en-IN') : '—'],
+                    ['Captured', selectedPayment.capturedAt ? new Date(selectedPayment.capturedAt).toLocaleString('en-IN') : '—'],
+                    ['Failure', selectedPayment.failureReason || selectedPayment.failureCode || '—'],
+                    ['Fees recorded', (selectedPayment.fees || []).length ? (selectedPayment.fees || []).map((f: any) => `₹${Number(f.platformFee ?? 0).toLocaleString('en-IN')}`).join(', ') : '—'],
+                  ].map(([label, value]) => (
+                    <div key={label} className="rounded-xl bg-neutral-50 p-3">
+                      <dt className="text-[10px] font-black uppercase tracking-wider text-neutral-400">{label}</dt>
+                      <dd className="mt-1 break-words font-semibold text-neutral-800">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                {(selectedPayment.refunds || []).length > 0 && (
+                  <div className="mt-4 rounded-2xl bg-blue-50 p-4 text-xs text-blue-900">
+                    <p className="font-extrabold">Refund records</p>
+                    <ul className="mt-1 space-y-1">
+                      {(selectedPayment.refunds || []).map((r: any) => (
+                        <li key={r.id}>
+                          ₹{Number(r.amount ?? 0).toLocaleString('en-IN')} · {r.status}
+                          {r.providerRefundId ? ` · Provider refund ${r.providerRefundId}` : ' · No provider refund id yet'}
+                          {r.reason ? ` · ${r.reason}` : ''}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {['CAPTURED', 'PAID', 'SECURED', 'COMPLETED', 'PARTIALLY_REFUNDED'].includes(selectedPayment.status) && (
+                  <div className="mt-5 border-t border-neutral-100 pt-4">
+                    <h5 className="text-xs font-extrabold text-neutral-900">Refund this payment</h5>
+                    <p className="mt-1 text-[11px] leading-5 text-neutral-500">
+                      By default this initiates a real Razorpay refund to the original payment method. Tick “record only” only for a refund already processed outside Vaziro; that record stays PENDING until its Razorpay refund id is verified in Owner Control → Refunds.
+                    </p>
+                    <div className="mt-3 flex flex-wrap items-end gap-2">
+                      <div>
+                        <label className="mb-1 block text-xs font-bold text-neutral-700">Amount (₹)</label>
+                        <input type="number" min="1" step="1" value={refundAmount} onChange={(e) => setRefundAmount(e.target.value)} className="w-32 rounded-xl border border-neutral-200 px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" />
+                      </div>
+                      <div className="min-w-[220px] flex-1">
+                        <label className="mb-1 block text-xs font-bold text-neutral-700">Reason</label>
+                        <input type="text" value={refundReason} onChange={(e) => setRefundReason(e.target.value)} placeholder="e.g. Job cancelled before start" className="w-full rounded-xl border border-neutral-200 px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" />
+                      </div>
+                      <button type="button" disabled={creatingRefund} onClick={handleCreateRefundRecord} className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white cursor-pointer disabled:opacity-50">
+                        {creatingRefund ? 'Processing…' : refundRecordOnly ? 'Create record only' : 'Refund via Razorpay'}
+                      </button>
+                    </div>
+                    <label className="mt-3 flex cursor-pointer items-start gap-2 text-[11px] font-semibold leading-5 text-neutral-600">
+                      <input
+                        type="checkbox"
+                        checked={refundRecordOnly}
+                        disabled={creatingRefund}
+                        onChange={(e) => setRefundRecordOnly(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 shrink-0 accent-[#0b7a43]"
+                      />
+                      <span>Record only — refund already processed outside Vaziro (no money moves)</span>
+                    </label>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <button type="button" disabled={reconcilingPayment || creatingRefund} onClick={handleReconcilePayment} className="rounded-xl border border-neutral-300 px-4 py-2 text-xs font-bold text-neutral-700 cursor-pointer disabled:opacity-50">
+                        {reconcilingPayment ? 'Reconciling…' : 'Reconcile with Razorpay'}
+                      </button>
+                      <span className="text-[11px] text-neutral-500">Syncs this payment and its refunds from Razorpay.</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
 
-        {activeTab === 'locations' && (
+        {activeTab === 'locations' && isAdmin && (
           <LocationsManager states={states} onChanged={() => fetchAdminData(true)} notify={(type, message) => setFeedback({ type, message })} />
         )}
 
         {/* =================================================================== */}
         {/* TAB 10: SETTINGS & PLATFORM CONFIGURATION                           */}
         {/* =================================================================== */}
-        {activeTab === 'settings' && (
+        {activeTab === 'settings' && isAdmin && (
           <div className="space-y-6 animate-in fade-in duration-200">
             <div>
               <h3 className="font-extrabold text-base text-neutral-900">Platform Settings & Fee Matrix</h3>
@@ -4191,85 +4903,91 @@ export const AdminDashboardPage: React.FC = () => {
       {/* ===================================================================== */}
       {/* MODAL 7: CREATE / EDIT CREDIT PLAN MODAL                              */}
       {/* ===================================================================== */}
-      {planModalOpen && (
+      {planModalOpen && tabAccess.plans && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-neutral-200">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-neutral-200 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 mb-4 border-b border-neutral-100">
-              <h3 className="font-extrabold text-sm text-neutral-900">
-                {editingPlan ? 'Edit Credit Pack' : 'Create Credit Pack'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setPlanModalOpen(false)}
-                className="p-1 hover:bg-neutral-100 rounded-lg text-neutral-500 cursor-pointer"
-              >
+              <h3 className="font-extrabold text-sm text-neutral-900">{editingPlan ? 'Edit Credit Plan' : 'Create Credit Plan'}</h3>
+              <button type="button" disabled={submittingPlan} onClick={() => setPlanModalOpen(false)} className="p-1 hover:bg-neutral-100 rounded-lg text-neutral-500 cursor-pointer disabled:opacity-50" aria-label="Close">
                 <X className="w-4 h-4" />
               </button>
             </div>
-
             <form onSubmit={handleSavePlan} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-neutral-700 mb-1">Package Name</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Starter Pack, Pro Pack"
-                  value={planName}
-                  onChange={(e) => setPlanName(e.target.value)}
-                  required
-                  className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
-                />
-              </div>
-
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-neutral-700 mb-1">Credits Granted</label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={planCredits}
-                    onChange={(e) => setPlanCredits(Number(e.target.value))}
-                    required
-                    className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-neutral-700 mb-1">Price in INR (₹)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={planPrice}
-                    onChange={(e) => setPlanPrice(Number(e.target.value))}
-                    required
-                    className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
-                  />
-                </div>
+                <div><label className="block text-xs font-bold text-neutral-700 mb-1">Plan Name *</label>
+                  <input type="text" placeholder="e.g. Starter Pack" value={planName} onChange={(e) => setPlanName(e.target.value)} required className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" /></div>
+                <div><label className="block text-xs font-bold text-neutral-700 mb-1">Slug *</label>
+                  <input type="text" placeholder="starter-pack" value={planSlug} onChange={(e) => setPlanSlug(e.target.value)} className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" /></div>
               </div>
-
-              <div>
-                <label className="block text-xs font-bold text-neutral-700 mb-1">Discount Tag (Optional)</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Save 20%, Best Value"
-                  value={planDiscount}
-                  onChange={(e) => setPlanDiscount(e.target.value)}
-                  className="w-full px-3 py-2 text-xs font-semibold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]"
-                />
+              <div className="grid grid-cols-3 gap-3">
+                <div><label className="block text-xs font-bold text-neutral-700 mb-1">Price (₹) *</label>
+                  <input type="number" min="1" step="1" value={planPrice} onChange={(e) => setPlanPrice(Number(e.target.value))} required className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" /></div>
+                <div><label className="block text-xs font-bold text-neutral-700 mb-1">Base Credits *</label>
+                  <input type="number" min="1" step="1" value={planBaseCredits} onChange={(e) => setPlanBaseCredits(Number(e.target.value))} required className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" /></div>
+                <div><label className="block text-xs font-bold text-neutral-700 mb-1">Bonus Credits</label>
+                  <input type="number" min="0" step="1" value={planBonusCredits} onChange={(e) => setPlanBonusCredits(Number(e.target.value))} className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" /></div>
               </div>
-
+              <p className="text-[11px] font-semibold text-neutral-500">Total credits: {Number(planBaseCredits || 0) + Number(planBonusCredits || 0)}</p>
+              <div className="grid grid-cols-2 gap-3">
+                <div><label className="block text-xs font-bold text-neutral-700 mb-1">Visibility Tier</label>
+                  <select value={planTier} onChange={(e) => setPlanTier(e.target.value)} className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]">
+                    <option value="STANDARD">STANDARD</option><option value="PRO">PRO</option><option value="PREMIUM">PREMIUM</option>
+                  </select></div>
+                <div><label className="block text-xs font-bold text-neutral-700 mb-1">Display Order</label>
+                  <input type="number" min="0" step="1" value={planDisplayOrder} onChange={(e) => setPlanDisplayOrder(Number(e.target.value))} className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" /></div>
+              </div>
+              <div><label className="block text-xs font-bold text-neutral-700 mb-1">Description</label>
+                <textarea rows={2} value={planDescription} onChange={(e) => setPlanDescription(e.target.value)} className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" /></div>
+              <div className="flex gap-6 text-xs font-bold text-neutral-700">
+                <label className="flex items-center gap-2"><input type="checkbox" checked={planPopular} onChange={(e) => setPlanPopular(e.target.checked)} /> Popular</label>
+                <label className="flex items-center gap-2"><input type="checkbox" checked={planActive} onChange={(e) => setPlanActive(e.target.checked)} /> Active (purchasable)</label>
+              </div>
               <div className="pt-2 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPlanModalOpen(false)}
-                  className="px-4 py-2 border border-neutral-300 rounded-xl text-xs font-bold text-neutral-700 cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingPlan}
-                  className="px-5 py-2 bg-[#0b7a43] hover:bg-[#09663a] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50"
-                >
+                <button type="button" disabled={submittingPlan} onClick={() => setPlanModalOpen(false)} className="px-4 py-2 border border-neutral-300 rounded-xl text-xs font-bold text-neutral-700 cursor-pointer disabled:opacity-50">Cancel</button>
+                <button type="submit" disabled={submittingPlan} className="px-5 py-2 bg-[#0b7a43] hover:bg-[#09663a] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50">
                   {submittingPlan ? 'Saving...' : 'Save Plan'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {boostModalOpen && tabAccess.plans && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-neutral-200 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-neutral-100">
+              <h3 className="font-extrabold text-sm text-neutral-900">{editingBoost ? 'Edit Boost Package' : 'Create Boost Package'}</h3>
+              <button type="button" disabled={submittingBoost} onClick={() => setBoostModalOpen(false)} className="p-1 hover:bg-neutral-100 rounded-lg text-neutral-500 cursor-pointer disabled:opacity-50" aria-label="Close">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveBoostPackage} className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div><label className="block text-xs font-bold text-neutral-700 mb-1">Package Name *</label>
+                  <input type="text" value={boostName} onChange={(e) => setBoostName(e.target.value)} required className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" /></div>
+                <div><label className="block text-xs font-bold text-neutral-700 mb-1">Slug *</label>
+                  <input type="text" value={boostSlug} onChange={(e) => setBoostSlug(e.target.value)} className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" /></div>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div><label className="block text-xs font-bold text-neutral-700 mb-1">Price (₹) *</label>
+                  <input type="number" min="1" step="1" value={boostPrice} onChange={(e) => setBoostPrice(Number(e.target.value))} required className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" /></div>
+                <div><label className="block text-xs font-bold text-neutral-700 mb-1">Duration (days) *</label>
+                  <input type="number" min="1" max="365" step="1" value={boostDays} onChange={(e) => setBoostDays(Number(e.target.value))} required className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" /></div>
+                <div><label className="block text-xs font-bold text-neutral-700 mb-1">Priority</label>
+                  <input type="number" min="0" step="1" value={boostPriority} onChange={(e) => setBoostPriority(Number(e.target.value))} className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" /></div>
+              </div>
+              <div><label className="block text-xs font-bold text-neutral-700 mb-1">Display Order</label>
+                <input type="number" min="0" step="1" value={boostDisplayOrder} onChange={(e) => setBoostDisplayOrder(Number(e.target.value))} className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" /></div>
+              <div><label className="block text-xs font-bold text-neutral-700 mb-1">Description</label>
+                <textarea rows={2} value={boostDescription} onChange={(e) => setBoostDescription(e.target.value)} className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" /></div>
+              <label className="flex items-center gap-2 text-xs font-bold text-neutral-700">
+                <input type="checkbox" checked={boostActive} onChange={(e) => setBoostActive(e.target.checked)} /> Active (purchasable)
+              </label>
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <button type="button" disabled={submittingBoost} onClick={() => setBoostModalOpen(false)} className="px-4 py-2 border border-neutral-300 rounded-xl text-xs font-bold text-neutral-700 cursor-pointer disabled:opacity-50">Cancel</button>
+                <button type="submit" disabled={submittingBoost} className="px-5 py-2 bg-[#0b7a43] hover:bg-[#09663a] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer disabled:opacity-50">
+                  {submittingBoost ? 'Saving...' : 'Save Package'}
                 </button>
               </div>
             </form>
@@ -4280,6 +4998,57 @@ export const AdminDashboardPage: React.FC = () => {
       {/* ===================================================================== */}
       {/* MODAL 8: DISPUTE & REPORT RESOLUTION MODAL                            */}
       {/* ===================================================================== */}
+      {resolveDisputeCase && canResolveDisputes && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-neutral-200">
+            <div className="flex items-center justify-between pb-3 mb-4 border-b border-neutral-100">
+              <h3 className="font-extrabold text-sm text-neutral-900">Resolve Job Dispute</h3>
+              <button type="button" disabled={submittingDisputeResolve} onClick={() => setResolveDisputeCase(null)} className="p-1 hover:bg-neutral-100 rounded-lg text-neutral-500 cursor-pointer disabled:opacity-50" aria-label="Close">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form onSubmit={handleResolveDispute} className="space-y-4">
+              <div className="p-3 bg-neutral-50 rounded-2xl text-xs space-y-1">
+                <div className="font-bold text-neutral-900">{resolveDisputeCase.job?.requirement?.title || 'Job dispute'}</div>
+                <p className="text-neutral-600">{resolveDisputeCase.reason}</p>
+                <p className="text-neutral-500">Job amount: ₹{Number(resolveDisputeCase.job?.agreedPrice ?? resolveDisputeCase.amountDisputed ?? 0).toLocaleString('en-IN')}</p>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-neutral-700 mb-1">Outcome</label>
+                <select value={disputeOutcome} onChange={(e) => setDisputeOutcome(e.target.value)} className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl bg-neutral-50 focus:outline-none">
+                  <option value="FULL_REFUND">Full refund to customer</option>
+                  <option value="PARTIAL_REFUND">Partial refund to customer</option>
+                  <option value="RELEASE_PAYMENT">Release payment to professional</option>
+                  <option value="REWORK_REQUESTED">Rework requested</option>
+                  <option value="MUTUAL_SETTLEMENT">Mutual settlement</option>
+                  <option value="NO_ACTION">No action</option>
+                </select>
+              </div>
+              {['FULL_REFUND', 'PARTIAL_REFUND', 'MUTUAL_SETTLEMENT'].includes(disputeOutcome) && (
+                <div>
+                  <label className="block text-xs font-bold text-neutral-700 mb-1">Refund amount (₹) *</label>
+                  <input type="number" min={disputeOutcome === 'MUTUAL_SETTLEMENT' ? '0' : '1'} step="1" value={disputeRefundAmount} onChange={(e) => setDisputeRefundAmount(e.target.value)} required={disputeOutcome !== 'MUTUAL_SETTLEMENT'} className="w-full px-3 py-2 text-xs font-bold border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" />
+                  <p className="mt-1 text-[11px] text-neutral-500">
+                    Resolving initiates a real Razorpay refund of this amount to the customer
+                    {disputeOutcome === 'MUTUAL_SETTLEMENT' ? ' (₹0 = no refund)' : ''}; any retained amount is released to the professional.
+                  </p>
+                </div>
+              )}
+              <div>
+                <label className="block text-xs font-bold text-neutral-700 mb-1">Resolution notes *</label>
+                <textarea rows={3} value={disputeNotes} onChange={(e) => setDisputeNotes(e.target.value)} required className="w-full px-3 py-2 text-xs border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43]" />
+              </div>
+              <div className="flex justify-end gap-2">
+                <button type="button" disabled={submittingDisputeResolve} onClick={() => setResolveDisputeCase(null)} className="px-4 py-2 border border-neutral-300 rounded-xl text-xs font-bold text-neutral-700 cursor-pointer disabled:opacity-50">Cancel</button>
+                <button type="submit" disabled={submittingDisputeResolve} className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold cursor-pointer disabled:opacity-50">
+                  {submittingDisputeResolve ? 'Resolving…' : 'Resolve dispute'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {resolveReportModalCase && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-neutral-200">

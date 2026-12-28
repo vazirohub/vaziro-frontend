@@ -89,11 +89,8 @@ export function sortFeaturedFirst<T extends PublicProfessionalProfile>(list: T[]
     .map(({ pro }) => pro);
 }
 
-export const FEATURED_PLANS = [
-  { days: 7, credits: 20 },
-  { days: 15, credits: 35 },
-  { days: 30, credits: 60 },
-] as const;
+// Featured pricing is loaded from the API only; there is no purchasable
+// fallback plan list in the frontend.
 
 /** Friendly label for where a featured listing came from. */
 export function featuredSourceLabel(source?: string | null): string {

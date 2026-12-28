@@ -373,12 +373,17 @@ export interface Job {
   payments?: {
     id: string;
     amount: number;
+    currency?: string;
     status: string;
-    paymentMethod: string;
+    paymentMethod?: string | null;
+    razorpayOrderId?: string | null;
+    razorpayPaymentId?: string | null;
+    createdAt?: string;
   }[];
   paymentProtection?: {
     heldAmount: number;
     platformFeeAmount: number;
+    netProfessionalAmount?: number;
     status: string;
   } | null;
 }
@@ -692,6 +697,8 @@ export interface ApiResponse<T> {
   success: boolean;
   data?: T;
   message?: string;
+  pagination?: { total: number; page: number; limit: number; pages?: number; totalPages?: number };
+  summary?: Record<string, unknown>;
   error?: {
     code?: string;
     message: string;
@@ -724,6 +731,7 @@ export interface FeaturedPlan {
 }
 
 export interface FeaturedStatus {
+  visibility?: string | null;
   isFeatured: boolean;
   featuredUntil: string | null;
   featuredOrder: number | null;
