@@ -1247,7 +1247,7 @@ export const PostRequirementPage: React.FC = () => {
             />
 
             {/* Submit Bar */}
-            <div className="sticky bottom-0 -mx-5 flex justify-between gap-3 border-t border-[#e8e9e2] bg-[#fffefa]/95 px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur sm:-mx-7 sm:px-7 lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:pb-4">
+            <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 -mx-5 flex justify-between gap-3 border-t border-[#e8e9e2] bg-[#fffefa]/95 px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur sm:-mx-7 sm:px-7 lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:pb-4">
               <button
                 type="button"
                 onClick={() => setStep(2)}

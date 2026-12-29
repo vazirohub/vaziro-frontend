@@ -1244,7 +1244,7 @@ export const PhoneOtpModal: React.FC = () => {
                   </label>
                   <div className="flex rounded-2xl border border-neutral-300 overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500 focus-within:border-emerald-500 bg-white transition">
                     <span className="inline-flex items-center gap-1 px-3.5 bg-neutral-100 text-neutral-700 font-bold text-xs border-r border-neutral-300 select-none">
-                      <span>🇮🇳</span> +91
+                      <span>IN</span> +91
                     </span>
                     <input
                       type="tel"

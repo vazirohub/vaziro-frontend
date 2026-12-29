@@ -651,7 +651,7 @@ export const JobTrackerPage: React.FC = () => {
 
       {/* ESCROW STATUS BANNER */}
       {job.paymentProtectionEnabled && isPaymentSecured && !isDisputed && (
-        <div className="bg-gradient-to-r from-emerald-950 via-slate-900 to-black text-white rounded-2xl p-6 shadow-md mb-8 border border-emerald-800/40">
+        <div className="bg-[#10241e] text-white rounded-2xl p-6 shadow-md mb-8 border border-emerald-800/40">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0 shadow-inner">

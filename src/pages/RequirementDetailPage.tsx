@@ -498,7 +498,7 @@ export const RequirementDetailPage: React.FC = () => {
         {isCustomerOwner && boostAvailable && !isHired && (isBoostActive || quotations.length === 0) && (
           <div className="mt-6 pt-6 border-t border-gray-100">
             {isBoostActive ? (
-              <div className="p-4 bg-gradient-to-r from-amber-50 to-yellow-50 border border-amber-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
                     <Sparkles className="w-5 h-5 fill-amber-500" />
@@ -519,7 +519,7 @@ export const RequirementDetailPage: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="p-4 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
                     <Zap className="w-5 h-5" />
@@ -535,7 +535,7 @@ export const RequirementDetailPage: React.FC = () => {
                 </div>
                 <button
                   onClick={() => setIsBoostModalOpen(true)}
-                  className="px-4 py-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-sm transition shrink-0 cursor-pointer"
+                  className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-xs font-black uppercase tracking-wider shadow-sm transition shrink-0 cursor-pointer"
                 >
                   Boost request
                 </button>
@@ -910,7 +910,7 @@ export const RequirementDetailPage: React.FC = () => {
             <button
               onClick={() => selectedBoostPkg && handleBoostRequirement(selectedBoostPkg)}
               disabled={!selectedBoostPkg || boosting}
-              className="w-full py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-2xl font-black text-xs uppercase tracking-wider shadow-md transition disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-3.5 bg-amber-500 hover:bg-amber-600 text-white rounded-2xl font-black text-xs uppercase tracking-wider shadow-md transition disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
             >
               {boosting ? 'Processing Payment...' : selectedBoostPkg ? `Pay ₹${selectedBoostPkg.price} & Activate Boost` : 'Select a Package'}
             </button>

@@ -1227,7 +1227,7 @@ export const OwnerControl: React.FC<OwnerControlProps> = ({
                           {pro.avatarUrl ? (
                             <img src={pro.avatarUrl} alt="" className="h-14 w-14 shrink-0 rounded-2xl object-cover ring-2 ring-emerald-100" />
                           ) : (
-                            <div aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-500 text-lg font-black text-white ring-2 ring-emerald-100">
+                            <div aria-hidden="true" className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#0b7a43] text-lg font-black text-white ring-2 ring-emerald-100">
                               {initials(pro.name)}
                             </div>
                           )}

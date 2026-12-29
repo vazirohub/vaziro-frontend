@@ -2612,7 +2612,7 @@ export const AdminDashboardPage: React.FC = () => {
             </div>
 
             {/* Role Governance & Permissions Reference Box */}
-            <div className="bg-gradient-to-r from-neutral-900 to-neutral-800 rounded-3xl p-6 text-white shadow-md">
+            <div className="bg-neutral-900 rounded-3xl p-6 text-white shadow-md">
               <div className="flex items-center gap-2 mb-3">
                 <ShieldCheck className="w-5 h-5 text-emerald-400" />
                 <h3 className="font-extrabold text-sm tracking-tight text-white">Employee Role Access Matrix</h3>
@@ -2733,27 +2733,27 @@ export const AdminDashboardPage: React.FC = () => {
                         // Role Badge styling
                         let roleBadge = {
                           bg: 'bg-amber-50 text-amber-800 border-amber-200',
-                          label: '🎧 Support & Disputes',
+                          label: 'Support & Disputes',
                         };
                         if (primaryRole === 'FINANCE') {
                           roleBadge = {
                             bg: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-                            label: '💰 Finance & Billing',
+                            label: 'Finance & Billing',
                           };
                         } else if (primaryRole === 'VERIFICATION_ADMIN') {
                           roleBadge = {
                             bg: 'bg-blue-50 text-blue-800 border-blue-200',
-                            label: '🛡️ KYC Verification',
+                            label: 'KYC Verification',
                           };
                         } else if (primaryRole === 'ADMIN') {
                           roleBadge = {
                             bg: 'bg-purple-50 text-purple-800 border-purple-200',
-                            label: '⚡ Operations Admin',
+                            label: 'Operations Admin',
                           };
                         } else if (primaryRole === 'SUPER_ADMIN') {
                           roleBadge = {
                             bg: 'bg-rose-50 text-rose-800 border-rose-200',
-                            label: '👑 Super Admin',
+                            label: 'Super Admin',
                           };
                         }
 
@@ -5755,11 +5755,11 @@ export const AdminDashboardPage: React.FC = () => {
                   onChange={(e) => setEmpRole(e.target.value as StaffRole)}
                   className="w-full px-3 py-2 text-xs font-bold text-neutral-800 border border-neutral-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0b7a43] cursor-pointer"
                 >
-                  <option value="SUPPORT">🎧 SUPPORT — Dispute mediation & ticket arbitration</option>
-                  <option value="FINANCE">💰 FINANCE — Escrow vault, billing, credit purchases</option>
-                  <option value="VERIFICATION_ADMIN">🛡️ VERIFICATION_ADMIN — DigiLocker & KYC reviews</option>
-                  <option value="ADMIN">⚡ ADMIN — Full platform operations & management</option>
-                  <option value="SUPER_ADMIN">👑 SUPER_ADMIN — Master credentials & executive</option>
+                  <option value="SUPPORT">SUPPORT — Dispute mediation & ticket arbitration</option>
+                  <option value="FINANCE">FINANCE — Escrow vault, billing, credit purchases</option>
+                  <option value="VERIFICATION_ADMIN">VERIFICATION_ADMIN — DigiLocker & KYC reviews</option>
+                  <option value="ADMIN">ADMIN — Full platform operations & management</option>
+                  <option value="SUPER_ADMIN">SUPER_ADMIN — Master credentials & executive</option>
                 </select>
               </div>
 

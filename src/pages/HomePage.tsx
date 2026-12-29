@@ -110,7 +110,7 @@ export const HomePage: React.FC = () => {
                 <span>The Vaziro Milestone Journey</span>
               </span>
               <h2 className="mt-3.5 text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight tracking-tight text-[#10241e]">
-                {workflowRole === 'CUSTOMER' ? 'From first request to inspected finish.' : 'From your verified profile to paid work.'}
+                {workflowRole === 'CUSTOMER' ? 'Request to finish.' : 'Profile to paid work.'}
               </h2>
               <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#52665d] sm:text-base">
                 {workflowRole === 'CUSTOMER'
@@ -250,25 +250,24 @@ export const HomePage: React.FC = () => {
       <HomeFaq />
 
       {/* 10. High-Conversion Final CTA Banner */}
-      <section className="bg-gradient-to-br from-[#123128] to-[#183e33] px-4 py-14 text-white sm:px-6 sm:py-20 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-400/10 rounded-full blur-3xl pointer-events-none" />
+      <section className="bg-[#183e33] px-4 py-16 text-white sm:px-6 sm:py-20 relative overflow-hidden">
         
-        <div className="mx-auto max-w-4xl text-center relative z-10">
+        
+        <div className="mx-auto max-w-7xl relative z-10">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#c9f27d] backdrop-blur-xs">
             <BadgeCheck className="h-4 w-4" />
             <span>Ready to get started?</span>
           </span>
 
           <h2 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl leading-tight">
-            The right care. The right help.<br />
-            <span className="text-[#c9f27d]">Milestone payment protection.</span>
+            Right help. <span className="text-[#c9f27d]">Protected payment.</span>
           </h2>
 
-          <p className="mx-auto mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-[#c0d0c2]">
+          <p className="mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-[#c0d0c2]">
             Connect with pre-verified independent caregivers, nurses, physiotherapists, tutors, and cooks across Delhi NCR today.
           </p>
 
-          <div className="mt-8 flex flex-col justify-center gap-3.5 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Link
               to="/post-requirement"
               className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0b7a43] hover:bg-[#09663a] px-7 text-sm font-bold text-white transition shadow-lg hover:shadow-emerald-900/40 cursor-pointer"
@@ -297,7 +296,7 @@ export const HomePage: React.FC = () => {
             )}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-semibold text-neutral-300">
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-semibold text-neutral-300">
             <div className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-[#c9f27d]" />
               <span>DigiLocker Identity Verified</span>

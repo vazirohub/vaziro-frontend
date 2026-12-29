@@ -476,7 +476,7 @@ export const CreditsWalletPage: React.FC = () => {
       {/* Real-time Credit Wallet Breakdown (Core Metrics) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
         {/* Metric 1: Available Credits & Value */}
-        <div className="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-5 text-white shadow-md flex flex-col justify-between">
+        <div className="bg-[#0b7a43] rounded-2xl p-5 text-white shadow-md flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between text-emerald-100 text-xs font-bold uppercase tracking-wider mb-2">
               <span>Available Credits</span>
@@ -532,7 +532,7 @@ export const CreditsWalletPage: React.FC = () => {
 
       {/* Get Featured — promoted listing bought with credits */}
       {isProfessional && (
-        <section className="mb-8 rounded-3xl border border-amber-300 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm sm:p-6" aria-label="Get Featured">
+        <section className="mb-8 rounded-3xl border border-amber-300 bg-amber-50 p-5 shadow-sm sm:p-6" aria-label="Get Featured">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h2 className="flex items-center gap-2 text-lg font-extrabold text-gray-900">

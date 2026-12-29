@@ -85,14 +85,14 @@ export const HomeFaq: React.FC = () => {
             </div>
 
             <h2 id="home-faq-title" className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-900 tracking-tight">
-              Frequently asked questions.
+              Common questions.
             </h2>
 
             <p className="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed font-normal">
               Learn how posting requirements, background verification, escrow milestone holding, and direct hiring work on Vaziro.
             </p>
 
-            <div className="vz-card mt-6 space-y-3 p-5">
+            <div className="mt-6 space-y-3 border-t border-[#dce6df] pt-6">
               <div className="flex items-center gap-2 text-xs font-bold text-neutral-900">
                 <ShieldCheck className="w-4 h-4 text-[#0b7a43]" />
                 <span>Milestone payment protection</span>

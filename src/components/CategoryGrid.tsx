@@ -74,7 +74,7 @@ export const CategoryGrid: React.FC = () => {
               <span>Browse by Service Domain</span>
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-900 tracking-tight">
-              Pre-verified home & personal care experts.
+              Care experts near you.
             </h2>
             <p className="mt-2 text-sm sm:text-base text-neutral-600 max-w-2xl font-normal">
               Compare transparent quotes from independent professionals across Delhi, Noida, and Gurugram, with milestone payment protection.
@@ -94,7 +94,7 @@ export const CategoryGrid: React.FC = () => {
         {isLoading ? (
           <div className="vz-grid grid-cols-2 lg:grid-cols-4">
             {[...Array(8)].map((_, i) => (
-              <div key={i} className="vz-skeleton h-72 rounded-[20px]" />
+              <div key={i} className="vz-skeleton aspect-[16/10] rounded-[20px]" />
             ))}
           </div>
         ) : (
@@ -145,7 +145,7 @@ export const CategoryGrid: React.FC = () => {
                   </div>
 
                   {/* Card Content Footer */}
-                  <div className="vz-card-body p-4 sm:p-5">
+                  <div className="vz-card-body p-4 sm:p-6">
                     <div>
                       <h3 className="vz-card-title line-clamp-2 min-h-[2.5rem] transition-colors group-hover:text-[#0b7a43] sm:text-base">
                         {cat.name}

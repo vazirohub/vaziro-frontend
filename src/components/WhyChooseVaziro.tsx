@@ -40,13 +40,13 @@ export const WhyChooseVaziro: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-14">
+        <div className="max-w-2xl mb-12">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-900 text-xs font-bold uppercase tracking-wider mb-3">
             <Sparkles className="w-3.5 h-3.5 text-[#0b7a43]" />
             <span>The Safer Way to Hire</span>
           </div>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-900 tracking-tight">
-            Why Delhi NCR chooses Vaziro over unorganized brokers.
+            Vaziro vs local brokers.
           </h2>
           <p className="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed font-normal">
             Take full control of your family's care and home services. Here is how Vaziro compares to traditional local placement agencies.
