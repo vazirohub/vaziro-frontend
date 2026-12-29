@@ -72,11 +72,11 @@ export const FeaturedProfessionals: React.FC<{ category?: string; serviceName?: 
 
   const heading = hasFeatured
     ? serviceName
-      ? `Featured ${serviceName} professionals in Delhi NCR.`
-      : 'Featured professionals in Delhi NCR.'
+      ? `Featured ${serviceName} pros.`
+      : 'Featured professionals.'
     : serviceName
-      ? `${serviceName} professionals in Delhi NCR.`
-      : 'Professionals in Delhi NCR.';
+      ? `${serviceName} professionals.`
+      : 'Professionals near you.';
 
   return (
     <section className="py-16 sm:py-20 bg-white border-b border-neutral-200/90">
@@ -115,7 +115,7 @@ export const FeaturedProfessionals: React.FC<{ category?: string; serviceName?: 
           </p>
         )}
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-[20px] border border-emerald-200/90 bg-emerald-50 p-5 sm:flex-row sm:p-6">
+        <div className="mt-10 flex flex-col items-center justify-between gap-4 rounded-[20px] border border-emerald-200/90 bg-emerald-50 p-6 sm:flex-row">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-white text-[#0b7a43] flex items-center justify-center shrink-0 shadow-2xs">
               <ShieldCheck className="w-5 h-5" />

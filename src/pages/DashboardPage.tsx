@@ -338,7 +338,7 @@ export const DashboardPage: React.FC = () => {
 
       {/* Professional: Prominent Wallet Card */}
       {isProfessional && !showJobsView && (
-        <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white rounded-3xl p-6 sm:p-8 shadow-xl mb-8 border border-emerald-800/30">
+        <div className="bg-[#10241e] text-white rounded-3xl p-6 sm:p-8 shadow-xl mb-8 border border-emerald-800/30">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div>
               <div className="flex items-center gap-2 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-2">

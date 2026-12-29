@@ -187,7 +187,7 @@ export const ServiceLandingPage: React.FC = () => {
           </ul>
         </div>
       </section>
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#123128] to-[#183e33] px-4 py-14 text-white sm:px-6 sm:py-20">
+      <section className="relative overflow-hidden bg-[#183e33] px-4 py-14 text-white sm:px-6 sm:py-20">
         <div className="pointer-events-none absolute right-0 top-0 h-96 w-96 rounded-full bg-emerald-400/10 blur-3xl" />
         <div className="relative z-10 mx-auto max-w-4xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#c9f27d]">

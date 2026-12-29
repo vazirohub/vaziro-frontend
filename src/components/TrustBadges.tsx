@@ -44,7 +44,7 @@ export const TrustBadges: React.FC = () => {
   ];
 
   return (
-    <section id="trust" className="py-14 sm:py-16 bg-white border-b border-neutral-200/90 relative overflow-hidden">
+    <section id="trust" className="py-16 sm:py-20 bg-white border-b border-neutral-200/90 relative overflow-hidden">
       {/* Subtle Background Radial */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full pointer-events-none overflow-hidden">
         <div className="absolute top-0 right-10 w-96 h-96 bg-emerald-50/50 rounded-full blur-3xl -z-10" />
@@ -53,13 +53,13 @@ export const TrustBadges: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header Ticker */}
-        <div className="text-center max-w-3xl mx-auto mb-12">
+        <div className="max-w-2xl mb-12">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-900 text-xs font-bold uppercase tracking-wider mb-3">
             <Sparkles className="w-3.5 h-3.5 text-[#0b7a43]" />
             <span>The Vaziro Standard</span>
           </div>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-neutral-900 tracking-tight">
-            Built on transparency, verified trust, and safe payments.
+            Verified. Transparent. Protected.
           </h2>
           <p className="mt-3 text-sm sm:text-base text-neutral-600 leading-relaxed font-normal">
             Unlike unorganized agencies with cash advance risks, Vaziro gives Delhi NCR families full control with milestone payments and clear verification badges.
@@ -105,7 +105,7 @@ export const TrustBadges: React.FC = () => {
         {/* Live Marketplace Stats Strip */}
         <div className="mt-12 grid grid-cols-2 gap-4 border-t border-neutral-200/80 pt-8 text-center sm:gap-6 lg:grid-cols-4">
           {liveStats.map((stat) => (
-            <div key={stat.label} className="rounded-[20px] border border-[#e3e8dd] bg-[#fcfbf8] px-3 py-5">
+            <div key={stat.label} className="px-3 py-2 sm:border-l sm:border-[#e3e8dd] sm:first:border-l-0">
               <div className="text-2xl sm:text-3xl font-black text-neutral-900 tracking-tight">
                 {stat.value}
               </div>

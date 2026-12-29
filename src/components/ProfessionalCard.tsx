@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Star, MapPin, Briefcase, BadgeCheck, Lock, Clock3, Languages, Sparkles } from 'lucide-react';
 import { PublicProfessionalProfile } from '../types';
-import { initials, quoteLink, inferCategorySlug, isFeaturedActive } from '../utils/professionals';
+import { initials, formatPersonName, quoteLink, inferCategorySlug, isFeaturedActive } from '../utils/professionals';
 
 const CATEGORY_LABELS: Record<string, string> = {
   'home-nurse': 'Home Nurse',
@@ -53,7 +53,7 @@ export const ProfessionalCard: React.FC<{
             {showAvatar ? (
               <img
                 src={pro.avatarUrl}
-                alt={pro.name}
+                alt={formatPersonName(pro.name)}
                 loading="lazy"
                 decoding="async"
                 onError={() => setAvatarBroken(true)}
@@ -62,7 +62,7 @@ export const ProfessionalCard: React.FC<{
             ) : (
               <div
                 aria-hidden="true"
-                className="flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-500 text-2xl font-black tracking-wide text-white ring-2 ring-emerald-100 sm:h-20 sm:w-20"
+                className="flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-[#0b7a43] text-2xl font-black tracking-wide text-white ring-2 ring-emerald-100 sm:h-20 sm:w-20"
               >
                 {initials(pro.name)}
               </div>
@@ -81,7 +81,7 @@ export const ProfessionalCard: React.FC<{
             <div className="flex items-start justify-between gap-3">
               <h3 className="min-w-0 text-base font-extrabold leading-snug text-neutral-900 sm:text-lg">
                 <Link to={profileHref} className="line-clamp-1 hover:text-emerald-700">
-                  {pro.name}
+                  {formatPersonName(pro.name)}
                 </Link>
               </h3>
               <div className="shrink-0 text-right">
@@ -132,7 +132,7 @@ export const ProfessionalCard: React.FC<{
         </div>
 
         {/* Meta row: area, experience, rating, jobs */}
-        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 rounded-2xl bg-[#f7faf5] px-4 py-3 text-xs ring-1 ring-inset ring-emerald-100/80 sm:grid-cols-4">
+        <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 border-y border-[#e3e8dd] py-3 text-xs sm:grid-cols-4">
           <div className="min-w-0">
             <dt className="flex items-center gap-1 font-semibold text-neutral-400">
               <MapPin className="h-3.5 w-3.5 shrink-0" /> Area

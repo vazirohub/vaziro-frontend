@@ -146,3 +146,41 @@ img[src*="logo-"], img[src*="favicon-"] { background:transparent !important; }
 @media (max-width:640px){
   .vz-section { padding-top:2.75rem; padding-bottom:2.75rem; }
 }
+
+/* ===== UI design fixes 2026-12-30 (10-point pass) =====
+   1 Left-aligned section headings (home sections updated in components).
+   2 One palette, no decorative gradients: deep #183e33, primary #0b7a43,
+     paper #fcfbf8, ink #1e2824, muted #68716b, accent lime #c9f27d.
+     Photo legibility overlays are the only gradients left.
+   3 Short headings. 4 Spacing scale 8/16/24px, sections 64/80px.
+   5 No cards inside cards (flattened stats, pro-card meta, FAQ note).
+   6 Lucide icons only, one stroke weight. 7 Real names/photos/data.
+   8 Card images 16:10, card radius 20px, controls 12px, pills full.
+   9 Sticky form actions stay above bottom nav / keyboard.
+   10 Every tap gives press + loading feedback. */
+:root {
+  --vz-space-1: 8px; --vz-space-2: 16px; --vz-space-3: 24px;
+  --vz-radius-card: 20px; --vz-radius-control: 12px;
+}
+.vz-section { padding-top: 4rem; padding-bottom: 4rem; }
+@media (min-width: 640px) { .vz-section { padding-top: 5rem; padding-bottom: 5rem; } }
+.vz-grid { gap: var(--vz-space-2); }
+@media (min-width: 640px) { .vz-grid { gap: var(--vz-space-3); } }
+.vz-card { border-radius: var(--vz-radius-card); }
+.vz-card-body { padding: var(--vz-space-2); }
+@media (min-width: 640px) { .vz-card-body { padding: var(--vz-space-3); } }
+.vz-card-img { aspect-ratio: 16 / 10; object-fit: cover; }
+svg.lucide { stroke-width: 2; flex-shrink: 0; }
+/* Focused fields scroll clear of sticky actions, bottom nav and keyboard */
+input, select, textarea { scroll-margin-bottom: 9rem; }
+@media (max-width: 1023px) {
+  form { scroll-padding-bottom: 9rem; }
+}
+/* Tap feedback: press, disabled and busy states on every control */
+button, a, [role="button"] { touch-action: manipulation; }
+button:not(:disabled):active, a:active, [role="button"]:active { transform: scale(.98); }
+button:disabled { cursor: not-allowed; opacity: .6; }
+button[aria-busy="true"] { cursor: progress; opacity: .75; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active, a:active, [role="button"]:active { transform: none; }
+}

@@ -48,6 +48,12 @@ export function dedupeRequirements(list: Requirement[]): Requirement[] {
   });
 }
 
+/** Real names, tidily capitalised for display (data itself is unchanged). */
+export function formatPersonName(name?: string | null): string {
+  return (name || '').trim().replace(/\s+/g, ' ').split(' ')
+    .map((w) => (w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w)).join(' ');
+}
+
 export function initials(name?: string | null): string {
   const parts = (name || '').trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return 'V';

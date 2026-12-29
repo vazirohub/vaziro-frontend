@@ -1497,7 +1497,7 @@ export const Navbar: React.FC = () => {
                     <ShieldCheck className="w-3.5 h-3.5 text-[#0b7a43]" />
                     <span>Milestone payment protection</span>
                   </span>
-                  <span>🇮🇳 Delhi NCR</span>
+                  <span>Delhi NCR</span>
                 </div>
                 <div className="flex flex-wrap gap-x-3 gap-y-1 text-neutral-400">
                   <Link to="/about" onClick={() => setMobileMenuOpen(false)} className="hover:underline">

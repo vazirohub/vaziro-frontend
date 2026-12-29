@@ -138,9 +138,9 @@ export const Footer: React.FC = () => {
     { label: 'X', href: social.x.trim() },
   ].filter((l) => l.href);
   return (
-  <footer className="relative overflow-hidden bg-gradient-to-b from-[#1a4536] via-[#183e33] to-[#0f2a20] pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-[#dce5da] lg:pb-0">
+  <footer className="relative overflow-hidden bg-[#183e33] pb-[calc(6.5rem+env(safe-area-inset-bottom))] text-[#dce5da] lg:pb-0">
     {/* Accent line + soft glows */}
-    <div aria-hidden="true" className="h-1 bg-gradient-to-r from-[#c9f27d] via-[#7fb069] to-[#183e33]" />
+    <div aria-hidden="true" className="h-1 bg-[#c9f27d]" />
     <div aria-hidden="true" className="pointer-events-none absolute -top-32 right-[-10%] h-72 w-72 rounded-full bg-[#c9f27d]/10 blur-3xl" />
     <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-[-8%] h-64 w-64 rounded-full bg-[#7fb069]/10 blur-3xl" />
 
