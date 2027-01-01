@@ -1,0 +1,60 @@
+/* Vaziro micro-transitions 2027-01-01 — 10 transitions (design reel)
+   1 Search expand · 2 Skeleton handoff · 3 Tab pill glide · 4 Toggle squash
+   5 Origin-aware menu · 6 Magnetic button · 7 Button to progress
+   8 Velocity tilt · 9 Hold to confirm · 10 Liquid heart
+   All motion respects prefers-reduced-motion. */
+:root{--vz-tx-ease:cubic-bezier(.22,1,.36,1);--vz-tx-spring:cubic-bezier(.34,1.56,.64,1)}
+/* 1 Search expand: search field grows from its icon side on focus */
+input[type="search"],input[placeholder*="Search" i],input[placeholder*="search" i]{
+  transition:box-shadow .35s var(--vz-tx-ease),border-color .35s ease,transform .35s var(--vz-tx-ease);
+  transform-origin:left center}
+input[type="search"]:focus,input[placeholder*="Search" i]:focus{
+  transform:scaleX(1.015);box-shadow:0 0 0 4px rgba(11,122,67,.14)}
+/* 2 Skeleton handoff: shimmer, then content fades/rises in */
+.vz-skeleton{position:relative;overflow:hidden}
+.vz-skeleton::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.65) 50%,transparent 70%);
+  transform:translateX(-100%);animation:vz-tx-shimmer 1.3s infinite}
+@keyframes vz-tx-shimmer{to{transform:translateX(100%)}}
+.vz-tx-handoff{animation:vz-tx-in .45s var(--vz-tx-ease) both}
+@keyframes vz-tx-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* 3 Tab pill glide: JS moves .vz-tx-pill behind the active tab */
+.vz-tx-tabwrap{position:relative;isolation:isolate}
+.vz-tx-pill{position:absolute;z-index:-1;border-radius:999px;background:#e7f4ec;
+  transition:left .38s var(--vz-tx-spring),width .38s var(--vz-tx-spring),top .38s var(--vz-tx-spring),height .38s var(--vz-tx-spring);
+  pointer-events:none}
+/* 4 Toggle squash: switch knob stretches like rubber, then settles round */
+button[role="switch"]>span,[role="switch"]>span{transition:transform .32s var(--vz-tx-spring)}
+button[role="switch"]:active>span,[role="switch"]:active>span{transform:scaleX(1.35)}
+input[type="checkbox"]{transition:transform .25s var(--vz-tx-spring)}
+input[type="checkbox"]:active{transform:scaleX(1.25) scaleY(.85)}
+/* 5 Origin-aware menu: menus/popovers grow from the click point (JS sets vars) */
+[role="menu"],[role="listbox"],[role="dialog"],.vz-tx-menu{
+  transform-origin:var(--vz-tx-ox,50%) var(--vz-tx-oy,0%);
+  animation:vz-tx-pop .28s var(--vz-tx-spring) both}
+@keyframes vz-tx-pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+/* 6 Magnetic button: JS translates primary buttons toward cursor (fine pointer) */
+.vz-tx-magnetic{transition:transform .25s var(--vz-tx-ease);will-change:transform}
+/* 7 Button to progress: submit button becomes its own progress bar */
+button.vz-tx-progress{position:relative;overflow:hidden;pointer-events:none}
+button.vz-tx-progress::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:40%;
+  background:currentColor;opacity:.85;animation:vz-tx-bar 1s ease-in-out infinite}
+@keyframes vz-tx-bar{0%{left:-40%}100%{left:100%}}
+/* 8 Velocity tilt: JS tilts cards by pointer velocity, springs back */
+.vz-tx-tilt{transition:transform .3s var(--vz-tx-ease);transform-style:preserve-3d;will-change:transform}
+/* 9 Hold to confirm: destructive buttons fill while held (JS) */
+button.vz-tx-hold{position:relative;overflow:hidden}
+button.vz-tx-hold::before{content:"";position:absolute;inset:0;background:rgba(220,38,38,.18);
+  transform:scaleX(var(--vz-tx-hold,0));transform-origin:left center}
+/* 10 Liquid heart: favourite heart fills from bottom like liquid */
+.vz-tx-heart{position:relative;overflow:hidden}
+.vz-tx-heart svg{transition:transform .35s var(--vz-tx-spring)}
+.vz-tx-heart.vz-tx-loved svg{transform:scale(1.18);color:#e11d48;fill:#e11d48}
+.vz-tx-heart::after{content:"";position:absolute;left:0;right:0;bottom:0;height:0;
+  background:rgba(225,29,72,.16);transition:height .5s var(--vz-tx-ease);pointer-events:none}
+.vz-tx-heart.vz-tx-loved::after{height:100%}
+@media (prefers-reduced-motion:reduce){
+  .vz-skeleton::after,.vz-tx-handoff,[role="menu"],[role="dialog"]{animation:none!important}
+  input[type="search"]:focus{transform:none}
+  .vz-tx-pill,.vz-tx-magnetic,.vz-tx-tilt{transition:none!important}
+}
